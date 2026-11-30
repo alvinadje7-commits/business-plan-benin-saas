@@ -8,3 +8,40 @@
 }
 * { font-family: var(--font-sans); }
 .mono { font-family: var(--font-mono); }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   AZULE THEME START — palette lagune & sable
+   ═══════════════════════════════════════════════════════════════ */
+@theme {
+  --color-azule-primary:   #0E7490;
+  --color-azule-primary-h: #155E75;
+  --color-azule-accent:    #D97706;
+  --color-azule-accent-h:  #B45309;
+  --color-azule-bg:        #FFFBEB;
+  --color-azule-surface:   #FFFFFF;
+  --color-azule-border:    #E5E7EB;
+  --color-azule-text:      #0C4A6E;
+  --color-azule-muted:     #64748B;
+  --color-azule-success:   #059669;
+  --color-azule-warning:   #D97706;
+  --color-azule-danger:    #DC2626;
+  --color-azule-chart-1:   #0891B2;
+  --color-azule-chart-2:   #D97706;
+  --color-azule-chart-3:   #14B8A6;
+  --color-azule-chart-4:   #7C3AED;
+}
+
+.azule-scope {
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--color-azule-text);
+  background: var(--color-azule-bg);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.azule-scope table { font-variant-numeric: tabular-nums; }
+.azule-scope .badge-c { background: #D1FAE5; color: #065F46; }
+.azule-scope .badge-e { background: #FEF3C7; color: #92400E; }
+.azule-scope .badge-v { background: #FEE2E2; color: #991B1B; }
+/* AZULE THEME END */
