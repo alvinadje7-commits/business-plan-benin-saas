@@ -5,6 +5,8 @@ import { KpiCard } from "../components/ui/KpiCard";
 import { formatFCFA, formatPct, formatRatio } from "../../../shared/format";
 import { computeFinancialResult } from "../../../lib/azule-engine/financial-result-engine";
 import { computeDebtCapacity } from "../../../lib/azule-engine/debt-capacity-engine";
+import { solveAllLeviers, applyLevierToProject, formatLevierValue, LEVIERS, type LevierResult } from "../../../lib/azule-engine/target-irr-solver";
+import { Loader2, Target, CheckCircle2, AlertCircle } from "lucide-react";
 import type { AzuleProject, ScenarioLabel, AzuleFinancialResult } from "../types";
 
 interface ScenarioResult {
@@ -29,6 +31,11 @@ export default function ScenariosView() {
   const { project } = useAzuleStore();
   const [computingDebt, setComputingDebt] = useState(false);
   const [debtCapacity, setDebtCapacity] = useState<{ detteMax: number; partDetteMax: number; atteignable: boolean } | null>(null);
+  const [targetIRR, setTargetIRR] = useState(0.12);
+  const [targetInit, setTargetInit] = useState(false);
+  const [solving, setSolving] = useState(false);
+  const [solveProgress, setSolveProgress] = useState({ done: 0, total: 6 });
+  const [levierResults, setLevierResults] = useState<LevierResult[] | null>(null);
 
   const scenarios: ScenarioResult[] = useMemo(() => {
     const labels: ScenarioLabel[] = ["prudent", "base", "optimiste"];
@@ -37,6 +44,33 @@ export default function ScenariosView() {
       result: computeFinancialResult(buildScenario(project, label)),
     }));
   }, [project]);
+
+  const baseTri = scenarios.find((s) => s.label === "base")?.result.ratios.triProjet ?? null;
+
+  if (!targetInit && baseTri !== null) {
+    setTargetIRR(Math.min(0.30, Math.max(0.08, baseTri + 0.03)));
+    setTargetInit(true);
+  }
+
+  async function handleSolveLeviers() {
+    setSolving(true);
+    setLevierResults(null);
+    setSolveProgress({ done: 0, total: 6 });
+    try {
+      const res = await solveAllLeviers(project, targetIRR, (done, total) => setSolveProgress({ done, total }));
+      setLevierResults(res);
+    } finally {
+      setSolving(false);
+    }
+  }
+
+  function handleApplyLevier(result: LevierResult) {
+    if (!result.reachesTarget) return;
+    const modified = applyLevierToProject(project, result);
+    useAzuleStore.setState({ project: modified });
+    setTimeout(() => useAzuleStore.getState().recompute(), 50);
+    setLevierResults(null);
+  }
 
   function handleComputeDebtCapacity() {
     setComputingDebt(true);
@@ -71,6 +105,93 @@ export default function ScenariosView() {
       </div>
 
       <div className="bg-white rounded border border-[var(--color-azule-border)] p-4 mb-4">
+        <div className="flex items-center gap-2 mb-3">
+          <Target className="w-4 h-4 text-[var(--color-azule-accent)]" />
+          <h2 className="text-sm font-semibold">Atteindre un TRI cible — résolution inverse</h2>
+        </div>
+        <p className="text-xs text-[var(--color-azule-muted)] mb-3">
+          Choisis un TRI cible. Pour chaque levier, le moteur calcule le delta nécessaire (toutes choses égales). Si un levier est en vert, tu peux l'appliquer en 1 clic.
+        </p>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-end mb-4">
+          <div className="lg:col-span-2">
+            <label className="text-xs text-[var(--color-azule-muted)] block mb-1">
+              TRI cible : <strong>{(targetIRR * 100).toFixed(1)} %</strong>
+              {(scenarios.find((s) => s.label === "base")?.result.ratios.triProjet ?? 0) > 0 && (
+                <span className="ml-2 text-[var(--color-azule-muted)]">(actuel : {formatPct(scenarios.find((s) => s.label === "base")!.result.ratios.triProjet!, 1)})</span>
+              )}
+            </label>
+            <input type="range" min={0.06} max={0.30} step={0.005} value={targetIRR} onChange={(e) => setTargetIRR(Number(e.target.value))} className="w-full" />
+            <div className="flex justify-between text-[10px] text-[var(--color-azule-muted)]">
+              <span>6 %</span><span>12 %</span><span>18 %</span><span>24 %</span><span>30 %</span>
+            </div>
+          </div>
+          <button onClick={handleSolveLeviers} disabled={solving} className="px-4 py-2 rounded bg-[var(--color-azule-accent)] text-white text-sm hover:bg-[var(--color-azule-accent-h)] disabled:opacity-50 flex items-center justify-center gap-2">
+            {solving ? <><Loader2 className="w-4 h-4 animate-spin" /> {solveProgress.done}/{solveProgress.total}…</> : "Calculer les leviers"}
+          </button>
+        </div>
+
+        {levierResults && (
+          <div className="overflow-x-auto">
+            <div className="mb-2 text-xs text-[var(--color-azule-muted)]">
+              Cible : <strong>{(targetIRR * 100).toFixed(1)} %</strong>
+              {baseTri !== null && <span> · Actuel : <strong>{(baseTri * 100).toFixed(1)} %</strong></span>}
+              <span> · {levierResults.filter((r) => r.statut === "atteint").length}/{levierResults.length} leviers réalistes</span>
+            </div>
+            <table className="w-full text-xs">
+              <thead className="bg-[var(--color-azule-bg)]">
+                <tr>
+                  <th className="text-left px-2 py-2">Levier</th>
+                  <th className="text-right px-2 py-2">Actuel</th>
+                  <th className="text-right px-2 py-2">Valeur nécessaire</th>
+                  <th className="text-right px-2 py-2">TRI atteint</th>
+                  <th className="text-right px-2 py-2">Delta</th>
+                  <th className="text-center px-2 py-2">Statut</th>
+                  <th className="text-center px-2 py-2">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {levierResults.map((r, i) => {
+                  const lv = LEVIERS.find((l) => l.id === r.levier);
+                  return (
+                    <tr key={r.levier} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
+                      <td className="px-2 py-2">
+                        <div className="font-medium">{r.label}</div>
+                        <div className="text-[10px] text-[var(--color-azule-muted)]">{lv?.impactAttendu}</div>
+                      </td>
+                      <td className="px-2 py-2 text-right">{formatLevierValue(r.levier, r.currentValue)}</td>
+                      <td className="px-2 py-2 text-right font-medium">{formatLevierValue(r.levier, r.targetValue)}</td>
+                      <td className={"px-2 py-2 text-right font-semibold " + (r.reachesTarget ? "text-[var(--color-azule-success)]" : "text-[var(--color-azule-warning)]")}>
+                        {(r.triAtTarget * 100).toFixed(1)} %
+                      </td>
+                      <td className="px-2 py-2 text-right">
+                        <span className={Math.abs(r.deltaPct) < 0.25 ? "text-[var(--color-azule-success)]" : "text-[var(--color-azule-warning)]"}>
+                          {r.deltaPct > 0 ? "+" : ""}{(r.deltaPct * 100).toFixed(1)} %
+                        </span>
+                      </td>
+                      <td className="px-2 py-2 text-center">
+                        {r.statut === "atteint" && <span className="flex items-center justify-center gap-1 text-[var(--color-azule-success)]"><CheckCircle2 className="w-3 h-3" /> atteint</span>}
+                        {r.statut === "agressif" && <span className="flex items-center justify-center gap-1 text-[var(--color-azule-warning)]"><AlertCircle className="w-3 h-3" /> agressif</span>}
+                        {r.statut === "insuffisant" && <span className="flex items-center justify-center gap-1 text-[var(--color-azule-muted)]" title="Levier seul insuffisant pour atteindre la cible">🟡 insuffisant</span>}
+                      </td>
+                      <td className="px-2 py-2 text-center">
+                        <button onClick={() => handleApplyLevier(r)} className="px-2 py-1 rounded bg-[var(--color-azule-primary)] text-white text-[10px] hover:bg-[var(--color-azule-primary-h)]">
+                          Appliquer
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <div className="mt-3 p-2 rounded border border-[var(--color-azule-border)] bg-[var(--color-azule-bg)]/50 text-[11px] text-[var(--color-azule-muted)]">
+              <strong>Lecture</strong> : "atteint" = ce levier seul suffit avec un delta &lt; 25 % · "agressif" = suffit mais delta &gt; 25 % (peu réaliste) · "insuffisant" = même à saturation, ce levier seul n'atteint pas la cible (il faut en combiner 2-3).
+            </div>
+          </div>
+        )}
+      </div>
+
+            <div className="bg-white rounded border border-[var(--color-azule-border)] p-4 mb-4">
         <h2 className="text-sm font-semibold mb-2">Dette maximale compatible avec un DSCR cible de {project.ratios.dscrCible.toFixed(2)}</h2>
         <p className="text-xs text-[var(--color-azule-muted)] mb-3">Résolution inverse : augmente la part de dette jusqu'à ce que le DSCR minimum atteigne le seuil. Chaque essai recalcule tout le projet (convergence intercalaires incluse).</p>
         <div className="flex items-center gap-3">
