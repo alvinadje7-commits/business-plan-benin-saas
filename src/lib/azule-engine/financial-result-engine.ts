@@ -3,10 +3,7 @@ import { computeBudget } from "./budget-engine";
 import { computeFinancing } from "./financing-engine";
 import { computeOperations } from "./operations-engine";
 import { computeStatements } from "./statements-engine";
-import {
-  computeIRR, computeNPV, computePayback, computePaybackActualise,
-  computeLLCR, computeAnneeBascule,
-} from "./ratios-engine";
+import { computeIRR, computeNPV, computePayback, computePaybackActualise, computeLLCR, computeAnneeBascule } from "./ratios-engine";
 
 export function computeFinancialResult(project: AzuleProject): AzuleFinancialResult {
   const budget = computeBudget(project.budget, project.surfaces, project.financing);
@@ -18,10 +15,9 @@ export function computeFinancialResult(project: AzuleProject): AzuleFinancialRes
   const capexInitial = budget.totalGeneralTTC + budget.foncierTotalTTC + budget.aleasTTC;
   const maintenanceCapex = project.exploitation.charges.maintenancePctValeur * capexInitial;
 
-  // FCF projet (unlevered) : EBITDA - impot - dvarBFR - maintenanceCapex + ValeurTerminale en fin de periode
   const ebitdaArr = ops.ebitdaParAnnee;
-  const impotArr = statements.compteResultat.map(cr => cr.impot);
-  const varBfrArr = statements.flux.map(f => f.variationBfr);
+  const impotArr = statements.compteResultat.map((cr) => cr.impot);
+  const varBfrArr = statements.flux.map((f) => f.variationBfr);
   const valeurTerminale = ebitdaArr[n - 1] * project.ratios.valeurTerminaleMultiple;
 
   const fcfProjet: number[] = [-capexInitial];
@@ -36,30 +32,26 @@ export function computeFinancialResult(project: AzuleProject): AzuleFinancialRes
   const paybackSimple = computePayback(fcfProjet);
   const paybackActualise = computePaybackActualise(fcfProjet, project.ratios.vanTauxActualisation);
 
-  // Service dette annuel + DSCR
+  // Service dette + DSCR
   const serviceDette: number[] = [];
   const cfadsArr: number[] = [];
   for (let y = 0; y < n; y++) {
     let svc = 0;
-    const mDebut = y * 12 + 1, mFin = (y + 1) * 12;
-    for (const t of financing.tranches) {
-      for (const l of t.echeancier) {
-        if (l.mois >= mDebut && l.mois <= mFin) svc += l.interet + l.principal;
-      }
-    }
+    const mD = y * 12 + 1, mF = (y + 1) * 12;
+    for (const t of financing.tranches) for (const l of t.echeancier) if (l.mois >= mD && l.mois <= mF) svc += l.interet + l.principal;
     serviceDette.push(svc);
     cfadsArr.push(ebitdaArr[y] - impotArr[y] - varBfrArr[y] - maintenanceCapex);
   }
   const dscrParAnnee = cfadsArr.map((c, y) => serviceDette[y] > 0 ? c / serviceDette[y] : Infinity);
-  const dscrValides = dscrParAnnee.filter(d => Number.isFinite(d));
+  const dscrValides = dscrParAnnee.filter((d) => Number.isFinite(d));
   const dscrMin = dscrValides.length > 0 ? Math.min(...dscrValides) : Infinity;
   const dscrMoyen = dscrValides.length > 0 ? dscrValides.reduce((s, v) => s + v, 0) / dscrValides.length : Infinity;
 
   // LLCR
   const detteInitiale = financing.detteTotale;
-  const detteMontant = project.financing.tranches.filter(t => t.included).reduce((s, t) => s + t.montant, 0);
-  const tauxDetteMoyen = detteMontant > 0 ? project.financing.tranches.filter(t => t.included).reduce((s, t) => s + t.taux * t.montant, 0) / detteMontant : 0.10;
-  const dureeDette = Math.max(...project.financing.tranches.filter(t => t.included).map(t => t.dureeAnnees), 1);
+  const detteMontant = project.financing.tranches.filter((t) => t.included).reduce((s, t) => s + t.montant, 0);
+  const tauxDetteMoyen = detteMontant > 0 ? project.financing.tranches.filter((t) => t.included).reduce((s, t) => s + t.taux * t.montant, 0) / detteMontant : 0.10;
+  const dureeDette = Math.max(...project.financing.tranches.filter((t) => t.included).map((t) => t.dureeAnnees), 1);
   const llcr = computeLLCR([0, ...cfadsArr], detteInitiale, tauxDetteMoyen, Math.round(dureeDette));
 
   // Dette / EBITDA
@@ -73,9 +65,31 @@ export function computeFinancialResult(project: AzuleProject): AzuleFinancialRes
     detteRestante = Math.max(0, detteRestante - principalY);
   }
 
-  const anneeBascule = computeAnneeBascule(statements.compteResultat.map(cr => cr.resultatNet));
+  const anneeBascule = computeAnneeBascule(statements.compteResultat.map((cr) => cr.resultatNet));
 
-  // Alertes globales
+  // ─── TRI FP (Free Cash Flow to Equity) ───
+  const fpTotalUsed = financing.fpPromoteurUsed + financing.fpInvestisseursUsed;
+  let triFondsPropres: number | null = null;
+  let multipleSortie = 0;
+  if (fpTotalUsed > 0) {
+    const fcfE: number[] = [-fpTotalUsed];
+    let detteRestE = financing.detteTotale;
+    for (let y = 0; y < n; y++) {
+      const cr = statements.compteResultat[y];
+      const flux = statements.flux[y];
+      let principalY = 0;
+      const mD = y * 12 + 1, mF = (y + 1) * 12;
+      for (const t of financing.tranches) for (const l of t.echeancier) if (l.mois >= mD && l.mois <= mF) principalY += l.principal;
+      detteRestE = Math.max(0, detteRestE - principalY);
+      let fcf = cr.resultatNet + cr.amortissements - flux.variationBfr - maintenanceCapex - principalY;
+      if (y === n - 1) fcf += valeurTerminale - detteRestE;
+      fcfE.push(fcf);
+    }
+    triFondsPropres = computeIRR(fcfE);
+    const totalFCFE = fcfE.slice(1).reduce((s, cf) => s + cf, 0);
+    multipleSortie = totalFCFE / fpTotalUsed;
+  }
+
   const alertes: AzuleFinancialResult["alertes"] = [...financing.alertes];
   if (Number.isFinite(dscrMin) && dscrMin < project.ratios.dscrAlerte) {
     alertes.push({ code: "DSCR_SOUS_SEUIL", severite: "warning", message: "DSCR min = " + dscrMin.toFixed(2) + " < seuil " + project.ratios.dscrAlerte });
@@ -85,15 +99,13 @@ export function computeFinancialResult(project: AzuleProject): AzuleFinancialRes
   }
 
   return {
-    budget, financing,
-    exploitation: ops,
-    statements,
+    budget, financing, exploitation: ops, statements,
     ratios: {
-      vanProjet, vanFondsPropres: NaN, // TODO M5b : FCFE detaillage
-      triProjet, triFondsPropres: null, // TODO M5b
+      vanProjet, vanFondsPropres: NaN,
+      triProjet, triFondsPropres,
       paybackSimple, paybackActualise,
       dscrParAnnee, dscrMin, dscrMoyen, llcr, detteSurEbitda,
-      valeurTerminale, anneeBascule,
+      valeurTerminale, anneeBascule, multipleSortie,
     },
     alertes,
   };

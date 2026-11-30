@@ -10,27 +10,34 @@ interface Props {
   icon?: ReactNode;
 }
 
-const TONE: Record<NonNullable<Props["tone"]>, string> = {
-  default: "border-[var(--color-azule-border)]",
-  success: "border-[var(--color-azule-success)]/40 bg-[var(--color-azule-success)]/5",
-  warning: "border-[var(--color-azule-warning)]/40 bg-[var(--color-azule-warning)]/5",
-  danger:  "border-[var(--color-azule-danger)]/40 bg-[var(--color-azule-danger)]/5",
+const TONE: Record<NonNullable<Props["tone"]>, { accent: string; bg: string }> = {
+  default: { accent: "border-l-[var(--color-azule-primary)]",  bg: "bg-white" },
+  success: { accent: "border-l-[var(--color-azule-success)]",  bg: "bg-[var(--color-azule-success)]/[0.04]" },
+  warning: { accent: "border-l-[var(--color-azule-warning)]",  bg: "bg-[var(--color-azule-warning)]/[0.05]" },
+  danger:  { accent: "border-l-[var(--color-azule-danger)]",   bg: "bg-[var(--color-azule-danger)]/[0.04]" },
 };
 
 export function KpiCard({ label, value, unit, hint, tone = "default", icon }: Props) {
+  const t = TONE[tone];
   const display = typeof value === "number"
     ? (unit === "FCFA" ? formatFCFA(value) : value.toLocaleString("fr-FR", { maximumFractionDigits: 2 }))
     : value;
+
   return (
-    <div className={"rounded border bg-white p-2.5 lg:p-3 " + TONE[tone]}>
-      <div className="flex items-center justify-between text-[11px] text-[var(--color-azule-muted)] uppercase tracking-wide">
-        <span>{label}</span>
-        {icon}
+    <div className={"rounded-md border border-[var(--color-azule-border)] border-l-[3px] " + t.accent + " " + t.bg + " transition-shadow hover:shadow-sm"}>
+      <div className="p-2.5 lg:p-3">
+        <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-[var(--color-azule-muted)]">
+          <span>{label}</span>
+          {icon}
+        </div>
+        <div className="mt-1.5 text-sm lg:text-base font-semibold text-[var(--color-azule-text)] tabular">
+          {display}
+          {unit && unit !== "FCFA" && (
+            <span className="text-xs font-normal text-[var(--color-azule-muted)] ml-1">{unit}</span>
+          )}
+        </div>
+        {hint && <div className="text-[10px] text-[var(--color-azule-muted)] mt-0.5">{hint}</div>}
       </div>
-      <div className="mt-1 text-sm lg:text-lg font-semibold text-[var(--color-azule-text)]">
-        {display}{unit && unit !== "FCFA" ? " " + unit : ""}
-      </div>
-      {hint && <div className="text-[10px] text-[var(--color-azule-muted)] mt-0.5">{hint}</div>}
     </div>
   );
 }

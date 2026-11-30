@@ -46,12 +46,26 @@ describe("Financing Engine — convergence & coherence", () => {
     expect(result.detteTotale + result.fondsPropresTotal).toBe(result.besoinTotal);
   });
 
-  it("Cas limite : partDette = 0 -> pas de dette, interets = 0", () => {
-    const noDebt = { ...AZULE_FINANCING, partDette: 0, partFondsPropres: 1 };
+  it("Cas limite : partDette = 0 avec FP suffisants -> pas de dette, interets = 0", () => {
+    const noDebt = {
+      ...AZULE_FINANCING,
+      partDette: 0,
+      partFondsPropres: 1,
+      fondsPropres: [{ id: "fp_big", label: "Apport massif", type: "cash" as const, montant: 40_000_000_000, status: "estime" as const }],
+      investisseurs: [],
+    };
     const r = computeFinancing(noDebt, budget);
     expect(r.interetsIntercalaires).toBe(0);
     expect(r.converged).toBe(true);
     expect(r.detteTotale).toBe(0);
+    expect(r.fpExcess).toBeGreaterThan(0);
+  });
+
+  it("Cas limite : FP insuffisants -> dette complete la difference (sources = emplois)", () => {
+    const noDebt = { ...AZULE_FINANCING, partDette: 0, partFondsPropres: 1, investisseurs: [] };
+    const r = computeFinancing(noDebt, budget);
+    expect(r.detteTotale).toBeGreaterThan(0);
+    expect(r.detteTotale + r.fondsPropresTotal).toBe(r.besoinTotal);
   });
 
   it("Cas limite : taux = 0 -> interets = 0, convergence immediate", () => {

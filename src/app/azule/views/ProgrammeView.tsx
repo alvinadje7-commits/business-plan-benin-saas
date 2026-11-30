@@ -33,7 +33,7 @@ export default function ProgrammeView() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         <KpiCard label="Bâti (réf.)" value={totals.bati} unit="m²" />
         <KpiCard label="Extérieurs" value={totals.ext} unit="m²" />
-        <KpiCard label="Clôtures" value={totals.ml} unit="ml" />
+        <KpiCard label="Clôtures" value={totals.ml} unit="ml" hint="Mètres linéaires (murs et clôtures)" />
         <KpiCard label="Scénario" value={modeLabel} tone={mode === "prudent" ? "warning" : "default"} />
       </div>
 

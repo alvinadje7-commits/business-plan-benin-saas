@@ -15,13 +15,12 @@ export interface FinancingResult {
   interetsIntercalaires: number;
   detteTotale: number;
   fondsPropresTotal: number;
-  tranches: Array<{
-    id: string;
-    montant: number;
-    echeancier: EcheancierLigne[];
-    totalInterets: number;
-    totalPrincipal: number;
-  }>;
+  fpPromoteurEngage: number;
+  fpPromoteurUsed: number;
+  fpInvestisseursEngage: number;
+  fpInvestisseursUsed: number;
+  fpExcess: number;
+  tranches: Array<{ id: string; montant: number; echeancier: EcheancierLigne[]; totalInterets: number; totalPrincipal: number }>;
   sourcesEmplois: { sources: number; emplois: number; ecart: number; ecartRelatif: number };
   iterations: number;
   converged: boolean;
@@ -31,40 +30,67 @@ export interface FinancingResult {
 const MOIS_PAR_AN = 12;
 const HORIZON_CONSTRUCTION = 24;
 
-export function computeFinancing(
-  financing: FinancingConfig,
-  budget: BudgetResult,
-): FinancingResult {
+export function computeFinancing(financing: FinancingConfig, budget: BudgetResult): FinancingResult {
   const seuil = financing.convergence.seuilEcartPct;
   const maxIter = financing.convergence.maxIterations;
-  const detteInitiale = financing.tranches.filter((t) => t.included).reduce((s, t) => s + t.montant, 0);
+
+  // Fonds propres disponibles (avec décote sur apport nature terrain)
+  const fpPromEngage = financing.fondsPropres.reduce(
+    (s, fp) => s + (fp.type === "nature_terrain" ? fp.montant * (1 - (fp.decote ?? 0)) : fp.montant),
+    0,
+  );
+  const fpInvEngage = (financing.investisseurs ?? []).reduce(
+    (s, fp) => s + (fp.type === "nature_terrain" ? fp.montant * (1 - (fp.decote ?? 0)) : fp.montant),
+    0,
+  );
+  const fpDispo = fpPromEngage + fpInvEngage;
+
+  const tranchesActives = financing.tranches.filter((t) => t.included);
+  const detteCible = tranchesActives.reduce((s, t) => s + t.montant, 0);
 
   let interetsPrev = 0;
   let iteration = 0;
   let converged = false;
   let detteTotale = 0;
+  let fpUsed = 0;
+  let fpPromUsed = 0;
+  let fpInvUsed = 0;
   let echeanciersParTranche: Record<string, EcheancierLigne[]> = {};
   let besoinTotal = budget.besoinBase;
 
   while (iteration < maxIter) {
     iteration++;
     besoinTotal = budget.besoinBase + interetsPrev;
-    detteTotale = Math.round(besoinTotal * financing.partDette);
 
-    if (detteTotale === 0) {
+    // Répartition dette / FP selon la règle
+    if (financing.regleFinancement === "fonds_propres_d_abord") {
+      fpUsed = Math.min(fpDispo, besoinTotal);
+      detteTotale = Math.max(0, besoinTotal - fpUsed);
+    } else {
+      // pro_rata : dette = besoin × partDette, FP = besoin - dette, cap at dispo
+      const detteCibleProRata = Math.round(besoinTotal * financing.partDette);
+      const fpNeeded = besoinTotal - detteCibleProRata;
+      fpUsed = Math.min(fpDispo, fpNeeded);
+      detteTotale = besoinTotal - fpUsed;
+    }
+
+    // Split promoteur / investisseurs (promoteur en premier)
+    fpPromUsed = Math.min(fpPromEngage, fpUsed);
+    fpInvUsed = fpUsed - fpPromUsed;
+
+    if (detteTotale === 0 || detteCible === 0) {
       converged = true;
       interetsPrev = 0;
       echeanciersParTranche = {};
       break;
     }
 
-    const scale = detteTotale / detteInitiale;
+    const scale = detteTotale / detteCible;
     const parts = buildSCurve(HORIZON_CONSTRUCTION);
-
     const newEcheanciers: Record<string, EcheancierLigne[]> = {};
     let interetsNew = 0;
 
-    for (const t of financing.tranches.filter((x) => x.included)) {
+    for (const t of tranchesActives) {
       const montantScaled = t.montant * scale;
       const tirages: Array<{ mois: number; montant: number }> = [];
       for (let m = 1; m <= HORIZON_CONSTRUCTION; m++) {
@@ -77,7 +103,6 @@ export function computeFinancing(
       }
     }
 
-    // Convergence
     if (interetsPrev === 0 && interetsNew === 0) {
       converged = true;
       interetsPrev = 0;
@@ -100,24 +125,21 @@ export function computeFinancing(
     echeanciersParTranche = newEcheanciers;
   }
 
-  // Agregation finale
-  const tranches = financing.tranches
-    .filter((t) => t.included)
-    .map((t) => {
-      const ech = echeanciersParTranche[t.id] ?? [];
-      return {
-        id: t.id,
-        montant: t.montant,
-        echeancier: ech,
-        totalInterets: ech.reduce((s, l) => s + l.interet, 0),
-        totalPrincipal: ech.reduce((s, l) => s + l.principal, 0),
-      };
-    });
+  const tranches = tranchesActives.map((t) => {
+    const ech = echeanciersParTranche[t.id] ?? [];
+    return {
+      id: t.id,
+      montant: t.montant,
+      echeancier: ech,
+      totalInterets: ech.reduce((s, l) => s + l.interet, 0),
+      totalPrincipal: ech.reduce((s, l) => s + l.principal, 0),
+    };
+  });
 
-  const fondsPropresTotal = besoinTotal - detteTotale;
-  const sources = detteTotale + fondsPropresTotal;
+  const sources = detteTotale + fpUsed;
   const ecart = sources - besoinTotal;
   const ecartRelatif = besoinTotal > 0 ? Math.abs(ecart) / besoinTotal : 0;
+  const fpExcess = Math.max(0, fpDispo - fpUsed);
 
   const alertes: FinancingResult["alertes"] = [];
   if (!converged) {
@@ -126,12 +148,20 @@ export function computeFinancing(
   if (ecartRelatif > 0.02) {
     alertes.push({ code: "SOURCES_EMPLOIS_DESEQUILIBRE", severite: "bloquant", message: "Ecart sources/emplois > 2 pourcent" });
   }
+  if (financing.regleFinancement === "pro_rata" && fpDispo < Math.round(besoinTotal * (1 - financing.partDette))) {
+    alertes.push({ code: "FP_INSUFFISANTS", severite: "warning", message: "FP disponibles (" + Math.round(fpDispo / 1_000_000) + " M) < besoin pro-rata — dette augmentee" });
+  }
 
   return {
     besoinTotal,
     interetsIntercalaires: interetsPrev,
     detteTotale,
-    fondsPropresTotal,
+    fondsPropresTotal: fpUsed,
+    fpPromoteurEngage: fpPromEngage,
+    fpPromoteurUsed: fpPromUsed,
+    fpInvestisseursEngage: fpInvEngage,
+    fpInvestisseursUsed: fpInvUsed,
+    fpExcess,
     tranches,
     sourcesEmplois: { sources, emplois: besoinTotal, ecart, ecartRelatif },
     iterations: iteration,
@@ -175,13 +205,9 @@ export function buildEcheancier(
     const interet = Math.round(solde * tauxMensuel);
     let principal = 0;
     if (m >= debutPrincipal && amortMois > 0) {
-      if (tranche.profil === "in_fine") {
-        principal = m === dureeMois ? solde : 0;
-      } else if (tranche.profil === "degressif") {
-        principal = Math.round(solde * (2 / amortMois));
-      } else {
-        principal = Math.round(detteApresConstruction / amortMois);
-      }
+      if (tranche.profil === "in_fine") principal = m === dureeMois ? solde : 0;
+      else if (tranche.profil === "degressif") principal = Math.round(solde * (2 / amortMois));
+      else principal = Math.round(detteApresConstruction / amortMois);
       solde = Math.max(0, solde - principal);
     }
 

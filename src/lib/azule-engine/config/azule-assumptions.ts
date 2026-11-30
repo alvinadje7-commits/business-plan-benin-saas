@@ -174,7 +174,10 @@ export const AZULE_FINANCING: FinancingConfig = {
   fondsPropres: [
     { id: 'fp_cash', label: 'Apport cash', type: 'cash', montant: 8_000_000_000, status: 'a_valider' },
   ],
-  regleFinancement: 'fonds_propres_d_abord',
+  investisseurs: [
+    { id: 'inv_1', label: 'Investisseurs', type: 'cash', montant: 6_000_000_000, status: 'a_valider' },
+  ],
+  regleFinancement: "pro_rata",
   convergence: { seuilEcartPct: 0.0001, maxIterations: 20, comportementNonConvergence: 'warning' },
   interetsIntercalairesCapitalises: true,
   structurationSuccessFeePct: 0,

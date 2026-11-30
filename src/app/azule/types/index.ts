@@ -149,6 +149,7 @@ export interface FinancingConfig {
   creditBails: CreditBailLine[];
   relaisTVA?: DebtTranche;
   fondsPropres: EquityLine[];
+  investisseurs: EquityLine[];
   regleFinancement: 'fonds_propres_d_abord' | 'pro_rata';
   convergence: {
     seuilEcartPct: number;
@@ -354,6 +355,11 @@ export interface AzuleFinancialResult {
     interetsIntercalaires: number;
     detteTotale: number;
     fondsPropresTotal: number;
+    fpPromoteurEngage: number;
+    fpPromoteurUsed: number;
+    fpInvestisseursEngage: number;
+    fpInvestisseursUsed: number;
+    fpExcess: number;
     tranches: Array<{
       id: string;
       montant: number;
@@ -397,6 +403,7 @@ export interface AzuleFinancialResult {
     detteSurEbitda: number[];
     valeurTerminale: number;
     anneeBascule: number;
+    multipleSortie: number;
   };
   alertes: Array<{ code: string; severite: 'info' | 'warning' | 'bloquant'; message: string; annee?: number }>;
 }
