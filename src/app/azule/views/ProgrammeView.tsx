@@ -8,15 +8,27 @@ import type { SurfaceLine, SurfaceScenarioConfig } from "../types";
 type SurfaceKey = "batiments" | "exterieurs" | "clotures";
 
 function poleLabel(pole: string): string {
-  const p = pole.toLowerCase();
-  if (p === "hotel" || p === "hôtel") return "Hôtel";
-  if (p === "parc" || p === "parc aquatique" || p === "aquatique") return "Parc aquatique";
-  if (p === "evenementiel" || p === "événementiel" || p === "event") return "Événementiel";
-  if (p === "restauration" || p === "resto") return "Restauration";
-  if (p === "exterieurs" || p === "extérieurs" || p === "exterieur") return "Extérieurs";
-  if (p === "clotures" || p === "clôtures" || p === "cloture") return "Clôtures";
-  if (p === "commun" || p === "communs") return "Commun";
-  return pole;
+  const map: Record<string, string> = {
+    hebergement: 'Hébergement',
+    accueil: 'Accueil',
+    parc_aquatique: 'Parc aquatique',
+    evenementiel: 'Événementiel & Séminaires',
+    restauration: 'Restauration',
+    maintenance: 'Paysage & Site — Maintenance',
+    paysage_site: 'Paysage & Site',
+    stationnement_acces: 'Stationnement & Accès',
+    loisirs: 'Loisirs',
+    complexe_sportif: 'Complexe sportif',
+    acces_paysage_ba1: 'Accès & Paysage BA1',
+  };
+  return map[pole] ?? pole;
+}
+
+function lotLabel(lot: string): string {
+  if (lot === 'BA1') return 'LOT BA1';
+  if (lot === 'BA2') return 'LOT BA2';
+  if (lot === 'CLOTURE') return 'CLÔTURES';
+  return lot;
 }
 
 const inputStyle: React.CSSProperties = { width: "100%", border: "1px solid #E2E8F0", borderRadius: 8, padding: "6px 8px", fontSize: 13, background: "#FFFFFF" };
@@ -47,14 +59,14 @@ export default function ProgrammeView() {
     const lines = surfaces[key];
     const last = lines[lines.length - 1];
     const first = lines[0];
-    const fallbackPole = (key === "batiments" ? "hotel" : key === "exterieurs" ? "exterieurs" : "clotures") as unknown as SurfaceLine["pole"];
+    const fallbackPole = (key === "batiments" ? "hebergement" : key === "exterieurs" ? "acces_paysage_ba1" : "paysage_site") as unknown as SurfaceLine["pole"];
     const newLine: SurfaceLine = {
       id: "surf-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
       pole: last ? last.pole : first ? first.pole : fallbackPole,
       designation: "Nouvelle ligne",
       surfaceM2: 0,
       surfaceUnit: key === "clotures" ? "ml" : "m2",
-      lot: key === "batiments" ? "BA1" : key === "exterieurs" ? "EXT" : "CLOTURE",
+      lot: key === "batiments" ? "BA1" : key === "exterieurs" ? "BA2" : "CLOTURE",
       phase: 1 as unknown as SurfaceLine["phase"],
       dependsOnSurfaceScenario: key === "batiments",
       status: "a_valider",
@@ -74,7 +86,7 @@ export default function ProgrammeView() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, padding: 20 }}>
-      <PageHeader title="Programme & Surfaces" subtitle="Surface de référence : 7 164 m² bâtis + 61 668 m² extérieurs · 1 610 ml clôtures — Données modifiables, totaux recalculés" />
+      <PageHeader title="Programme & Surfaces" subtitle={`Surface de référence : ${totals.bati.toLocaleString("fr-FR")} m² bâtis + ${totals.ext.toLocaleString("fr-FR")} m² extérieurs · ${totals.ml.toLocaleString("fr-FR")} ml clôtures — Données modifiables, totaux recalculés`} />
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
         <KpiCard label="Bâti (réf.)" value={totals.bati} unit="m²" />
@@ -118,14 +130,21 @@ function SurfacesTableEditable(props: {
   onDelete: (key: SurfaceKey, id: string) => void;
   onAdd: (key: SurfaceKey) => void;
 }) {
-  const groups = useMemo(() => {
-    const map = new Map<string, SurfaceLine[]>();
+  const lotGroups = useMemo(() => {
+    const lotOrder = ['BA1', 'BA2', 'EXT', 'CLOTURE'];
+    const lots = new Map<string, { lot: string; poles: { pole: string; items: SurfaceLine[]; total: number }[]; total: number }>();
     for (const l of props.lines) {
-      const k = String(l.pole);
-      if (!map.has(k)) map.set(k, []);
-      map.get(k)!.push(l);
+      const lotKey = String(l.lot);
+      if (!lots.has(lotKey)) lots.set(lotKey, { lot: lotKey, poles: [], total: 0 });
+      const lg = lots.get(lotKey)!;
+      lg.total += l.surfaceM2;
+      const poleKey = String(l.pole);
+      let pg = lg.poles.find((p) => p.pole === poleKey);
+      if (!pg) { pg = { pole: poleKey, items: [], total: 0 }; lg.poles.push(pg); }
+      pg.items.push(l);
+      pg.total += l.surfaceM2;
     }
-    return Array.from(map.entries()).map(([pole, items]) => ({ pole, items, total: items.reduce((s, x) => s + x.surfaceM2, 0) }));
+    return Array.from(lots.values()).sort((a, b) => lotOrder.indexOf(a.lot) - lotOrder.indexOf(b.lot));
   }, [props.lines]);
 
   const isCloture = props.tableKey === "clotures";
@@ -154,25 +173,37 @@ function SurfacesTableEditable(props: {
             {props.lines.length === 0 && (
               <tr><td colSpan={7} style={{ padding: 16, textAlign: "center", color: "#64748B" }}>Aucune ligne — clique sur Ajouter une ligne.</td></tr>
             )}
-            {groups.map((g) => (
-              <Fragment key={"g-" + g.pole}>
-                <tr style={{ background: "#F1F5F9" }}>
-                  <td colSpan={7} style={{ padding: "8px 12px", fontWeight: 700, fontSize: 13, color: "#0E7490" }}>Pôle : {poleLabel(g.pole)}</td>
+            {lotGroups.map((lg) => (
+              <Fragment key={'lot-' + lg.lot}>
+                <tr style={{ background: '#0E7490' }}>
+                  <td colSpan={7} style={{ padding: '8px 12px', fontWeight: 800, fontSize: 13, color: '#FFFFFF' }}>{props.title} — {lotLabel(lg.lot)} — {lg.total.toLocaleString('fr-FR')} {props.unit}</td>
                 </tr>
-                {g.items.map((l) => (
-                  <tr key={l.id} style={{ borderBottom: "1px solid #F1F5F9" }}>
-                    <td style={{ padding: "8px 12px", color: "#64748B" }}>{poleLabel(String(l.pole))}</td>
-                    <td style={{ padding: "8px 12px" }}><input type="text" value={l.designation} onChange={(e) => props.onUpdate(props.tableKey, l.id, { designation: e.target.value })} style={inputStyle} /></td>
-                    <td style={{ padding: "8px 12px", textAlign: "right", whiteSpace: "nowrap" }}><input type="number" value={l.surfaceM2} min={0} onChange={(e) => props.onUpdate(props.tableKey, l.id, { surfaceM2: Number(e.target.value) || 0 })} style={inputNumStyle} /> <span style={{ color: "#64748B" }}>{props.unit}</span></td>
-                    <td style={{ padding: "8px 12px", textAlign: "center" }}><select value={l.lot} onChange={(e) => props.onUpdate(props.tableKey, l.id, { lot: e.target.value as SurfaceLine["lot"] })} style={selectStyle}><option value="BA1">BA1</option><option value="BA2">BA2</option><option value="EXT">EXT</option><option value="CLOTURE">CLOTURE</option></select></td>
-                    <td style={{ padding: "8px 12px", textAlign: "center" }}><select value={String(l.phase)} onChange={(e) => props.onUpdate(props.tableKey, l.id, { phase: Number(e.target.value) as unknown as SurfaceLine["phase"] })} style={selectStyle}><option value="1">P1</option><option value="2">P2</option></select></td>
-                    <td style={{ padding: "8px 12px", textAlign: "center" }}><select value={l.status} onChange={(e) => props.onUpdate(props.tableKey, l.id, { status: e.target.value as SurfaceLine["status"] })} style={selectStyle}><option value="confirme">C</option><option value="estime">E</option><option value="a_valider">ÀV</option></select></td>
-                    <td style={{ padding: "8px 12px", textAlign: "center" }}><button type="button" onClick={() => props.onDelete(props.tableKey, l.id)} title="Supprimer la ligne" style={{ border: "none", background: "transparent", color: "#EF4444", cursor: "pointer", fontSize: 16 }}>×</button></td>
-                  </tr>
+                {lg.poles.map((g) => (
+                  <Fragment key={'g-' + lg.lot + '-' + g.pole}>
+                    <tr style={{ background: '#F1F5F9' }}>
+                      <td colSpan={7} style={{ padding: '8px 12px', fontWeight: 700, fontSize: 13, color: '#0E7490' }}>Pôle : {poleLabel(g.pole)}</td>
+                    </tr>
+                    {g.items.map((l) => (
+                      <tr key={l.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                        <td style={{ padding: '8px 12px', color: '#64748B' }}>{poleLabel(String(l.pole))}</td>
+                        <td style={{ padding: '8px 12px' }}><input type="text" value={l.designation} onChange={(e) => props.onUpdate(props.tableKey, l.id, { designation: e.target.value })} style={inputStyle} /></td>
+                        <td style={{ padding: '8px 12px', textAlign: 'right', whiteSpace: 'nowrap' }}><input type="number" value={l.surfaceM2} min={0} onChange={(e) => props.onUpdate(props.tableKey, l.id, { surfaceM2: Number(e.target.value) || 0 })} style={inputNumStyle} /> <span style={{ color: '#64748B' }}>{props.unit}</span></td>
+                        <td style={{ padding: '8px 12px', textAlign: 'center' }}><select value={l.lot} onChange={(e) => props.onUpdate(props.tableKey, l.id, { lot: e.target.value as SurfaceLine['lot'] })} style={selectStyle}><option value="BA1">BA1</option><option value="BA2">BA2</option><option value="EXT">EXT</option><option value="CLOTURE">CLOTURE</option></select></td>
+                        <td style={{ padding: '8px 12px', textAlign: 'center' }}><select value={String(l.phase)} onChange={(e) => props.onUpdate(props.tableKey, l.id, { phase: Number(e.target.value) as unknown as SurfaceLine['phase'] })} style={selectStyle}><option value="1">P1</option><option value="2">P2</option></select></td>
+                        <td style={{ padding: '8px 12px', textAlign: 'center' }}><select value={l.status} onChange={(e) => props.onUpdate(props.tableKey, l.id, { status: e.target.value as SurfaceLine['status'] })} style={selectStyle}><option value="confirme">C</option><option value="estime">E</option><option value="a_valider">ÀV</option></select></td>
+                        <td style={{ padding: '8px 12px', textAlign: 'center' }}><button type="button" onClick={() => props.onDelete(props.tableKey, l.id)} title="Supprimer la ligne" style={{ border: 'none', background: 'transparent', color: '#EF4444', cursor: 'pointer', fontSize: 16 }}>×</button></td>
+                      </tr>
+                    ))}
+                    <tr style={{ background: '#ECFEFF' }}>
+                      <td colSpan={2} style={{ padding: '10px 12px', fontWeight: 700, textAlign: 'right' }}>Sous-total {poleLabel(g.pole)}</td>
+                      <td style={{ padding: '10px 12px', fontWeight: 700, textAlign: 'right' }}>{g.total.toLocaleString('fr-FR')} {props.unit}</td>
+                      <td colSpan={4}></td>
+                    </tr>
+                  </Fragment>
                 ))}
-                <tr style={{ background: "#ECFEFF" }}>
-                  <td colSpan={2} style={{ padding: "10px 12px", fontWeight: 700, textAlign: "right" }}>Sous-total {poleLabel(g.pole)}</td>
-                  <td style={{ padding: "10px 12px", fontWeight: 700, textAlign: "right" }}>{g.total.toLocaleString("fr-FR")} {props.unit}</td>
+                <tr style={{ background: '#CCFBF1' }}>
+                  <td colSpan={2} style={{ padding: '10px 12px', fontWeight: 800, textAlign: 'right' }}>Sous-total {lotLabel(lg.lot)}</td>
+                  <td style={{ padding: '10px 12px', fontWeight: 800, textAlign: 'right' }}>{lg.total.toLocaleString('fr-FR')} {props.unit}</td>
                   <td colSpan={4}></td>
                 </tr>
               </Fragment>

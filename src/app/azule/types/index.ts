@@ -6,7 +6,8 @@
 export type Pole =
   | 'hebergement' | 'accueil' | 'parc_aquatique' | 'evenementiel'
   | 'restauration' | 'maintenance' | 'paysage_site'
-  | 'stationnement_acces' | 'loisirs' | 'complexe_sportif';
+  | 'stationnement_acces' | 'loisirs' | 'complexe_sportif'
+  | 'acces_paysage_ba1';
 
 export type Phase = 1 | 2;
 export type AssumptionStatus = 'confirme' | 'estime' | 'a_valider';
