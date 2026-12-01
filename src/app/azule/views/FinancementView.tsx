@@ -5,6 +5,7 @@ import { KpiCard } from "../components/ui/KpiCard";
 import { formatFCFA, formatPct } from "../../../shared/format";
 import type { DebtTranche, EquityLine, AmortizationProfile, HypotheseFinancementId, FinancementHypotheses, FinancingConfig } from "../types";
 import { computeFinancialResult } from "../../../lib/azule-engine/financial-result-engine";
+import { computeDebtCapacity } from "../../../lib/azule-engine/debt-capacity-engine";
 import { AZULE_FINANCEMENT_HYPOTHESES } from "../../../lib/azule-engine/config/azule-assumptions";
 import { Plus, Trash2 } from "lucide-react";
 
@@ -106,6 +107,14 @@ export default function FinancementView() {
     return out;
   }, [project.budget, project.surfaces, project.exploitation, project.fiscal, project.ratios, hyps]);
 
+  // Capacité d'endettement — DSCR min 1,30 pour l'hypothèse active
+  const detteCapacite = useMemo(() => {
+    try {
+      const proj = { ...project, financing: structuredClone(hyps.hypotheses[activeId].config) };
+      return computeDebtCapacity(proj as any, { dscrMin: 1.30, detteNecessaire: (project as any)?.financing ? undefined : undefined });
+    } catch { return null; }
+  }, [project.budget, project.surfaces, project.exploitation, project.fiscal, project.ratios, hyps, activeId]);
+
   if (!r || !ratios || !b) {
     return (
       <div>
@@ -174,6 +183,32 @@ export default function FinancementView() {
         <KpiCard label="Intérêts intercalaires" value={r.interetsIntercalaires} unit="FCFA" />
         <KpiCard label="Convergence" value={r.converged ? "OK " + r.iterations + " it." : "Non atteinte"} tone={r.converged ? "success" : "warning"} />
       </div>
+
+      {/* DETTE A CONTRACTER — DSCR MIN 1,30 */}
+      <Section title={"Dette à contracter — DSCR min 1,30 — " + activeId}>
+        {detteCapacite ? (
+          <div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 p-4">
+              <KpiCard label="DSCR min actuel" value={Number.isFinite(ratios.dscrMin) ? ratios.dscrMin.toFixed(2) : "—"} tone={ratios.dscrMin >= 1.30 ? "success" : "warning"} />
+              <KpiCard label="DSCR min cible" value="1,30" />
+              <KpiCard label="Dette à contracter (max sous DSCR 1,30)" value={detteCapacite.detteMax} unit="FCFA" tone="success" />
+              <KpiCard label="Dette utilisée actuelle" value={r.detteTotale} unit="FCFA" />
+              <KpiCard label="Part dette max" value={(detteCapacite.partDetteMax * 100).toFixed(1) + " %"} />
+              <KpiCard label="Écart vs actuelle" value={detteCapacite.detteMax - r.detteTotale} unit="FCFA" tone={detteCapacite.detteMax - r.detteTotale >= 0 ? "success" : "danger"} />
+              <KpiCard label="Année(s) limitante(s)" value={detteCapacite.anneesLimitantes.length > 0 ? "A" + detteCapacite.anneesLimitantes.join(", A") : "—"} />
+              <KpiCard label="Statut" value={detteCapacite.statut === "capacite_positive" ? "Capacité positive" : detteCapacite.statut === "plafond_atteint" ? "Plafond atteint" : "Capacité nulle"} tone={detteCapacite.atteignable ? "success" : "danger"} />
+            </div>
+            <div className="px-4 pb-4 text-xs text-[var(--color-azule-muted)]">{detteCapacite.message}</div>
+            {ratios.dscrMin < 1.30 && (
+              <div className="mx-4 mb-4 p-3 rounded bg-[var(--color-azule-danger)]/10 border border-[var(--color-azule-danger)]/40 text-xs">
+                <strong>⚠ DSCR min actuel {ratios.dscrMin.toFixed(2)} &lt; 1,30.</strong> Réduis la dette à {formatFCFA(detteCapacite.detteMax)} ou augmente le CFADS (revenus) / allonge le différé pour revenir à 1,30.
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="p-4 text-xs text-[var(--color-azule-muted)]">Calcul de la capacité d'endettement en cours…</div>
+        )}
+      </Section>
 
       {/* DETAIL HYPOTHESE ACTIVE */}
       <Section title={"Détail " + activeHyp.label}>
