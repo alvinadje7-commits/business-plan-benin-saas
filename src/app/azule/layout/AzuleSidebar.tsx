@@ -1,5 +1,5 @@
 import {
-  LayoutGrid, DollarSign, Landmark, TrendingUp, BarChart3,
+  LayoutGrid, DollarSign, Landmark, TrendingUp, Banknote, BarChart3,
   GitBranch, FileText, Download,
 } from "lucide-react";
 import type { AzuleView } from "../AzuleApp";
@@ -9,6 +9,7 @@ const ITEMS: Array<{ id: AzuleView; label: string; icon: typeof LayoutGrid }> = 
   { id: "budget",            label: "Budget",               icon: DollarSign },
   { id: "financement",       label: "Financement",          icon: Landmark },
   { id: "exploitation",      label: "Exploitation",         icon: TrendingUp },
+  { id: "chiffre-affaires", label: "Chiffres d'affaires", icon: Banknote },
   { id: "etats-financiers",  label: "États financiers",     icon: BarChart3 },
   { id: "scenarios",         label: "Scénarios",            icon: GitBranch },
   { id: "note",              label: "Note bancabilité",     icon: FileText },

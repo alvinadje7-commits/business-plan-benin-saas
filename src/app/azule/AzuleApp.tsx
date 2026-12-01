@@ -4,6 +4,7 @@ import ProgrammeView from "./views/ProgrammeView";
 import BudgetView from "./views/BudgetView";
 import FinancementView from "./views/FinancementView";
 import ExploitationView from "./views/ExploitationView";
+import ChiffreAffairesView from "./views/ChiffreAffairesView";
 import EtatsFinanciersView from "./views/EtatsFinanciersView";
 import ScenariosView from "./views/ScenariosView";
 import NoteBancabiliteView from "./views/NoteBancabiliteView";
@@ -11,13 +12,14 @@ import ExportsView from "./views/ExportsView";
 
 export type AzuleView =
   | "programme" | "budget" | "financement" | "exploitation"
-  | "etats-financiers" | "scenarios" | "note" | "exports";
+  | "chiffre-affaires" | "etats-financiers" | "scenarios" | "note" | "exports";
 
 const VIEWS: Record<AzuleView, () => JSX.Element> = {
   programme: ProgrammeView,
   budget: BudgetView,
   financement: FinancementView,
   exploitation: ExploitationView,
+  "chiffre-affaires": ChiffreAffairesView,
   "etats-financiers": EtatsFinanciersView,
   scenarios: ScenariosView,
   note: NoteBancabiliteView,
