@@ -162,6 +162,23 @@ export interface FinancingConfig {
   status: AssumptionStatus;
 }
 
+// ─── Financement — 3 hypotheses (H1 / H2 / H3) ────────────────────────
+export type HypotheseFinancementId = 'H1' | 'H2' | 'H3';
+export interface HypotheseFinancement {
+  id: HypotheseFinancementId;
+  label: string;
+  description: string;
+  config: FinancingConfig;
+  investisseurTriCible?: number;
+  investisseurPctCapital?: number;
+  investisseurHorizonAnnees?: number;
+  investisseurMode?: 'dividendes' | 'sortie' | 'mixte';
+}
+export interface FinancementHypotheses {
+  active: HypotheseFinancementId;
+  hypotheses: Record<HypotheseFinancementId, HypotheseFinancement>;
+}
+
 // ─── Exploitation ───────────────────────────────────────────────────
 export interface HotelRoomType {
   id: string;
@@ -313,6 +330,7 @@ export interface AzuleProject {
   surfaces: SurfaceConfig;
   budget: BudgetConfig;
   financing: FinancingConfig;
+  financementHypotheses?: FinancementHypotheses;
   exploitation: ExploitationConfig;
   fiscal: FiscalConfig;
   ratios: RatiosThresholds;

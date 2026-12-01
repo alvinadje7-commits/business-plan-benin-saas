@@ -184,6 +184,63 @@ export const AZULE_FINANCING: FinancingConfig = {
   status: 'estime',
 };
 
+// ─── FINANCEMENT — 3 HYPOTHESES ───────────────────────────────────────
+// H1 : Apport + Dette (70% dette) | H2 : Apport + Investisseur (0% dette) | H3 : Apport + Dette + Investisseur (45% dette)
+// Les montants ci-dessous sont les montants ENGAGES (plafonds). Le moteur calcule les montants UTILISES
+// avec partDette + regle pro_rata. H2 doit couvrir tout le besoin sans dette, d'ou 12 + 20 Md engages.
+export const AZULE_FINANCEMENT_HYPOTHESES: import('@/app/azule/types').FinancementHypotheses = {
+  active: 'H1',
+  hypotheses: {
+    H1: {
+      id: 'H1',
+      label: 'H1 — Apport + Dette bancaire',
+      description: 'Apport personnel + dette bancaire',
+      config: {
+        ...AZULE_FINANCING,
+        partDette: 0.70,
+        partFondsPropres: 0.30,
+        tranches: structuredClone(AZULE_FINANCING.tranches),
+        fondsPropres: [{ id: 'fp_cash', label: 'Apport personnel', type: 'cash', montant: 12_000_000_000, status: 'a_valider' }],
+        investisseurs: [],
+      },
+    },
+    H2: {
+      id: 'H2',
+      label: 'H2 — Apport + Investisseur',
+      description: 'Apport personnel + investisseur (sans dette)',
+      config: {
+        ...AZULE_FINANCING,
+        partDette: 0,
+        partFondsPropres: 1,
+        tranches: AZULE_FINANCING.tranches.map((tr) => ({ ...tr, included: false })),
+        fondsPropres: [{ id: 'fp_cash', label: 'Apport personnel', type: 'cash', montant: 12_000_000_000, status: 'a_valider' }],
+        investisseurs: [{ id: 'inv_1', label: 'Investisseur', type: 'cash', montant: 20_000_000_000, status: 'a_valider' }],
+      },
+      investisseurTriCible: 0.18,
+      investisseurPctCapital: 0.60,
+      investisseurHorizonAnnees: 7,
+      investisseurMode: 'dividendes',
+    },
+    H3: {
+      id: 'H3',
+      label: 'H3 — Apport + Dette + Investisseur',
+      description: 'Apport personnel + dette bancaire + investisseur',
+      config: {
+        ...AZULE_FINANCING,
+        partDette: 0.45,
+        partFondsPropres: 0.55,
+        tranches: structuredClone(AZULE_FINANCING.tranches),
+        fondsPropres: [{ id: 'fp_cash', label: 'Apport personnel', type: 'cash', montant: 8_000_000_000, status: 'a_valider' }],
+        investisseurs: [{ id: 'inv_1', label: 'Investisseur', type: 'cash', montant: 10_000_000_000, status: 'a_valider' }],
+      },
+      investisseurTriCible: 0.18,
+      investisseurPctCapital: 0.35,
+      investisseurHorizonAnnees: 7,
+      investisseurMode: 'mixte',
+    },
+  },
+};
+
 // ─── EXPLOITATION ───────────────────────────────────────────────────
 export const AZULE_EXPLOITATION: ExploitationConfig = {
   hotel: {

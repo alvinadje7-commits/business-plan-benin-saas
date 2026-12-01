@@ -29,6 +29,7 @@ export interface BudgetResult {
   fraisBancaires: number;
   besoinBase: number;
   totalAdditionnels: number;
+  coutTotalProjet: number;
   coutParCle: number;
   coutParM2: number;
   coutParM2Travaux: number;
@@ -131,6 +132,8 @@ export function computeBudget(
     foncierTotalTTC + aleasTTC + bfrInitial + preOuvertureTTC +
     marketingTTC + structurationTTC + juridiqueTTC + etudesTTC + fraisBancaires;
   const besoinBase = totalGeneralTTC + totalAdditionnels;
+  // Coût total du projet (Budget) = référence unique pour le financement
+  const coutTotalProjet = totalGeneralTTC + aleasTTC + foncierTotalTTC;
 
   return {
     travauxHT, honorairesHT, totalProjetHT, tvaProjet, totalProjetTTC,
@@ -139,7 +142,7 @@ export function computeBudget(
     aleasHT, aleasTVA, aleasTTC,
     bfrInitial, preOuvertureHT, preOuvertureTVA, preOuvertureTTC,
     marketingTTC, structurationTTC, juridiqueTTC, etudesTTC,
-    fraisBancaires, besoinBase, totalAdditionnels,
+    fraisBancaires, besoinBase, totalAdditionnels, coutTotalProjet,
     coutParCle: Math.round(totalGeneralTTC / NB_CLES),
     coutParM2: Math.round(totalGeneralTTC / SURFACE_BATIE),
     coutParM2Travaux: Math.round((travauxHT + honorairesHT) / SURFACE_BATIE),

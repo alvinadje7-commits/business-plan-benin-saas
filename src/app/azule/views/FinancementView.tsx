@@ -1,8 +1,11 @@
+import { useMemo } from "react";
 import { useAzuleStore } from "../store/azuleStore";
 import { PageHeader } from "../components/ui/PageHeader";
 import { KpiCard } from "../components/ui/KpiCard";
-import { formatFCFA, formatPct, formatRatio } from "../../../shared/format";
-import type { DebtTranche, EquityLine, AmortizationProfile } from "../types";
+import { formatFCFA, formatPct } from "../../../shared/format";
+import type { DebtTranche, EquityLine, AmortizationProfile, HypotheseFinancementId, FinancementHypotheses, FinancingConfig } from "../types";
+import { computeFinancialResult } from "../../../lib/azule-engine/financial-result-engine";
+import { AZULE_FINANCEMENT_HYPOTHESES } from "../../../lib/azule-engine/config/azule-assumptions";
 import { Plus, Trash2 } from "lucide-react";
 
 function NumberInput({ value, onChange }: { value: number; onChange: (v: number) => void }) {
@@ -11,7 +14,6 @@ function NumberInput({ value, onChange }: { value: number; onChange: (v: number)
       className="w-full px-1.5 py-1 text-right border border-[var(--color-azule-border)] rounded text-xs bg-white focus:outline-none focus:ring-1 focus:ring-[var(--color-azule-primary)]" />
   );
 }
-
 function PctInput({ value, onChange, min = 0, max = 100 }: { value: number; onChange: (v: number) => void; min?: number; max?: number }) {
   return (
     <div className="flex items-center gap-1">
@@ -22,128 +24,195 @@ function PctInput({ value, onChange, min = 0, max = 100 }: { value: number; onCh
     </div>
   );
 }
+function Section({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <div className="bg-white rounded border border-[var(--color-azule-border)] mb-4">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--color-azule-border)]/50">
+        <h3 className="text-xs font-semibold">{title}</h3>
+        {action}
+      </div>
+      <div>{children}</div>
+    </div>
+  );
+}
 
 export default function FinancementView() {
   const { project, updateProject, result } = useAzuleStore();
-  const fin = project.financing;
   const r = result?.financing;
   const ratios = result?.ratios;
+  const b = result?.budget;
 
-  function setFin(patch: Partial<typeof fin>) { updateProject({ financing: { ...fin, ...patch } }); }
-  function setPartDette(v: number) { setFin({ partDette: v, partFondsPropres: 1 - v }); }
+  const hyps: FinancementHypotheses = project.financementHypotheses ?? structuredClone(AZULE_FINANCEMENT_HYPOTHESES);
+  const activeId: HypotheseFinancementId = hyps.active;
+  const activeHyp = hyps.hypotheses[activeId];
+  const fin: FinancingConfig = activeHyp.config;
 
+  function persist(newHyps: FinancementHypotheses, newFin?: FinancingConfig) {
+    updateProject({ financementHypotheses: newHyps, financing: structuredClone(newFin ?? newHyps.hypotheses[newHyps.active].config) });
+  }
+  function setActive(id: HypotheseFinancementId) {
+    const newHyps: FinancementHypotheses = { ...hyps, active: id };
+    persist(newHyps, newHyps.hypotheses[id].config);
+  }
+  function updateActiveConfig(patch: Partial<FinancingConfig>) {
+    const newConfig = { ...fin, ...patch };
+    const newHyps: FinancementHypotheses = { ...hyps, hypotheses: { ...hyps.hypotheses, [activeId]: { ...activeHyp, config: newConfig } } };
+    persist(newHyps, newConfig);
+  }
+  function updateActiveMeta(patch: Partial<typeof activeHyp>) {
+    const newHyps: FinancementHypotheses = { ...hyps, hypotheses: { ...hyps.hypotheses, [activeId]: { ...activeHyp, ...patch } } };
+    persist(newHyps);
+  }
+  function setPartDette(v: number) { updateActiveConfig({ partDette: v, partFondsPropres: 1 - v }); }
   function setTranche(i: number, patch: Partial<DebtTranche>) {
-    setFin({ tranches: fin.tranches.map((t, idx) => idx === i ? { ...t, ...patch } : t) });
+    updateActiveConfig({ tranches: fin.tranches.map((t, idx) => idx === i ? { ...t, ...patch } : t) });
   }
   function addTranche() {
-    setFin({ tranches: [...fin.tranches, {
-      id: "tranche_" + Date.now(), type: "banque_locale", label: "Tranche " + (fin.tranches.length + 1),
-      montant: 1_000_000_000, taux: 0.10, dureeAnnees: 7, differeAnnees: 1, profil: "constant",
-      commissionEngagementPct: 0, fraisDossierPct: 0.015, included: true, status: "a_valider",
-    }] });
+    updateActiveConfig({ tranches: [...fin.tranches, { id: "tranche_" + Date.now(), type: "banque_locale", label: "Tranche " + (fin.tranches.length + 1), montant: 1_000_000_000, taux: 0.10, dureeAnnees: 7, differeAnnees: 1, profil: "constant", commissionEngagementPct: 0, fraisDossierPct: 0.015, included: true, status: "a_valider" }] });
   }
   function removeTranche(i: number) {
     if (fin.tranches.length <= 1) return;
-    setFin({ tranches: fin.tranches.filter((_, idx) => idx !== i) });
+    updateActiveConfig({ tranches: fin.tranches.filter((_, idx) => idx !== i) });
   }
-
   function setFP(i: number, patch: Partial<EquityLine>) {
-    setFin({ fondsPropres: fin.fondsPropres.map((fp, idx) => idx === i ? { ...fp, ...patch } : fp) });
+    updateActiveConfig({ fondsPropres: fin.fondsPropres.map((fp, idx) => idx === i ? { ...fp, ...patch } : fp) });
   }
   function addFP() {
-    setFin({ fondsPropres: [...fin.fondsPropres, { id: "fp_" + Date.now(), label: "Nouvelle ligne", type: "cash", montant: 0, status: "a_valider" }] });
+    updateActiveConfig({ fondsPropres: [...fin.fondsPropres, { id: "fp_" + Date.now(), label: "Nouvelle ligne", type: "cash", montant: 0, status: "a_valider" }] });
   }
   function removeFP(i: number) {
-    setFin({ fondsPropres: fin.fondsPropres.filter((_, idx) => idx !== i) });
+    updateActiveConfig({ fondsPropres: fin.fondsPropres.filter((_, idx) => idx !== i) });
   }
-
   function setInv(i: number, patch: Partial<EquityLine>) {
-    setFin({ investisseurs: (fin.investisseurs ?? []).map((fp, idx) => idx === i ? { ...fp, ...patch } : fp) });
+    updateActiveConfig({ investisseurs: (fin.investisseurs ?? []).map((fp, idx) => idx === i ? { ...fp, ...patch } : fp) });
   }
   function addInv() {
-    setFin({ investisseurs: [...(fin.investisseurs ?? []), { id: "inv_" + Date.now(), label: "Investisseur", type: "cash", montant: 0, status: "a_valider" }] });
+    updateActiveConfig({ investisseurs: [...(fin.investisseurs ?? []), { id: "inv_" + Date.now(), label: "Investisseur", type: "cash", montant: 0, status: "a_valider" }] });
   }
   function removeInv(i: number) {
-    setFin({ investisseurs: (fin.investisseurs ?? []).filter((_, idx) => idx !== i) });
+    updateActiveConfig({ investisseurs: (fin.investisseurs ?? []).filter((_, idx) => idx !== i) });
   }
 
-  function setConvergence(patch: Partial<typeof fin.convergence>) {
-    setFin({ convergence: { ...fin.convergence, ...patch } });
-  }
+  // Comparatif H1 / H2 / H3 recalcule avec le vrai moteur
+  const comparatif = useMemo(() => {
+    const out: Record<HypotheseFinancementId, any> = {} as any;
+    (['H1', 'H2', 'H3'] as HypotheseFinancementId[]).forEach((id) => {
+      try {
+        const proj = { ...project, financing: structuredClone(hyps.hypotheses[id].config) };
+        const res = computeFinancialResult(proj as any);
+        out[id] = res;
+      } catch (e) { out[id] = null; }
+    });
+    return out;
+  }, [project.budget, project.surfaces, project.exploitation, project.fiscal, project.ratios, hyps]);
 
-  if (!r || !ratios) {
+  if (!r || !ratios || !b) {
     return (
       <div>
-        <PageHeader title="Financement" subtitle="Calcul en cours…" />
+        <PageHeader title="Financement — 3 hypothèses" subtitle="Calcul en cours…" />
         <div className="p-6 text-sm text-[var(--color-azule-muted)]">Le moteur calcule le financement…</div>
       </div>
     );
   }
 
-  const fpTotalDispo = r.fpPromoteurEngage + r.fpInvestisseursEngage;
-  const partProm = fpTotalDispo > 0 ? r.fpPromoteurUsed / r.fondsPropresTotal : 0;
-  const partInv = fpTotalDispo > 0 ? r.fpInvestisseursUsed / r.fondsPropresTotal : 0;
+  const coutTotalProjet = b.totalProjetTTC + b.provisionFinancementTTC + b.aleasTTC + b.foncierTotalTTC;
+  const apportEngage = fin.fondsPropres.reduce((s, fp) => s + fp.montant, 0);
+  const invEngage = (fin.investisseurs ?? []).reduce((s, fp) => s + fp.montant, 0);
+  const detteCible = fin.tranches.filter((t) => t.included).reduce((s, t) => s + t.montant, 0);
+  const totalEngage = apportEngage + invEngage + detteCible;
+  const gap = r.besoinTotal - (r.detteTotale + r.fondsPropresTotal);
+
+  const ids: HypotheseFinancementId[] = ['H1', 'H2', 'H3'];
 
   return (
     <div>
-      <PageHeader
-        title="Financement"
-        subtitle="3 sources : dette bancaire · fonds propres promoteur · investisseurs"
-      />
+      <PageHeader title="Financement — 3 hypothèses" subtitle="Une seule hypothèse active pilote tout le modèle : bilan, compte de résultat, trésorerie, TRI, DSCR" />
 
+      {/* CARTE CENTRALISEE */}
+      <div className="bg-white rounded border-2 border-[var(--color-azule-primary)]/30 p-4 mb-4">
+        <div className="text-xs font-semibold tracking-wide text-[var(--color-azule-muted)]">BESOIN TOTAL À FINANCER — {activeId}</div>
+        <div className="text-2xl font-bold tabular">{formatFCFA(r.besoinTotal)}</div>
+      </div>
+
+      {/* SELECTEUR 3 HYPOTHESES */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+        {ids.map((id) => {
+          const h = hyps.hypotheses[id];
+          const cfg = h.config;
+          const ap = cfg.fondsPropres.reduce((s, fp) => s + fp.montant, 0);
+          const inv = (cfg.investisseurs ?? []).reduce((s, fp) => s + fp.montant, 0);
+          const dt = cfg.tranches.filter((t) => t.included).reduce((s, t) => s + t.montant, 0);
+          const tot = ap + inv + dt;
+          const isActive = id === activeId;
+          return (
+            <button key={id} onClick={() => setActive(id)} className={"text-left bg-white rounded border-2 p-3 " + (isActive ? "border-[var(--color-azule-primary)] shadow" : "border-[var(--color-azule-border)] hover:border-[var(--color-azule-primary)]/50")}>
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold">{h.label}</span>
+                {isActive && <span className="text- px-2 py-0.5 rounded bg-[var(--color-azule-success)] text-white">ACTIVE</span>}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* RESULTATS HYPOTHESE ACTIVE */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
         <KpiCard label="Besoin total" value={r.besoinTotal} unit="FCFA" />
-        <KpiCard label="Dette bancaire" value={r.detteTotale} unit="FCFA" />
-        <KpiCard label="FP promoteur" value={r.fpPromoteurUsed} unit="FCFA" />
-        <KpiCard label="Investisseurs" value={r.fpInvestisseursUsed} unit="FCFA" tone={r.fpInvestisseursUsed > 0 ? "success" : "default"} />
+        <KpiCard label="Dette utilisée" value={r.detteTotale} unit="FCFA" />
+        <KpiCard label="FP promoteur utilisé" value={r.fpPromoteurUsed} unit="FCFA" />
+        <KpiCard label="Investisseurs utilisés" value={r.fpInvestisseursUsed} unit="FCFA" tone={r.fpInvestisseursUsed > 0 ? "success" : "default"} />
         <KpiCard label="TRI fonds propres" value={ratios.triFondsPropres !== null ? formatPct(ratios.triFondsPropres, 1) : "—"} tone={ratios.triFondsPropres !== null && ratios.triFondsPropres >= 0.15 ? "success" : "warning"} />
+        <KpiCard label="TRI projet" value={ratios.triProjet !== null ? formatPct(ratios.triProjet, 1) : "—"} />
+        <KpiCard label="VAN projet" value={ratios.vanProjet} unit="FCFA" />
+        <KpiCard label="DSCR min" value={Number.isFinite(ratios.dscrMin) ? ratios.dscrMin.toFixed(2) : "—"} tone={Number.isFinite(ratios.dscrMin) && ratios.dscrMin >= 1.30 ? "success" : "warning"} />
+        <KpiCard label="Intérêts intercalaires" value={r.interetsIntercalaires} unit="FCFA" />
+        <KpiCard label="Convergence" value={r.converged ? "OK " + r.iterations + " it." : "Non atteinte"} tone={r.converged ? "success" : "warning"} />
       </div>
 
-      <div className={"mb-4 p-3 rounded border text-xs " + (r.converged
-        ? "border-[var(--color-azule-success)]/40 bg-[var(--color-azule-success)]/5 text-[var(--color-azule-success)]"
-        : "border-[var(--color-azule-warning)]/40 bg-[var(--color-azule-warning)]/5 text-[var(--color-azule-warning)]")}>
-        {r.converged ? "Convergence atteinte" : "Convergence non atteinte"} en <strong>{r.iterations} itérations</strong> · Écart : <strong>{formatFCFA(r.sourcesEmplois.ecart)}</strong> · Intérêts intercalaires : <strong>{formatFCFA(r.interetsIntercalaires)}</strong>
-      </div>
-
-      {/* RÈGLE DE FINANCEMENT */}
-      <Section title="Règle de financement">
+      {/* DETAIL HYPOTHESE ACTIVE */}
+      <Section title={"Détail " + activeHyp.label}>
         <div className="p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div>
             <label className="text-xs text-[var(--color-azule-muted)] block mb-1">Règle</label>
-            <select value={fin.regleFinancement} onChange={(e) => setFin({ regleFinancement: e.target.value as typeof fin.regleFinancement })} className="w-full text-sm px-2 py-1.5 border rounded">
+            <select value={fin.regleFinancement} onChange={(e) => updateActiveConfig({ regleFinancement: e.target.value as typeof fin.regleFinancement })} className="w-full text-sm px-2 py-1.5 border rounded">
               <option value="pro_rata">Pro rata (dette / fonds propres)</option>
               <option value="fonds_propres_d_abord">Fonds propres d'abord, dette en complément</option>
             </select>
           </div>
           {fin.regleFinancement === "pro_rata" && (
             <div>
-              <label className="text-xs text-[var(--color-azule-muted)] block mb-1">Part dette : <strong>{(fin.partDette * 100).toFixed(1)} %</strong> · FP : <strong>{((1 - fin.partDette) * 100).toFixed(1)} %</strong></label>
-              <input type="range" min={0.20} max={0.80} step={0.01} value={fin.partDette} onChange={(e) => setPartDette(Number(e.target.value))} className="w-full" />
+              <label className="text-xs text-[var(--color-azule-muted)] block mb-1">Part dette : <strong>{(fin.partDette * 100).toFixed(1)} %</strong> · FP : <strong>{((1 - fin.partDette) * 100).toFixed(1)} %</strong> {activeId === 'H2' ? '(H2 = 0% dette)' : ''}</label>
+              <input type="range" min={0} max={0.80} step={0.01} value={fin.partDette} disabled={activeId === 'H2'} onChange={(e) => setPartDette(Number(e.target.value))} className="w-full" />
+              <div className="text-xs mt-1">Dette utilisée : <strong>{formatFCFA(r.detteTotale)}</strong> · FP utilisé : <strong>{formatFCFA(r.fondsPropresTotal)}</strong></div>
             </div>
           )}
         </div>
       </Section>
 
-      {/* TRANCHES BANCAIRES */}
-      <Section title={"Tranches bancaires (" + fin.tranches.length + ")"} action={
-        <button onClick={addTranche} className="flex items-center gap-1 px-2 py-1 rounded bg-[var(--color-azule-primary)] text-white text-xs hover:bg-[var(--color-azule-primary-h)]">
-          <Plus className="w-3 h-3" /> Ajouter
-        </button>
-      }>
+      {/* APPORT */}
+      <Section title={"Apport personnel — " + activeId + " (" + fin.fondsPropres.length + ")"} action={<button onClick={addFP} className="flex items-center gap-1 px-2 py-1 rounded bg-[var(--color-azule-primary)] text-white text-xs"><Plus className="w-3 h-3" /> Ajouter</button>}>
         <table className="w-full text-xs">
-          <thead className="bg-[var(--color-azule-bg)]">
-            <tr>
-              <th className="text-left px-2 py-2">Tranche</th>
-              <th className="text-right px-2 py-2">Montant</th>
-              <th className="text-right px-2 py-2 w-20">Taux</th>
-              <th className="text-right px-2 py-2 w-16">Durée</th>
-              <th className="text-right px-2 py-2 w-16">Différé</th>
-              <th className="text-center px-2 py-2 w-24">Profil</th>
-              <th className="text-right px-2 py-2 w-20">Frais %</th>
-              <th className="text-center px-2 py-2 w-12">Incl.</th>
-              <th className="w-8" />
-            </tr>
-          </thead>
+          <thead className="bg-[var(--color-azule-bg)]"><tr><th className="text-left px-2 py-2">Libellé</th><th className="text-right px-2 py-2">Montant engagé</th><th className="w-8" /></tr></thead>
+          <tbody>
+            {fin.fondsPropres.map((fp, i) => (
+              <tr key={fp.id} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
+                <td className="px-2 py-1"><input value={fp.label} onChange={(e) => setFP(i, { label: e.target.value })} className="w-full px-1.5 py-1 border rounded text-xs" /></td>
+                <td className="px-2 py-1"><NumberInput value={fp.montant} onChange={(v) => setFP(i, { montant: v })} /></td>
+                <td className="px-2 py-1 text-center"><button onClick={() => removeFP(i)} className="text-[var(--color-azule-danger)]"><Trash2 className="w-3.5 h-3.5" /></button></td>
+              </tr>
+            ))}
+            <tr className="bg-[var(--color-azule-primary)]/5 font-semibold"><td className="px-2 py-2">TOTAL APPORT ENGAGÉ</td><td className="px-2 py-2 text-right">{formatFCFA(apportEngage)}</td><td /></tr>
+          </tbody>
+        </table>
+      </Section>
+
+      {/* DETTE */}
+      <Section title={"Dette bancaire — " + activeId + " (" + fin.tranches.length + ")"} action={<button onClick={addTranche} className="flex items-center gap-1 px-2 py-1 rounded bg-[var(--color-azule-primary)] text-white text-xs"><Plus className="w-3 h-3" /> Ajouter</button>}>
+        {activeId === 'H2' ? (
+          <div className="p-4 text-xs text-[var(--color-azule-muted)]">H2 n'a pas de dette bancaire. Toutes les tranches sont exclues. Si tu veux de la dette, passe en H1 ou H3.</div>
+        ) : (
+        <table className="w-full text-xs">
+          <thead className="bg-[var(--color-azule-bg)]"><tr><th className="text-left px-2 py-2">Tranche</th><th className="text-right px-2 py-2">Montant</th><th className="text-right px-2 py-2 w-20">Taux</th><th className="text-right px-2 py-2 w-16">Durée</th><th className="text-right px-2 py-2 w-16">Différé</th><th className="text-center px-2 py-2 w-24">Profil</th><th className="text-center px-2 py-2 w-12">Incl.</th><th className="w-8" /></tr></thead>
           <tbody>
             {fin.tranches.map((t, i) => (
               <tr key={t.id} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
@@ -152,235 +221,74 @@ export default function FinancementView() {
                 <td className="px-2 py-1"><PctInput value={t.taux} onChange={(v) => setTranche(i, { taux: v })} min={0} max={25} /></td>
                 <td className="px-2 py-1"><NumberInput value={t.dureeAnnees} onChange={(v) => setTranche(i, { dureeAnnees: v })} /></td>
                 <td className="px-2 py-1"><NumberInput value={t.differeAnnees} onChange={(v) => setTranche(i, { differeAnnees: v })} /></td>
-                <td className="px-2 py-1 text-center">
-                  <select value={t.profil} onChange={(e) => setTranche(i, { profil: e.target.value as AmortizationProfile })} className="text-xs px-1 py-0.5 border rounded">
-                    <option value="constant">Constant</option>
-                    <option value="degressif">Dégressif</option>
-                    <option value="in_fine">In fine</option>
-                  </select>
-                </td>
-                <td className="px-2 py-1"><PctInput value={(t.fraisDossierPct ?? 0) + (t.commissionEngagementPct ?? 0)} onChange={(v) => setTranche(i, { fraisDossierPct: v, commissionEngagementPct: 0 })} min={0} max={10} /></td>
+                <td className="px-2 py-1 text-center"><select value={t.profil} onChange={(e) => setTranche(i, { profil: e.target.value as AmortizationProfile })} className="text-xs px-1 py-0.5 border rounded"><option value="constant">Constant</option><option value="degressif">Dégressif</option><option value="in_fine">In fine</option></select></td>
                 <td className="px-2 py-1 text-center"><input type="checkbox" checked={t.included} onChange={(e) => setTranche(i, { included: e.target.checked })} className="w-4 h-4" /></td>
                 <td className="px-2 py-1 text-center"><button onClick={() => removeTranche(i)} disabled={fin.tranches.length <= 1} className="text-[var(--color-azule-danger)] disabled:opacity-30"><Trash2 className="w-3.5 h-3.5" /></button></td>
               </tr>
             ))}
-            <tr className="bg-[var(--color-azule-primary)]/5 font-semibold">
-              <td className="px-2 py-2">TOTAL DETTE UTILISÉE</td>
-              <td className="px-2 py-2 text-right">{formatFCFA(r.detteTotale)}</td>
-              <td colSpan={6} className="px-2 py-2 text-right text-[var(--color-azule-muted)] text-[10px]">Intérêts totaux : {formatFCFA(r.tranches.reduce((s, t) => s + t.totalInterets, 0))}</td>
-              <td />
-            </tr>
+            <tr className="bg-[var(--color-azule-primary)]/5 font-semibold"><td className="px-2 py-2">TOTAL DETTE UTILISÉE</td><td className="px-2 py-2 text-right">{formatFCFA(r.detteTotale)}</td><td colSpan={6} className="px-2 py-2 text-right text-[var(--color-azule-muted)] text-">Intérêts totaux : {formatFCFA(r.tranches.reduce((s, t) => s + t.totalInterets, 0))}</td><td /></tr>
           </tbody>
         </table>
-      </Section>
-
-      {/* FONDS PROPRES PROMOTEUR */}
-      <Section title={"Fonds propres promoteur (" + fin.fondsPropres.length + ")"} action={
-        <button onClick={addFP} className="flex items-center gap-1 px-2 py-1 rounded bg-[var(--color-azule-primary)] text-white text-xs hover:bg-[var(--color-azule-primary-h)]">
-          <Plus className="w-3 h-3" /> Ajouter
-        </button>
-      }>
-        <EquityTable
-          lines={fin.fondsPropres}
-          onUpdate={setFP}
-          onRemove={removeFP}
-          engaged={r.fpPromoteurEngage}
-          used={r.fpPromoteurUsed}
-        />
-      </Section>
-
-      {/* INVESTISSEURS */}
-      <Section title={"Investisseurs (" + (fin.investisseurs?.length ?? 0) + ")"} action={
-        <button onClick={addInv} className="flex items-center gap-1 px-2 py-1 rounded bg-[var(--color-azule-accent)] text-white text-xs hover:bg-[var(--color-azule-accent-h)]">
-          <Plus className="w-3 h-3" /> Ajouter
-        </button>
-      }>
-        {(fin.investisseurs?.length ?? 0) === 0 ? (
-          <div className="p-3 text-xs text-[var(--color-azule-muted)]">Aucun investisseur. Cliquez "Ajouter" pour ajouter une source de financement (fonds d'investissement, DFI equity, family office, business angel…).</div>
-        ) : (
-          <EquityTable
-            lines={fin.investisseurs}
-            onUpdate={setInv}
-            onRemove={removeInv}
-            engaged={r.fpInvestisseursEngage}
-            used={r.fpInvestisseursUsed}
-          />
         )}
       </Section>
 
-      {/* IMPACT & RÉPARTITION */}
-      <Section title="Impact & répartition du capital">
-        <div className="p-4">
-          <table className="w-full text-xs mb-4">
-            <thead className="bg-[var(--color-azule-bg)]">
-              <tr>
-                <th className="text-left px-3 py-2">Source</th>
-                <th className="text-right px-3 py-2">Montant utilisé</th>
-                <th className="text-right px-3 py-2">% total sources</th>
-                <th className="text-right px-3 py-2">% capital (equity)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-b border-[var(--color-azule-border)]/50">
-                <td className="px-3 py-2">Dette bancaire</td>
-                <td className="px-3 py-2 text-right">{formatFCFA(r.detteTotale)}</td>
-                <td className="px-3 py-2 text-right">{((r.detteTotale / r.besoinTotal) * 100).toFixed(1)} %</td>
-                <td className="px-3 py-2 text-right text-[var(--color-azule-muted)]">—</td>
-              </tr>
-              <tr className="border-b border-[var(--color-azule-border)]/50">
-                <td className="px-3 py-2">Fonds propres promoteur</td>
-                <td className="px-3 py-2 text-right">{formatFCFA(r.fpPromoteurUsed)}</td>
-                <td className="px-3 py-2 text-right">{((r.fpPromoteurUsed / r.besoinTotal) * 100).toFixed(1)} %</td>
-                <td className="px-3 py-2 text-right font-semibold">{(partProm * 100).toFixed(1)} %</td>
-              </tr>
-              <tr className="border-b border-[var(--color-azule-border)]/50">
-                <td className="px-3 py-2">Investisseurs</td>
-                <td className="px-3 py-2 text-right">{formatFCFA(r.fpInvestisseursUsed)}</td>
-                <td className="px-3 py-2 text-right">{((r.fpInvestisseursUsed / r.besoinTotal) * 100).toFixed(1)} %</td>
-                <td className="px-3 py-2 text-right font-semibold">{(partInv * 100).toFixed(1)} %</td>
-              </tr>
-              <tr className="bg-[var(--color-azule-primary)]/5 font-semibold">
-                <td className="px-3 py-2">TOTAL</td>
-                <td className="px-3 py-2 text-right">{formatFCFA(r.besoinTotal)}</td>
-                <td className="px-3 py-2 text-right">100 %</td>
-                <td className="px-3 py-2 text-right">100 %</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="p-3 rounded border border-[var(--color-azule-border)] bg-[var(--color-azule-bg)]/40">
-              <div className="text-[10px] uppercase tracking-wider text-[var(--color-azule-muted)]">TRI fonds propres</div>
-              <div className="text-sm font-semibold mt-1">{ratios.triFondsPropres !== null ? formatPct(ratios.triFondsPropres, 2) : "—"}</div>
+      {/* INVESTISSEUR */}
+      <Section title={"Investisseur — " + activeId} action={activeId !== 'H1' ? <button onClick={addInv} className="flex items-center gap-1 px-2 py-1 rounded bg-[var(--color-azule-primary)] text-white text-xs"><Plus className="w-3 h-3" /> Ajouter</button> : undefined}>
+        {activeId === 'H1' ? (
+          <div className="p-4 text-xs text-[var(--color-azule-muted)]">H1 n'a pas d'investisseur. Si tu veux un investisseur, passe en H2 ou H3.</div>
+        ) : (
+          <div>
+            <div className="p-4 grid grid-cols-1 lg:grid-cols-4 gap-4">
+              <div><label className="text-xs text-[var(--color-azule-muted)] block mb-1">% du capital</label><PctInput value={activeHyp.investisseurPctCapital ?? 0} onChange={(v) => updateActiveMeta({ investisseurPctCapital: v })} min={0} max={100} /></div>
+              <div><label className="text-xs text-[var(--color-azule-muted)] block mb-1">Horizon sortie (ans)</label><NumberInput value={activeHyp.investisseurHorizonAnnees ?? 7} onChange={(v) => updateActiveMeta({ investisseurHorizonAnnees: v })} /></div>
+              <div><label className="text-xs text-[var(--color-azule-muted)] block mb-1">Mode</label><select value={activeHyp.investisseurMode ?? 'dividendes'} onChange={(e) => updateActiveMeta({ investisseurMode: e.target.value as any })} className="w-full text-sm px-2 py-1.5 border rounded"><option value="dividendes">Dividendes</option><option value="sortie">Sortie</option><option value="mixte">Mixte</option></select></div>
             </div>
-            <div className="p-3 rounded border border-[var(--color-azule-border)] bg-[var(--color-azule-bg)]/40">
-              <div className="text-[10px] uppercase tracking-wider text-[var(--color-azule-muted)]">Multiple de sortie</div>
-              <div className="text-sm font-semibold mt-1">{formatRatio(ratios.multipleSortie)}</div>
-            </div>
-            <div className="p-3 rounded border border-[var(--color-azule-border)] bg-[var(--color-azule-bg)]/40">
-              <div className="text-[10px] uppercase tracking-wider text-[var(--color-azule-muted)]">Dette / FP total</div>
-              <div className="text-sm font-semibold mt-1">{r.fondsPropresTotal > 0 ? formatRatio(r.detteTotale / r.fondsPropresTotal) : "—"}</div>
-            </div>
-            <div className="p-3 rounded border border-[var(--color-azule-border)] bg-[var(--color-azule-bg)]/40">
-              <div className="text-[10px] uppercase tracking-wider text-[var(--color-azule-muted)]">FP excédentaires</div>
-              <div className={"text-sm font-semibold mt-1 " + (r.fpExcess > 0 ? "text-[var(--color-azule-warning)]" : "")}>
-                {r.fpExcess > 0 ? formatFCFA(r.fpExcess) : "Aucun"}
-              </div>
-            </div>
+            <table className="w-full text-xs">
+              <thead className="bg-[var(--color-azule-bg)]"><tr><th className="text-left px-2 py-2">Libellé</th><th className="text-right px-2 py-2">Montant engagé</th><th className="w-8" /></tr></thead>
+              <tbody>
+                {(fin.investisseurs ?? []).map((fp, i) => (
+                  <tr key={fp.id} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
+                    <td className="px-2 py-1"><input value={fp.label} onChange={(e) => setInv(i, { label: e.target.value })} className="w-full px-1.5 py-1 border rounded text-xs" /></td>
+                    <td className="px-2 py-1"><NumberInput value={fp.montant} onChange={(v) => setInv(i, { montant: v })} /></td>
+                    <td className="px-2 py-1 text-center"><button onClick={() => removeInv(i)} className="text-[var(--color-azule-danger)]"><Trash2 className="w-3.5 h-3.5" /></button></td>
+                  </tr>
+                ))}
+                <tr className="bg-[var(--color-azule-primary)]/5 font-semibold"><td className="px-2 py-2">TOTAL INVESTISSEUR ENGAGÉ</td><td className="px-2 py-2 text-right">{formatFCFA(invEngage)}</td><td /></tr>
+                <tr><td className="px-2 py-2 text-[var(--color-azule-muted)]">Utilisé par le moteur</td><td className="px-2 py-2 text-right">{formatFCFA(r.fpInvestisseursUsed)}</td><td /></tr>
+              </tbody>
+            </table>
           </div>
-
-          {r.fpExcess > 0 && (
-            <div className="mt-3 p-2 rounded border border-[var(--color-azule-warning)]/40 bg-[var(--color-azule-warning)]/5 text-[11px] text-[var(--color-azule-warning)]">
-              <strong>Excédent de fonds propres</strong> : {formatFCFA(r.fpExcess)} engagés mais non appelés. Soit ils restent chez les apporteurs (non injectés), soit ils renforcent la trésorerie du projet (à arbitrer).
-            </div>
-          )}
-        </div>
+        )}
       </Section>
 
-      {/* CONVERGENCE */}
-      <Section title="Convergence intérêts intercalaires">
-        <div className="p-4 grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div>
-            <label className="text-xs text-[var(--color-azule-muted)] block mb-1">Seuil (écart relatif, en %)</label>
-            <PctInput value={fin.convergence.seuilEcartPct} onChange={(v) => setConvergence({ seuilEcartPct: v })} min={0.001} max={1} />
-          </div>
-          <div>
-            <label className="text-xs text-[var(--color-azule-muted)] block mb-1">Max itérations</label>
-            <NumberInput value={fin.convergence.maxIterations} onChange={(v) => setConvergence({ maxIterations: v })} />
-          </div>
-        </div>
-      </Section>
-
-      {/* ÉCHÉANCIER */}
-      <Section title="Échéancier annuel — dette bancaire">
+      {/* COMPARATIF */}
+      <Section title="Comparatif H1 vs H2 vs H3 — mêmes indicateurs, recalculé par le moteur">
         <table className="w-full text-xs">
-          <thead className="bg-[var(--color-azule-bg)]">
-            <tr>
-              <th className="text-left px-3 py-2">Année</th>
-              <th className="text-right px-3 py-2">Intérêts</th>
-              <th className="text-right px-3 py-2">Principal</th>
-              <th className="text-right px-3 py-2">Service dette</th>
-              <th className="text-right px-3 py-2">Solde fin</th>
-            </tr>
-          </thead>
+          <thead className="bg-[var(--color-azule-bg)]"><tr><th className="text-left px-2 py-2">Indicateur</th><th className="text-right px-2 py-2">H1 Apport + Dette</th><th className="text-right px-2 py-2">H2 Apport + Investisseur</th><th className="text-right px-2 py-2">H3 Apport + Dette + Investisseur</th></tr></thead>
           <tbody>
-            {Array.from({ length: 15 }, (_, y) => {
-              const mD = y * 12 + 1, mF = (y + 1) * 12;
-              let int = 0, prin = 0, solde = 0;
-              for (const t of r.tranches) for (const l of t.echeancier) if (l.mois >= mD && l.mois <= mF) { int += l.interet; prin += l.principal; solde = l.solde; }
-              if (int === 0 && prin === 0 && solde === 0) return null;
-              return (
-                <tr key={y} className={y % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
-                  <td className="px-3 py-1.5">A{y + 1}</td>
-                  <td className="px-3 py-1.5 text-right">{formatFCFA(int)}</td>
-                  <td className="px-3 py-1.5 text-right">{formatFCFA(prin)}</td>
-                  <td className="px-3 py-1.5 text-right font-semibold">{formatFCFA(int + prin)}</td>
-                  <td className="px-3 py-1.5 text-right text-[var(--color-azule-muted)]">{formatFCFA(solde)}</td>
-                </tr>
-              );
-            })}
+            {[
+              { label: 'Besoin total', get: (res: any) => res ? formatFCFA(res.financing.besoinTotal) : '—' },
+              { label: 'Dette utilisée', get: (res: any) => res ? formatFCFA(res.financing.detteTotale) : '—' },
+              { label: 'FP promoteur utilisé', get: (res: any) => res ? formatFCFA(res.financing.fpPromoteurUsed) : '—' },
+              { label: 'Investisseurs utilisés', get: (res: any) => res ? formatFCFA(res.financing.fpInvestisseursUsed) : '—' },
+              { label: 'TRI projet', get: (res: any) => res && res.ratios.triProjet !== null ? formatPct(res.ratios.triProjet, 1) : '—' },
+              { label: 'TRI fonds propres', get: (res: any) => res && res.ratios.triFondsPropres !== null ? formatPct(res.ratios.triFondsPropres, 1) : '—' },
+              { label: 'VAN projet', get: (res: any) => res ? formatFCFA(res.ratios.vanProjet) : '—' },
+              { label: 'DSCR min', get: (res: any) => res && Number.isFinite(res.ratios.dscrMin) ? res.ratios.dscrMin.toFixed(2) : '—' },
+              { label: 'Intérêts intercalaires', get: (res: any) => res ? formatFCFA(res.financing.interetsIntercalaires) : '—' },
+              { label: 'Convergence', get: (res: any) => res ? (res.financing.converged ? 'OK' : 'Non') : '—' },
+            ].map((row, idx) => (
+              <tr key={row.label} className={idx % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
+                <td className="px-2 py-1 font-medium">{row.label}</td>
+                <td className={"px-2 py-1 text-right tabular " + (activeId === 'H1' ? "bg-[var(--color-azule-primary)]/5 font-semibold" : "")}>{row.get(comparatif.H1)}</td>
+                <td className={"px-2 py-1 text-right tabular " + (activeId === 'H2' ? "bg-[var(--color-azule-primary)]/5 font-semibold" : "")}>{row.get(comparatif.H2)}</td>
+                <td className={"px-2 py-1 text-right tabular " + (activeId === 'H3' ? "bg-[var(--color-azule-primary)]/5 font-semibold" : "")}>{row.get(comparatif.H3)}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
+        <div className="p-3 text- text-[var(--color-azule-muted)]">Chaque hypothèse garde sa saisie. Changer d'hypothèse ne supprime rien. L'hypothèse active recalcule tout le modèle : bilan, compte de résultat, trésorerie, TRI, DSCR.</div>
       </Section>
-    </div>
-  );
-}
-
-function EquityTable({ lines, onUpdate, onRemove, engaged, used }: {
-  lines: EquityLine[];
-  onUpdate: (i: number, patch: Partial<EquityLine>) => void;
-  onRemove: (i: number) => void;
-  engaged: number;
-  used: number;
-}) {
-  return (
-    <table className="w-full text-xs">
-      <thead className="bg-[var(--color-azule-bg)]">
-        <tr>
-          <th className="text-left px-2 py-2">Ligne</th>
-          <th className="text-center px-2 py-2 w-32">Type</th>
-          <th className="text-right px-2 py-2">Montant</th>
-          <th className="text-right px-2 py-2 w-20">Décote %</th>
-          <th className="w-8" />
-        </tr>
-      </thead>
-      <tbody>
-        {lines.map((fp, i) => (
-          <tr key={fp.id} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
-            <td className="px-2 py-1">{fp.label}</td>
-            <td className="px-2 py-1 text-center">
-              <select value={fp.type} onChange={(e) => onUpdate(i, { type: e.target.value as EquityLine["type"] })} className="text-xs px-1 py-0.5 border rounded">
-                <option value="cash">Cash</option>
-                <option value="nature_terrain">Nature terrain</option>
-                <option value="compte_courant">Compte courant</option>
-              </select>
-            </td>
-            <td className="px-2 py-1"><NumberInput value={fp.montant} onChange={(v) => onUpdate(i, { montant: v })} /></td>
-            <td className="px-2 py-1">{fp.type === "nature_terrain" ? <PctInput value={fp.decote ?? 0} onChange={(v) => onUpdate(i, { decote: v })} min={0} max={50} /> : <span className="text-xs text-[var(--color-azule-muted)] text-center block">—</span>}</td>
-            <td className="px-2 py-1 text-center"><button onClick={() => onRemove(i)} className="text-[var(--color-azule-danger)]"><Trash2 className="w-3.5 h-3.5" /></button></td>
-          </tr>
-        ))}
-        <tr className="bg-[var(--color-azule-primary)]/5 font-semibold">
-          <td colSpan={2} className="px-2 py-2">TOTAL</td>
-          <td className="px-2 py-2 text-right">
-            <div>{formatFCFA(engaged)} <span className="text-[10px] font-normal text-[var(--color-azule-muted)]">engagé</span></div>
-            <div className="text-[11px]">{formatFCFA(used)} <span className="text-[10px] font-normal text-[var(--color-azule-muted)]">utilisé</span></div>
-          </td>
-          <td colSpan={2} />
-        </tr>
-      </tbody>
-    </table>
-  );
-}
-
-function Section({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
-  return (
-    <div className="bg-white rounded border border-[var(--color-azule-border)] mb-4 overflow-hidden">
-      <div className="px-4 py-2 border-b border-[var(--color-azule-border)] flex items-center justify-between">
-        <h2 className="text-sm font-semibold">{title}</h2>
-        {action}
-      </div>
-      <div className="overflow-x-auto">{children}</div>
     </div>
   );
 }

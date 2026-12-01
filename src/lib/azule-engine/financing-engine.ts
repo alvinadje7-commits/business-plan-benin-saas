@@ -56,11 +56,13 @@ export function computeFinancing(financing: FinancingConfig, budget: BudgetResul
   let fpPromUsed = 0;
   let fpInvUsed = 0;
   let echeanciersParTranche: Record<string, EcheancierLigne[]> = {};
-  let besoinTotal = budget.besoinBase;
+  // Besoin à financer = Coût total du projet (Budget) — identique pour H1 / H2 / H3
+  let besoinTotal = (budget as any).coutTotalProjet ?? budget.besoinBase;
 
   while (iteration < maxIter) {
     iteration++;
-    besoinTotal = budget.besoinBase + interetsPrev;
+    // Fixe : on ne rajoute plus Autres ni intérêts intercalaires au besoin
+    besoinTotal = (budget as any).coutTotalProjet ?? budget.besoinBase;
 
     // Répartition dette / FP selon la règle
     if (financing.regleFinancement === "fonds_propres_d_abord") {
