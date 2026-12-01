@@ -120,30 +120,10 @@ export default function BudgetView() {
 
       {/* ─── COUT TOTAL DU PROJET — centralisee ─────────────────────────── */}
       <div className="bg-white rounded border-2 border-[var(--color-azule-primary)]/30 p-4 mb-4">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <div className="text-xs font-semibold tracking-wide text-[var(--color-azule-muted)]">COÛT TOTAL DU PROJET</div>
-            <div className="text-2xl font-bold tabular text-[var(--color-azule-text)]">{formatFCFA(coutTotalProjet)}</div>
-            <div className="text- text-[var(--color-azule-muted)]">Projet TTC + Provision + Aléas TTC + Foncier TTC — calculé en temps réel</div>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="bg-[var(--color-azule-bg)] rounded px-3 py-2">
-              <div className="text-[var(--color-azule-muted)]">Projet TTC</div>
-              <div className="font-semibold tabular">{formatFCFA(b.totalProjetTTC)}</div>
-            </div>
-            <div className="bg-[var(--color-azule-bg)] rounded px-3 py-2">
-              <div className="text-[var(--color-azule-muted)]">+ Provision</div>
-              <div className="font-semibold tabular">{formatFCFA(b.provisionFinancementTTC)}</div>
-            </div>
-            <div className="bg-[var(--color-azule-bg)] rounded px-3 py-2">
-              <div className="text-[var(--color-azule-muted)]">+ Aléas TTC</div>
-              <div className="font-semibold tabular">{formatFCFA(b.aleasTTC)}</div>
-            </div>
-            <div className="bg-[var(--color-azule-bg)] rounded px-3 py-2">
-              <div className="text-[var(--color-azule-muted)]">+ Foncier TTC</div>
-              <div className="font-semibold tabular">{formatFCFA(b.foncierTotalTTC)}</div>
-            </div>
-          </div>
+        <div>
+          <div className="text-xs font-semibold tracking-wide text-[var(--color-azule-muted)]">COÛT TOTAL DU PROJET</div>
+          <div className="text-2xl font-bold tabular text-[var(--color-azule-text)]">{formatFCFA(coutTotalProjet)}</div>
+          <div className="text- text-[var(--color-azule-muted)]">Projet TTC + Provision + Aléas TTC + Foncier TTC — calculé en temps réel</div>
         </div>
       </div>
 
