@@ -183,46 +183,44 @@ export default function BudgetView() {
         </div>
       )}
 
-      {/* ─── TRAVAUX ────────────────────────────────────────── */}
-      <Section title="Travaux HT (14 lignes)" count={project.budget.lignes.length}>
+      {/* ─── TRAVAUX — REALITE : Montant = Qte x PU ─────────────────────────── */}
+      <Section title="Travaux HT (14 lignes) — Montant = Qté × PU" count={project.budget.lignes.length}>
+        <p className="text- text-[var(--color-azule-muted)] px-2 pb-2">La Qté et le PU sont éditables. Le Montant est calculé, il n’est plus saisi directement. L1 : Qté Budget 3 822,41 m² (surface précise) vs Surfaces 3 822 m² arrondies, écart 0,41 m².</p>
         <table className="w-full text-xs">
           <thead className="bg-[var(--color-azule-bg)]">
             <tr>
               <th className="text-left px-2 py-2 w-8">N°</th>
               <th className="text-left px-2 py-2">Désignation</th>
               <th className="text-right px-2 py-2 w-24">Qté</th>
+              <th className="text-center px-2 py-2 w-16">Unité</th>
               <th className="text-right px-2 py-2 w-32">PU (FCFA)</th>
-              <th className="text-right px-2 py-2 w-36">Montant HT</th>
+              <th className="text-right px-2 py-2 w-36">Montant HT = Qté × PU</th>
               <th className="text-center px-2 py-2 w-16">Phase</th>
               <th className="text-center px-2 py-2 w-16">Inclus</th>
             </tr>
           </thead>
           <tbody>
             {project.budget.lignes.map((l, i) => {
-              const montantAffiche = l.dependsOnSurfaceScenario ? Math.round(l.montantHT * coef) : l.montantHT;
               const qteVal = l.quantite ?? 1;
-              const puVal = l.puHT ?? null;
-              const computed = puVal !== null ? Math.round(qteVal * puVal) : null;
-              const incoherent = computed !== null && Math.abs(computed - l.montantHT) > 1;
+              const puVal = l.puHT ?? 0;
+              const computed = Math.round(qteVal * puVal);
+              const montantAffiche = l.dependsOnSurfaceScenario ? Math.round(computed * coef) : computed;
               return (
                 <tr key={l.id} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
                   <td className="px-2 py-1 text-[var(--color-azule-muted)]">{l.numero}</td>
                   <td className="px-2 py-1">{l.designation}</td>
                   <td className="px-2 py-1">
                     <NumberInput value={qteVal} onChange={(v) => {
-                      const montant = puVal !== null ? Math.round(v * puVal) : l.montantHT;
-                      updateLigne(i, { quantite: v, montantHT: montant });
+                      updateLigne(i, { quantite: v, montantHT: Math.round(v * puVal) });
                     }} />
                   </td>
+                  <td className="px-2 py-1 text-center text-[var(--color-azule-muted)]">{(l as any).unite === 'm2' ? 'm²' : 'Ens'}</td>
                   <td className="px-2 py-1">
                     <NumberInput value={puVal} onChange={(v) => {
-                      const montant = v > 0 ? Math.round(qteVal * v) : l.montantHT;
-                      updateLigne(i, { puHT: v, montantHT: montant });
+                      updateLigne(i, { puHT: v, montantHT: Math.round(qteVal * v) });
                     }} />
                   </td>
-                  <td className="px-2 py-1">
-                    <NumberInput value={l.montantHT} onChange={(v) => updateLigne(i, { montantHT: v })} className={incoherent ? "ring-1 ring-[var(--color-azule-warning)]" : ""} />
-                  </td>
+                  <td className="px-2 py-1 text-right font-semibold tabular">{formatFCFA(montantAffiche)}</td>
                   <td className="px-2 py-1 text-center">
                     <select value={l.phase} onChange={(e) => updateLigne(i, { phase: Number(e.target.value) as 1 | 2 })} className="text-xs px-1 py-0.5 border rounded">
                       <option value={1}>P1</option>
@@ -236,7 +234,7 @@ export default function BudgetView() {
               );
             })}
             <tr className="bg-[var(--color-azule-primary)]/5 font-semibold">
-              <td colSpan={4} className="px-2 py-2">TOTAL TRAVAUX HT</td>
+              <td colSpan={5} className="px-2 py-2">TOTAL TRAVAUX HT</td>
               <td className="px-2 py-2 text-right">{formatFCFA(b.travauxHT)}</td>
               <td colSpan={2} />
             </tr>

@@ -6,8 +6,8 @@ describe("Financial Result orchestrator — smoke test", () => {
   const project = buildDefaultProject();
   const result = computeFinancialResult(project);
 
-  it("Budget V7 reproduit : totalProjetHT = 17 781 595 310", () => {
-    expect(result.budget.totalProjetHT).toBe(17781595310);
+  it("Budget REALITE reproduit : totalProjetHT = 17 781 592 906 (Qte x PU)", () => {
+    expect(result.budget.totalProjetHT).toBe(17781592906);
   });
 
   it("Financing converge en < 10 iterations", () => {

@@ -41,13 +41,13 @@ const SURFACE_BATIE = 7164;
 
 /**
  * Reproduit exactement V7 (Koffi & Diabate, nov. 2026).
- * Tests bloquants :
- *   travauxHT        === 14 092 719 929
- *   honorairesHT     === 3 688 875 381 (somme reelle des 10 lignes)
- *   totalProjetHT    === 17 781 595 310
- *   tvaProjet        === 3 200 687 156
- *   totalProjetTTC   === 20 982 282 466
- * Note : PDF affiche sous-total honoraires = 3 688 875 382 (1 F arrondi).
+ * Tests bloquants (REALITE Qte x PU) :
+ *   travauxHT        === 14 092 718 018
+ *   honorairesHT     === 3 688 874 888 (somme reelle des 10 lignes)
+ *   totalProjetHT    === 17 781 592 906
+ *   tvaProjet        === 3 200 686 723
+ *   totalProjetTTC   === 20 982 279 629
+ * Note : PDF affiche 14 092 719 929 / 3 688 875 381 / 17 781 595 310 car ses PU sont arrondis. En realite Qte x PU = 14 092 718 018 / 3 688 874 888 / 17 781 592 906.
  */
 export function computeBudget(
   budget: BudgetConfig,
@@ -56,13 +56,14 @@ export function computeBudget(
 ): BudgetResult {
   const coef = getSurfaceCoef(surfaces);
 
-  // Travaux HT
+  // Travaux HT — REALITE : Montant = Qte x PU (montantHT est derive, pas saisi)
   let travauxHT = 0;
   for (const l of budget.lignes) {
     if (!l.included) continue;
+    const montantLigne = l.puHT != null ? Math.round((l.quantite ?? 1) * l.puHT) : l.montantHT;
     travauxHT += l.dependsOnSurfaceScenario
-      ? Math.round(l.montantHT * coef)
-      : l.montantHT;
+      ? Math.round(montantLigne * coef)
+      : montantLigne;
   }
 
   // Honoraires (calcul ligne par ligne)

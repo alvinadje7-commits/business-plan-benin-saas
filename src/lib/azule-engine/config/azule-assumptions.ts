@@ -102,29 +102,29 @@ export const AZULE_SURFACES: SurfaceConfig = {
 };
 
 // ─── BUDGET ─────────────────────────────────────────────────────────
-const B = (id: string, num: number, des: string, montant: number, cat: 'travaux'|'equipement'|'sport' = 'travaux', surf = true) => ({
-  id, numero: num, designation: des, quantite: 1, unite: 'Ens',
-  puHT: null, montantHT: montant, phase: 1 as const, included: true,
+const B = (id: string, num: number, des: string, quantite: number, unite: 'm2'|'Ens', puHT: number, cat: 'travaux'|'equipement'|'sport' = 'travaux', surf = true) => ({
+  id, numero: num, designation: des, quantite, unite,
+  puHT, montantHT: Math.round(quantite * puHT), phase: 1 as const, included: true,
   dependsOnSurfaceScenario: surf, status: 'confirme' as const,
-  source: 'V7 Koffi & Diabaté, nov. 2026', category: cat,
+  source: 'V7 Koffi & Diabaté, nov. 2026 — Qté x PU = Montant', category: cat,
 });
 
 export const AZULE_BUDGET: BudgetConfig = {
   lignes: [
-    B('L1', 1, 'Hébergement', 3_016_120_000),
-    B('L2', 2, 'Accès et paysage hôtel', 734_041_879, 'travaux', false),
-    B('L3', 3, 'Accueil', 255_533_900),
-    B('L4', 4, 'Parc aquatique', 1_960_172_200),
-    B('L5', 5, 'Loisirs', 31_740_000, 'travaux', false),
-    B('L6', 6, 'Événementiel', 1_091_300_000),
-    B('L7', 7, 'Restauration', 905_825_000),
-    B('L8', 8, 'Stationnement et accès', 1_051_114_500, 'travaux', false),
-    B('L9', 9, 'Paysage et site', 436_112_450, 'travaux', false),
-    B('L10', 10, 'Terrain multisport', 91_200_000, 'sport', false),
-    B('L11', 11, 'Espace jeux couvert', 106_560_000, 'sport', false),
-    B('L12', 12, 'Équipements techniques', 2_246_000_000, 'equipement', false),
-    B('L13', 13, 'Mobilier et équipements', 1_537_000_000, 'equipement', false),
-    B('L14', 14, 'Provisions spécifiques', 630_000_000, 'equipement', false),
+    B('L1', 1, 'Hébergement', 3822.41, 'm2', 789_062),
+    B('L2', 2, 'Accès et paysage hôtel', 1, 'Ens', 734_041_879, 'travaux', false),
+    B('L3', 3, 'Accueil', 234, 'm2', 1_092_025),
+    B('L4', 4, 'Parc aquatique', 1, 'Ens', 1_960_172_200),
+    B('L5', 5, 'Loisirs', 1, 'Ens', 31_740_000, 'travaux', false),
+    B('L6', 6, 'Événementiel', 1_260, 'm2', 866_111),
+    B('L7', 7, 'Restauration', 1_200, 'm2', 754_854),
+    B('L8', 8, 'Stationnement et accès', 1, 'Ens', 1_051_114_500, 'travaux', false),
+    B('L9', 9, 'Paysage et site', 1, 'Ens', 436_112_450, 'travaux', false),
+    B('L10', 10, 'Terrain multisport', 1, 'Ens', 91_200_000, 'sport', false),
+    B('L11', 11, 'Espace jeux couvert', 1, 'Ens', 106_560_000, 'sport', false),
+    B('L12', 12, 'Équipements techniques', 1, 'Ens', 2_246_000_000, 'equipement', false),
+    B('L13', 13, 'Mobilier et équipements', 1, 'Ens', 1_537_000_000, 'equipement', false),
+    B('L14', 14, 'Provisions spécifiques', 1, 'Ens', 630_000_000, 'equipement', false),
   ],
   honoraires: [
     { id: 'architecte', designation: 'Architecte', base: 'travaux', taux: 0.08, montantHT: 1_127_417_594, phase: 1, included: true, status: 'confirme' },
