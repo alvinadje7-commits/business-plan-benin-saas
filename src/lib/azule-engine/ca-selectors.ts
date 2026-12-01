@@ -25,10 +25,11 @@ function getArr(obj: Record<string, unknown>, keys: string[]): number[] | null {
 export function extractCaSeriesFromOps(ops: unknown): CaYearRow[] | null {
   const o = getRecord(ops);
   if (Object.keys(o).length === 0) return null;
-  const hotelArr = getArr(o, ["caHotelParAnnee", "caHebergementParAnnee", "caChambresParAnnee", "hotelCAParAnnee", "caHotel", "hotelParAnnee"]);
-  const parcArr = getArr(o, ["caParcParAnnee", "caAquatiqueParAnnee", "caParcAquatiqueParAnnee", "caParc", "parcParAnnee"]);
-  const eventArr = getArr(o, ["caEvenementielParAnnee", "caEventParAnnee", "caEvenementsParAnnee", "caEvenementiel", "evenementielParAnnee"]);
-  const restoArr = getArr(o, ["caRestaurationParAnnee", "caRestoParAnnee", "caRestauration", "restaurationParAnnee", "caFoodParAnnee"]);
+  const poleObj = getRecord(o["caParPoleParAnnee"]);
+  const hotelArr = getArr(o, ["caHotelParAnnee", "caHebergementParAnnee", "caChambresParAnnee", "hotelCAParAnnee", "caHotel", "hotelParAnnee"]) ?? (Array.isArray(poleObj["hotel"]) ? poleObj["hotel"].map(toNumber) : null);
+  const parcArr = getArr(o, ["caParcParAnnee", "caAquatiqueParAnnee", "caParcAquatiqueParAnnee", "caParc", "parcParAnnee"]) ?? (Array.isArray(poleObj["parc"]) ? poleObj["parc"].map(toNumber) : null);
+  const eventArr = getArr(o, ["caEvenementielParAnnee", "caEventParAnnee", "caEvenementsParAnnee", "caEvenementiel", "evenementielParAnnee"]) ?? (Array.isArray(poleObj["evenementiel"]) ? poleObj["evenementiel"].map(toNumber) : null);
+  const restoArr = getArr(o, ["caRestaurationParAnnee", "caRestoParAnnee", "caRestauration", "restaurationParAnnee", "caFoodParAnnee"]) ?? (Array.isArray(poleObj["restauration"]) ? poleObj["restauration"].map(toNumber) : null);
   const totalArr = getArr(o, ["caTotalParAnnee", "caTotal", "totalCAParAnnee"]);
   if (hotelArr || parcArr || eventArr || restoArr) {
     const len = Math.max(hotelArr?.length ?? 0, parcArr?.length ?? 0, eventArr?.length ?? 0, restoArr?.length ?? 0, totalArr?.length ?? 0);
@@ -48,7 +49,7 @@ export function extractCaSeriesFromOps(ops: unknown): CaYearRow[] | null {
 }
 export function extractCaSeriesFromResult(result: unknown): CaYearRow[] | null {
   const r = getRecord(result);
-  const candidates = [r["operations"], r["ops"], r["exploitation"], r["ca"]];
+  const candidates = [r, r["operations"], r["ops"], r["exploitation"], r["ca"]];
   for (const c of candidates) {
     const rows = extractCaSeriesFromOps(c);
     if (rows) return rows;

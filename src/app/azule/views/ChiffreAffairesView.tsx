@@ -12,7 +12,7 @@ import CaTable from "../components/ca/CaTable";
 import PoleDetailCard from "../components/ca/PoleDetailCard";
 import type { PoleDriver } from "../components/ca/PoleDetailCard";
 export default function ChiffreAffairesView(): React.ReactElement {
-  const { result } = useAzuleStore();
+  const { project, result } = useAzuleStore();
   const [vue, setVue] = useState<CaVue>("annuelle");
   const [pole, setPole] = useState<CaPoleFiltre>("tous");
   const [unite, setUnite] = useState<CaUnite>("M");
@@ -20,11 +20,11 @@ export default function ChiffreAffairesView(): React.ReactElement {
   const series = useMemo(() => {
     const fromResult = extractCaSeriesFromResult(result);
     if (fromResult) return fromResult;
-    const ops = (result as unknown as Record<string, unknown> | null)?.["operations"];
+    const ops = (result as unknown as Record<string, unknown> | null)?.["exploitation"];
     const fromOps = extractCaSeriesFromOps(ops);
     if (fromOps) return fromOps;
-    return extractCaSeriesFromProject((result as unknown as Record<string, unknown> | null)?.["project"] ?? {});
-  }, [result]);
+    return extractCaSeriesFromProject(project);
+  }, [result, project]);
   const kpis = useMemo(() => getCaKpis(series), [series]);
   const hasData = series.some((r) => r.total > 0);
   const annees = series.map((r) => r.annee);
