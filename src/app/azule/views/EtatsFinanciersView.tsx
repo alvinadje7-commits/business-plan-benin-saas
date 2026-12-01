@@ -29,6 +29,14 @@ export default function EtatsFinanciersView() {
 
   const s = result.statements;
   const r = result.ratios;
+  const ops = result.exploitation;
+  const caPoleA1 = {
+    hotel: ops.caParPoleParAnnee.hotel[0] || 0,
+    parc: ops.caParPoleParAnnee.parc[0] || 0,
+    evenementiel: ops.caParPoleParAnnee.evenementiel[0] || 0,
+    restauration: ops.caParPoleParAnnee.restauration[0] || 0,
+  };
+  const ecartMaxBilan = Math.max(...s.bilan.map((b) => Math.abs(b.totalActif - b.totalPassif)));
 
   return (
     <div>
@@ -38,14 +46,28 @@ export default function EtatsFinanciersView() {
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-        <KpiCard label="VAN projet" value={formatFCFA(r.vanProjet)} tone={r.vanProjet >= 0 ? "success" : "danger"} />
+        <KpiCard label="VAN projet" value={r.vanProjet} unit="FCFA" tone={r.vanProjet >= 0 ? "success" : "danger"} />
         <KpiCard label="TRI projet" value={r.triProjet !== null ? formatPct(r.triProjet, 1) : "—"} tone={(r.triProjet ?? 0) >= 0.14 ? "success" : "warning"} />
         <KpiCard label="DSCR min" value={Number.isFinite(r.dscrMin) ? formatRatio(r.dscrMin) : "—"} tone={r.dscrMin >= 1.30 ? "success" : r.dscrMin >= 1.15 ? "warning" : "danger"} />
         <KpiCard label="LLCR" value={Number.isFinite(r.llcr) ? formatRatio(r.llcr) : "—"} tone={r.llcr >= 1.30 ? "success" : "warning"} />
         <KpiCard label="Payback simple" value={r.paybackSimple === Infinity ? "—" : r.paybackSimple.toFixed(1) + " ans"} />
         <KpiCard label="Payback actualisé" value={r.paybackActualise === Infinity ? "—" : r.paybackActualise.toFixed(1) + " ans"} />
-        <KpiCard label="Valeur terminale" value={formatFCFA(r.valeurTerminale)} />
+        <KpiCard label="Valeur terminale" value={r.valeurTerminale} unit="FCFA" />
         <KpiCard label="Année bascule" value={r.anneeBascule > 0 ? "A" + r.anneeBascule : "—"} />
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+        <KpiCard label="CA Hôtel A1" value={caPoleA1.hotel} unit="FCFA" />
+        <KpiCard label="CA Parc A1" value={caPoleA1.parc} unit="FCFA" />
+        <KpiCard label="CA Événementiel A1" value={caPoleA1.evenementiel} unit="FCFA" />
+        <KpiCard label="CA Restauration A1" value={caPoleA1.restauration} unit="FCFA" />
+      </div>
+
+      <div className="flex items-center gap-2 mb-3 text-xs">
+        <span className={"px-2 py-1 rounded " + (ecartMaxBilan < 1000 ? "bg-[var(--color-azule-success)]/10 text-[var(--color-azule-success)]" : "bg-[var(--color-azule-danger)]/10 text-[var(--color-azule-danger)]")}>
+          {ecartMaxBilan < 1000 ? "✓ Bilan équilibré — écart max " + formatFCFA(ecartMaxBilan) : "⚠ Écart bilan max " + formatFCFA(ecartMaxBilan)}
+        </span>
+        <span className="text-[var(--color-azule-muted)]">CA CR A1 = CA Exploitation A1 = {formatFCFA(s.compteResultat[0]?.ca || 0)} · FF&E réserve A1 = {formatFCFA(ops.ffeReserveParAnnee[0] || 0)} (mémo, hors CR)</span>
       </div>
 
       <div className="bg-white rounded border border-[var(--color-azule-border)] mb-3 overflow-hidden">
@@ -69,6 +91,8 @@ export default function EtatsFinanciersView() {
                   <th className="text-left px-2 py-1.5">Année</th>
                   <th className="text-right px-2 py-1.5">CA</th>
                   <th className="text-right px-2 py-1.5">COGS</th>
+                  <th className="text-right px-2 py-1.5">Charges non réparties</th>
+                  <th className="text-right px-2 py-1.5">GOP</th>
                   <th className="text-right px-2 py-1.5">EBITDA</th>
                   <th className="text-right px-2 py-1.5">Amort.</th>
                   <th className="text-right px-2 py-1.5">EBIT</th>
@@ -79,20 +103,25 @@ export default function EtatsFinanciersView() {
                 </tr>
               </thead>
               <tbody>
-                {s.compteResultat.map((c, i) => (
-                  <tr key={c.annee} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
-                    <td className="px-2 py-1">A{c.annee}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(c.ca)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(c.cogs)}</td>
-                    <td className="px-2 py-1 text-right font-semibold">{formatFCFA(c.ebitda)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(c.amortissements)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(c.ebit)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(c.interets)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(c.rai)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(c.impot)}</td>
-                    <td className={"px-2 py-1 text-right font-semibold " + (c.resultatNet >= 0 ? "text-[var(--color-azule-success)]" : "text-[var(--color-azule-danger)]")}>{formatFCFA(c.resultatNet)}</td>
-                  </tr>
-                ))}
+                {s.compteResultat.map((c, i) => {
+                  const charges = c.ca - c.cogs - c.gop;
+                  return (
+                    <tr key={c.annee} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
+                      <td className="px-2 py-1">A{c.annee}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(c.ca)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(c.cogs)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(charges)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap font-semibold">{formatFCFA(c.gop)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap font-semibold">{formatFCFA(c.ebitda)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(c.amortissements)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(c.ebit)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(c.interets)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(c.rai)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(c.impot)}</td>
+                      <td className={"px-2 py-1 text-right tabular whitespace-nowrap font-semibold " + (c.resultatNet >= 0 ? "text-[var(--color-azule-success)]" : "text-[var(--color-azule-danger)]")}>{formatFCFA(c.resultatNet)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           )}
@@ -111,23 +140,28 @@ export default function EtatsFinanciersView() {
                   <th className="text-right px-2 py-1.5">Dettes LT</th>
                   <th className="text-right px-2 py-1.5">Fournisseurs</th>
                   <th className="text-right px-2 py-1.5 font-semibold">Total passif</th>
+                  <th className="text-right px-2 py-1.5">Écart</th>
                 </tr>
               </thead>
               <tbody>
-                {s.bilan.map((b, i) => (
-                  <tr key={b.annee} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
-                    <td className="px-2 py-1">A{b.annee}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(b.actifImmobilise)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(b.stocks)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(b.clients)}</td>
-                    <td className={"px-2 py-1 text-right " + (b.tresorerie < 0 ? "text-[var(--color-azule-danger)]" : "")}>{formatFCFA(b.tresorerie)}</td>
-                    <td className="px-2 py-1 text-right font-semibold">{formatFCFA(b.totalActif)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(b.capitauxPropres)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(b.dettesLT)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(b.fournisseurs)}</td>
-                    <td className="px-2 py-1 text-right font-semibold">{formatFCFA(b.totalPassif)}</td>
-                  </tr>
-                ))}
+                {s.bilan.map((b, i) => {
+                  const ecart = b.totalActif - b.totalPassif;
+                  return (
+                    <tr key={b.annee} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
+                      <td className="px-2 py-1">A{b.annee}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(b.actifImmobilise)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(b.stocks)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(b.clients)}</td>
+                      <td className={"px-2 py-1 text-right tabular whitespace-nowrap " + (b.tresorerie < 0 ? "text-[var(--color-azule-danger)]" : "")}>{formatFCFA(b.tresorerie)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap font-semibold">{formatFCFA(b.totalActif)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(b.capitauxPropres)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(b.dettesLT)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(b.fournisseurs)}</td>
+                      <td className="px-2 py-1 text-right tabular whitespace-nowrap font-semibold">{formatFCFA(b.totalPassif)}</td>
+                      <td className={"px-2 py-1 text-right tabular whitespace-nowrap font-semibold " + (Math.abs(ecart) < 1000 ? "text-[var(--color-azule-success)]" : "text-[var(--color-azule-danger)]")}>{formatFCFA(ecart)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           )}
@@ -148,11 +182,11 @@ export default function EtatsFinanciersView() {
                 {s.tresorerie.map((t, i) => (
                   <tr key={t.annee} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
                     <td className="px-2 py-1">A{t.annee}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(t.cfExploitation)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(t.cfInvestissement)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(t.cfFinancement)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(t.variation)}</td>
-                    <td className={"px-2 py-1 text-right font-semibold " + (t.tresorerieFin >= 0 ? "text-[var(--color-azule-success)]" : "text-[var(--color-azule-danger)]")}>{formatFCFA(t.tresorerieFin)}</td>
+                    <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(t.cfExploitation)}</td>
+                    <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(t.cfInvestissement)}</td>
+                    <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(t.cfFinancement)}</td>
+                    <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(t.variation)}</td>
+                    <td className={"px-2 py-1 text-right tabular whitespace-nowrap font-semibold " + (t.tresorerieFin >= 0 ? "text-[var(--color-azule-success)]" : "text-[var(--color-azule-danger)]")}>{formatFCFA(t.tresorerieFin)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -174,10 +208,10 @@ export default function EtatsFinanciersView() {
                 {s.flux.map((f, i) => (
                   <tr key={f.annee} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
                     <td className="px-2 py-1">A{f.annee}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(f.caf)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(f.variationBfr)}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(f.capex)}</td>
-                    <td className="px-2 py-1 text-right font-semibold">{formatFCFA(f.fluxLibre)}</td>
+                    <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(f.caf)}</td>
+                    <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(f.variationBfr)}</td>
+                    <td className="px-2 py-1 text-right tabular whitespace-nowrap">{formatFCFA(f.capex)}</td>
+                    <td className="px-2 py-1 text-right tabular whitespace-nowrap font-semibold">{formatFCFA(f.fluxLibre)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -197,10 +231,10 @@ export default function EtatsFinanciersView() {
                 {r.dscrParAnnee.map((dscr, i) => (
                   <tr key={i} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
                     <td className="px-2 py-1">A{i + 1}</td>
-                    <td className={"px-2 py-1 text-right font-semibold " + (dscr >= 1.30 ? "text-[var(--color-azule-success)]" : dscr >= 1.15 ? "text-[var(--color-azule-warning)]" : dscr === Infinity ? "text-[var(--color-azule-muted)]" : "text-[var(--color-azule-danger)]")}>
+                    <td className={"px-2 py-1 text-right tabular whitespace-nowrap font-semibold " + (dscr >= 1.30 ? "text-[var(--color-azule-success)]" : dscr >= 1.15 ? "text-[var(--color-azule-warning)]" : dscr === Infinity ? "text-[var(--color-azule-muted)]" : "text-[var(--color-azule-danger)]")}>
                       {Number.isFinite(dscr) ? formatRatio(dscr) : "—"}
                     </td>
-                    <td className="px-2 py-1 text-right">{Number.isFinite(r.detteSurEbitda[i]) ? formatRatio(r.detteSurEbitda[i]) : "—"}</td>
+                    <td className="px-2 py-1 text-right tabular whitespace-nowrap">{Number.isFinite(r.detteSurEbitda[i]) ? formatRatio(r.detteSurEbitda[i]) : "—"}</td>
                   </tr>
                 ))}
               </tbody>
