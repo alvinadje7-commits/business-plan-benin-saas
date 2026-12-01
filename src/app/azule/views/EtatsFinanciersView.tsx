@@ -38,13 +38,13 @@ export default function EtatsFinanciersView() {
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-        <KpiCard label="VAN projet" value={formatFCFA(r.vanProjet, { compact: true })} tone={r.vanProjet >= 0 ? "success" : "danger"} />
+        <KpiCard label="VAN projet" value={formatFCFA(r.vanProjet)} tone={r.vanProjet >= 0 ? "success" : "danger"} />
         <KpiCard label="TRI projet" value={r.triProjet !== null ? formatPct(r.triProjet, 1) : "—"} tone={(r.triProjet ?? 0) >= 0.14 ? "success" : "warning"} />
         <KpiCard label="DSCR min" value={Number.isFinite(r.dscrMin) ? formatRatio(r.dscrMin) : "—"} tone={r.dscrMin >= 1.30 ? "success" : r.dscrMin >= 1.15 ? "warning" : "danger"} />
         <KpiCard label="LLCR" value={Number.isFinite(r.llcr) ? formatRatio(r.llcr) : "—"} tone={r.llcr >= 1.30 ? "success" : "warning"} />
         <KpiCard label="Payback simple" value={r.paybackSimple === Infinity ? "—" : r.paybackSimple.toFixed(1) + " ans"} />
         <KpiCard label="Payback actualisé" value={r.paybackActualise === Infinity ? "—" : r.paybackActualise.toFixed(1) + " ans"} />
-        <KpiCard label="Valeur terminale" value={formatFCFA(r.valeurTerminale, { compact: true })} />
+        <KpiCard label="Valeur terminale" value={formatFCFA(r.valeurTerminale)} />
         <KpiCard label="Année bascule" value={r.anneeBascule > 0 ? "A" + r.anneeBascule : "—"} />
       </div>
 
@@ -82,15 +82,15 @@ export default function EtatsFinanciersView() {
                 {s.compteResultat.map((c, i) => (
                   <tr key={c.annee} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
                     <td className="px-2 py-1">A{c.annee}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(c.ca, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(c.cogs, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right font-semibold">{formatFCFA(c.ebitda, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(c.amortissements, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(c.ebit, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(c.interets, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(c.rai, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(c.impot, { compact: true })}</td>
-                    <td className={"px-2 py-1 text-right font-semibold " + (c.resultatNet >= 0 ? "text-[var(--color-azule-success)]" : "text-[var(--color-azule-danger)]")}>{formatFCFA(c.resultatNet, { compact: true })}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(c.ca)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(c.cogs)}</td>
+                    <td className="px-2 py-1 text-right font-semibold">{formatFCFA(c.ebitda)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(c.amortissements)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(c.ebit)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(c.interets)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(c.rai)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(c.impot)}</td>
+                    <td className={"px-2 py-1 text-right font-semibold " + (c.resultatNet >= 0 ? "text-[var(--color-azule-success)]" : "text-[var(--color-azule-danger)]")}>{formatFCFA(c.resultatNet)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -117,15 +117,15 @@ export default function EtatsFinanciersView() {
                 {s.bilan.map((b, i) => (
                   <tr key={b.annee} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
                     <td className="px-2 py-1">A{b.annee}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(b.actifImmobilise, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(b.stocks, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(b.clients, { compact: true })}</td>
-                    <td className={"px-2 py-1 text-right " + (b.tresorerie < 0 ? "text-[var(--color-azule-danger)]" : "")}>{formatFCFA(b.tresorerie, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right font-semibold">{formatFCFA(b.totalActif, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(b.capitauxPropres, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(b.dettesLT, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(b.fournisseurs, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right font-semibold">{formatFCFA(b.totalPassif, { compact: true })}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(b.actifImmobilise)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(b.stocks)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(b.clients)}</td>
+                    <td className={"px-2 py-1 text-right " + (b.tresorerie < 0 ? "text-[var(--color-azule-danger)]" : "")}>{formatFCFA(b.tresorerie)}</td>
+                    <td className="px-2 py-1 text-right font-semibold">{formatFCFA(b.totalActif)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(b.capitauxPropres)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(b.dettesLT)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(b.fournisseurs)}</td>
+                    <td className="px-2 py-1 text-right font-semibold">{formatFCFA(b.totalPassif)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -148,11 +148,11 @@ export default function EtatsFinanciersView() {
                 {s.tresorerie.map((t, i) => (
                   <tr key={t.annee} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
                     <td className="px-2 py-1">A{t.annee}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(t.cfExploitation, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(t.cfInvestissement, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(t.cfFinancement, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(t.variation, { compact: true })}</td>
-                    <td className={"px-2 py-1 text-right font-semibold " + (t.tresorerieFin >= 0 ? "text-[var(--color-azule-success)]" : "text-[var(--color-azule-danger)]")}>{formatFCFA(t.tresorerieFin, { compact: true })}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(t.cfExploitation)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(t.cfInvestissement)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(t.cfFinancement)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(t.variation)}</td>
+                    <td className={"px-2 py-1 text-right font-semibold " + (t.tresorerieFin >= 0 ? "text-[var(--color-azule-success)]" : "text-[var(--color-azule-danger)]")}>{formatFCFA(t.tresorerieFin)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -174,10 +174,10 @@ export default function EtatsFinanciersView() {
                 {s.flux.map((f, i) => (
                   <tr key={f.annee} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
                     <td className="px-2 py-1">A{f.annee}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(f.caf, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(f.variationBfr, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right">{formatFCFA(f.capex, { compact: true })}</td>
-                    <td className="px-2 py-1 text-right font-semibold">{formatFCFA(f.fluxLibre, { compact: true })}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(f.caf)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(f.variationBfr)}</td>
+                    <td className="px-2 py-1 text-right">{formatFCFA(f.capex)}</td>
+                    <td className="px-2 py-1 text-right font-semibold">{formatFCFA(f.fluxLibre)}</td>
                   </tr>
                 ))}
               </tbody>

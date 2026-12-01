@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useAzuleStore } from "../store/azuleStore";
 import { PageHeader } from "../components/ui/PageHeader";
 import { KpiCard } from "../components/ui/KpiCard";
-import { formatFCFA } from "../../../shared/format";
+import { formatFCFA, formatNombreCompta } from "../../../shared/format";
 import { AZULE_BUDGET } from "../../../lib/azule-engine/config/azule-assumptions";
 import type { BudgetLine, HonorairesLine } from "../types";
 import { AlertTriangle, RotateCcw, ChevronDown, ChevronRight, Info } from "lucide-react";
@@ -11,8 +11,10 @@ function NumberInput({ value, onChange, className = "" }: { value: number | null
   return (
     <input
       type="number"
-      value={value ?? 0}
-      onChange={(e) => onChange(Number(e.target.value))}
+      value={value === null || value === 0 ? '' : value}
+      placeholder="0"
+      onFocus={(e) => e.target.select()}
+      onChange={(e) => onChange(e.target.value === '' ? 0 : Number(e.target.value))}
       className={"w-full px-1.5 py-1 text-right border border-[var(--color-azule-border)] rounded text-xs bg-white focus:outline-none focus:ring-1 focus:ring-[var(--color-azule-primary)] " + className}
     />
   );
@@ -26,8 +28,10 @@ function PctInput({ value, onChange, min = 0, max = 100 }: { value: number; onCh
         step="0.01"
         min={min}
         max={max}
-        value={(value * 100).toFixed(2)}
-        onChange={(e) => onChange(Number(e.target.value) / 100)}
+        value={value === 0 ? '' : (value * 100).toFixed(2)}
+        placeholder="0"
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => onChange(e.target.value === '' ? 0 : Number(e.target.value) / 100)}
         className="w-full px-1.5 py-1 text-right border border-[var(--color-azule-border)] rounded text-xs bg-white focus:outline-none focus:ring-1 focus:ring-[var(--color-azule-primary)]"
       />
       <span className="text-xs text-[var(--color-azule-muted)]">%</span>
@@ -122,7 +126,7 @@ export default function BudgetView() {
       <div className="bg-white rounded border-2 border-[var(--color-azule-primary)]/30 p-4 mb-4">
         <div>
           <div className="text-xs font-semibold tracking-wide text-[var(--color-azule-muted)]">COÛT TOTAL DU PROJET</div>
-          <div className="text-2xl font-bold tabular text-[var(--color-azule-text)]">{formatFCFA(coutTotalProjet)}</div>
+          <div className="text-xl font-bold tabular whitespace-nowrap text-[var(--color-azule-text)]">{formatFCFA(coutTotalProjet)}</div>
           <div className="text- text-[var(--color-azule-muted)]">Projet TTC + Provision + Aléas TTC + Foncier TTC — calculé en temps réel</div>
         </div>
       </div>
@@ -168,12 +172,12 @@ export default function BudgetView() {
             </tr>
             <tr className="bg-[var(--color-azule-primary)]/5 font-semibold border-t-2 border-[var(--color-azule-primary)]/20">
               <td className="py-1.5 pr-3">Notre projet (construction / m² bâti)</td>
-              <td className="py-1.5 text-right pr-3 tabular">{b.coutParM2Travaux.toLocaleString("fr-FR")}</td>
+              <td className="py-1.5 text-right pr-3 tabular">{formatNombreCompta(b.coutParM2Travaux)}</td>
               <td className="py-1.5 text-right text-[var(--color-azule-muted)]">= (Travaux + honoraires) HT / 7 164 m²</td>
             </tr>
             <tr className="border-b border-[var(--color-azule-border)]/30">
               <td className="py-1.5 pr-3 text-[var(--color-azule-muted)]">(Total avec equipements et provisions)</td>
-              <td className="py-1.5 text-right pr-3 tabular text-[var(--color-azule-muted)]">{b.coutParM2.toLocaleString("fr-FR")}</td>
+              <td className="py-1.5 text-right pr-3 tabular text-[var(--color-azule-muted)]">{formatNombreCompta(b.coutParM2)}</td>
               <td className="py-1.5 text-right text-[var(--color-azule-muted)]">= Total general TTC / 7 164 m²</td>
             </tr>
           </tbody>

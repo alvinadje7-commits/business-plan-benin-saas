@@ -10,15 +10,15 @@ import { Plus, Trash2 } from "lucide-react";
 
 function NumberInput({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   return (
-    <input type="number" value={value} onChange={(e) => onChange(Number(e.target.value))}
+    <input type="number" value={value === 0 ? '' : value} placeholder="0" onFocus={(e) => e.target.select()} onChange={(e) => onChange(e.target.value === '' ? 0 : Number(e.target.value))}
       className="w-full px-1.5 py-1 text-right border border-[var(--color-azule-border)] rounded text-xs bg-white focus:outline-none focus:ring-1 focus:ring-[var(--color-azule-primary)]" />
   );
 }
 function PctInput({ value, onChange, min = 0, max = 100 }: { value: number; onChange: (v: number) => void; min?: number; max?: number }) {
   return (
     <div className="flex items-center gap-1">
-      <input type="number" step="0.01" min={min} max={max} value={(value * 100).toFixed(2)}
-        onChange={(e) => onChange(Number(e.target.value) / 100)}
+      <input type="number" step="0.01" min={min} max={max} value={value === 0 ? '' : (value * 100).toFixed(2)} placeholder="0" onFocus={(e) => e.target.select()}
+        onChange={(e) => onChange(e.target.value === '' ? 0 : Number(e.target.value) / 100)}
         className="w-full px-1.5 py-1 text-right border border-[var(--color-azule-border)] rounded text-xs bg-white focus:outline-none focus:ring-1 focus:ring-[var(--color-azule-primary)]" />
       <span className="text-xs text-[var(--color-azule-muted)]">%</span>
     </div>
@@ -131,7 +131,7 @@ export default function FinancementView() {
       {/* CARTE CENTRALISEE */}
       <div className="bg-white rounded border-2 border-[var(--color-azule-primary)]/30 p-4 mb-4">
         <div className="text-xs font-semibold tracking-wide text-[var(--color-azule-muted)]">BESOIN TOTAL À FINANCER — {activeId}</div>
-        <div className="text-2xl font-bold tabular">{formatFCFA(r.besoinTotal)}</div>
+        <div className="text-xl font-bold tabular whitespace-nowrap">{formatFCFA(r.besoinTotal)}</div>
       </div>
 
       {/* SELECTEUR 3 HYPOTHESES */}

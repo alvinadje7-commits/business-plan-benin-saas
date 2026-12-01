@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatFCFA } from "../../../../shared/format";
+import { formatFCFA, formatNombreCompta } from "../../../../shared/format";
 
 interface Props {
   label: string;
@@ -20,7 +20,7 @@ const TONE: Record<NonNullable<Props["tone"]>, { accent: string; bg: string }> =
 export function KpiCard({ label, value, unit, hint, tone = "default", icon }: Props) {
   const t = TONE[tone];
   const display = typeof value === "number"
-    ? (unit === "FCFA" ? formatFCFA(value) : value.toLocaleString("fr-FR", { maximumFractionDigits: 2 }))
+    ? (unit === "FCFA" ? formatFCFA(value) : formatNombreCompta(value, 2))
     : value;
 
   return (
@@ -30,7 +30,7 @@ export function KpiCard({ label, value, unit, hint, tone = "default", icon }: Pr
           <span>{label}</span>
           {icon}
         </div>
-        <div className="mt-1.5 text-sm lg:text-base font-semibold text-[var(--color-azule-text)] tabular">
+        <div className="mt-1.5 text- lg:text-sm font-semibold text-[var(--color-azule-text)] tabular whitespace-nowrap overflow-hidden">
           {display}
           {unit && unit !== "FCFA" && (
             <span className="text-xs font-normal text-[var(--color-azule-muted)] ml-1">{unit}</span>

@@ -45,3 +45,8 @@
 .azule-scope .badge-e { background: #FEF3C7; color: #92400E; }
 .azule-scope .badge-v { background: #FEE2E2; color: #991B1B; }
 /* AZULE THEME END */
+
+/* montants-une-ligne : montants compta toujours sur une ligne, quitte à réduire la police */
+.azule-scope td[class*="text-right"], .azule-scope th[class*="text-right"] { white-space: nowrap; font-size: 11px; }
+.azule-scope td.tabular, .azule-scope .tabular { white-space: nowrap; }
+.azule-scope table { font-variant-numeric: tabular-nums; }
