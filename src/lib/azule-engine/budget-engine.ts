@@ -31,6 +31,7 @@ export interface BudgetResult {
   totalAdditionnels: number;
   coutParCle: number;
   coutParM2: number;
+  coutParM2Travaux: number;
   detailsHonoraires: Array<{ id: string; montant: number }>;
 }
 
@@ -140,6 +141,7 @@ export function computeBudget(
     fraisBancaires, besoinBase, totalAdditionnels,
     coutParCle: Math.round(totalGeneralTTC / NB_CLES),
     coutParM2: Math.round(totalGeneralTTC / SURFACE_BATIE),
+    coutParM2Travaux: Math.round((travauxHT + honorairesHT) / SURFACE_BATIE),
     detailsHonoraires,
   };
 }

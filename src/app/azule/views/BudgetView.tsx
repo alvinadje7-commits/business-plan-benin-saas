@@ -125,7 +125,7 @@ export default function BudgetView() {
         <KpiCard label="Foncier TTC" value={b.foncierTotalTTC} unit="FCFA" tone="warning" />
         <KpiCard label="Aléas TTC" value={b.aleasTTC} unit="FCFA" tone="warning" />
         <KpiCard label="Coût / clé" value={b.coutParCle} unit="FCFA" hint="Total général TTC / 90 clés" />
-        <KpiCard label="Coût / m²" value={b.coutParM2} unit="FCFA" hint="Total général TTC / 7 164 m² bâtis" />
+        <KpiCard label="Coût construction / m²" value={b.coutParM2Travaux} unit="FCFA" hint="Travaux + honoraires HT · hors foncier · comparable aux repères CI" />
       </div>
 
       <div className="bg-white rounded border border-[var(--color-azule-border)] p-3 mb-4">
@@ -157,10 +157,15 @@ export default function BudgetView() {
               <td className="py-1.5 text-right pr-3 tabular">2 000 000 – 3 500 000</td>
               <td className="py-1.5 text-right text-[var(--color-azule-muted)]">Songon Parc Oriental · Serena Village</td>
             </tr>
-            <tr className="bg-[var(--color-azule-primary)]/5 font-semibold">
-              <td className="py-1.5 pr-3">Notre projet (Travaux / m² bâti)</td>
-              <td className="py-1.5 text-right pr-3 tabular">{b.coutParM2.toLocaleString("fr-FR")}</td>
-              <td className="py-1.5 text-right text-[var(--color-azule-muted)]">= Travaux HT / 7 164 m²</td>
+            <tr className="bg-[var(--color-azule-primary)]/5 font-semibold border-t-2 border-[var(--color-azule-primary)]/20">
+              <td className="py-1.5 pr-3">Notre projet (construction / m² bâti)</td>
+              <td className="py-1.5 text-right pr-3 tabular">{b.coutParM2Travaux.toLocaleString("fr-FR")}</td>
+              <td className="py-1.5 text-right text-[var(--color-azule-muted)]">= (Travaux + honoraires) HT / 7 164 m²</td>
+            </tr>
+            <tr className="border-b border-[var(--color-azule-border)]/30">
+              <td className="py-1.5 pr-3 text-[var(--color-azule-muted)]">(Total avec equipements et provisions)</td>
+              <td className="py-1.5 text-right pr-3 tabular text-[var(--color-azule-muted)]">{b.coutParM2.toLocaleString("fr-FR")}</td>
+              <td className="py-1.5 text-right text-[var(--color-azule-muted)]">= Total general TTC / 7 164 m²</td>
             </tr>
           </tbody>
         </table>

@@ -348,6 +348,7 @@ export interface AzuleFinancialResult {
     totalAdditionnels: number;
     coutParCle: number;
     coutParM2: number;
+    coutParM2Travaux: number;
     detailsHonoraires: Array<{ id: string; montant: number }>;
   };
   financing: {
