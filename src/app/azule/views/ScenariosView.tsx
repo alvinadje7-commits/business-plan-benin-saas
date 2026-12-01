@@ -5,6 +5,7 @@ import { KpiCard } from "../components/ui/KpiCard";
 import { formatFCFA, formatPct, formatRatio } from "../../../shared/format";
 import { computeFinancialResult } from "../../../lib/azule-engine/financial-result-engine";
 import { computeDebtCapacity } from "../../../lib/azule-engine/debt-capacity-engine";
+import type { DebtCapacityResult } from "../../../lib/azule-engine/debt-capacity-engine";
 import { solveAllLeviers, applyLevierToProject, formatLevierValue, LEVIERS, type LevierResult } from "../../../lib/azule-engine/target-irr-solver";
 import { Loader2, Target, CheckCircle2, AlertCircle } from "lucide-react";
 import type { AzuleProject, ScenarioLabel, AzuleFinancialResult } from "../types";
@@ -30,7 +31,7 @@ function buildScenario(base: AzuleProject, label: ScenarioLabel): AzuleProject {
 export default function ScenariosView() {
   const { project } = useAzuleStore();
   const [computingDebt, setComputingDebt] = useState(false);
-  const [debtCapacity, setDebtCapacity] = useState<{ detteMax: number; partDetteMax: number; atteignable: boolean } | null>(null);
+  const [debtCapacity, setDebtCapacity] = useState<DebtCapacityResult | null>(null);
   const [targetIRR, setTargetIRR] = useState(0.12);
   const [targetInit, setTargetInit] = useState(false);
   const [solving, setSolving] = useState(false);
@@ -76,8 +77,8 @@ export default function ScenariosView() {
     setComputingDebt(true);
     setTimeout(() => {
       try {
-        const r = computeDebtCapacity(project, project.ratios.dscrCible);
-        setDebtCapacity({ detteMax: r.detteMax, partDetteMax: r.partDetteMax, atteignable: r.atteignable });
+        const r = computeDebtCapacity(project, { dscrMin: 1.30 });
+        setDebtCapacity(r);
       } catch (e) {
         console.warn(e);
       } finally {
@@ -192,24 +193,70 @@ export default function ScenariosView() {
       </div>
 
             <div className="bg-white rounded border border-[var(--color-azule-border)] p-4 mb-4">
-        <h2 className="text-sm font-semibold mb-2">Dette maximale compatible avec un DSCR cible de {project.ratios.dscrCible.toFixed(2)}</h2>
+        <h2 className="text-sm font-semibold mb-2">Dette maximale sous DSCR minimum de 1.30</h2>
         <p className="text-xs text-[var(--color-azule-muted)] mb-3">Résolution inverse : augmente la part de dette jusqu'à ce que le DSCR minimum atteigne le seuil. Chaque essai recalcule tout le projet (convergence intercalaires incluse).</p>
         <div className="flex items-center gap-3">
           <button onClick={handleComputeDebtCapacity} disabled={computingDebt} className="px-4 py-2 rounded bg-[var(--color-azule-accent)] text-white text-sm hover:bg-[var(--color-azule-accent-h)] disabled:opacity-50">
             {computingDebt ? "Calcul en cours…" : "Calculer la dette maximale"}
           </button>
           {debtCapacity && (
-            <div className="text-xs">
-              {debtCapacity.atteignable ? (
-                <>
-                  <strong>{formatFCFA(debtCapacity.detteMax, { compact: true })}</strong>
-                  {" "}de dette (part {(debtCapacity.partDetteMax * 100).toFixed(1)} %)
-                </>
-              ) : (
-                <span className="text-[var(--color-azule-danger)]">DSCR cible non atteignable même sans dette</span>
-              )}
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+            <div><span className="text-[var(--color-azule-muted)] block">Dette maximale</span><strong>{formatFCFA(debtCapacity.detteMax, { compact: true })}</strong></div>
+            <div><span className="text-[var(--color-azule-muted)] block">Part dette</span><strong>{(debtCapacity.partDetteMax * 100).toFixed(1)} %</strong></div>
+            <div><span className="text-[var(--color-azule-muted)] block">DSCR min atteint</span><strong>{debtCapacity.dscrAtteint > 0 ? debtCapacity.dscrAtteint.toFixed(2) : "—"}</strong></div>
+            <div><span className="text-[var(--color-azule-muted)] block">Statut</span>
+              <span className={
+                debtCapacity.statut === "capacite_positive" || debtCapacity.statut === "plafond_atteint"
+                  ? "text-[var(--color-azule-success)]"
+                  : "text-[var(--color-azule-danger)]"
+              }>
+                {debtCapacity.statut === "capacite_positive" ? "Capacité positive" :
+                 debtCapacity.statut === "plafond_atteint" ? "Plafond atteint" :
+                 debtCapacity.statut === "capacite_nulle_cfads_negatif" ? "CFADS négatif" :
+                 "DSCR insuffisant"}
+              </span>
+            </div>
+          </div>
+          <div className="text-xs p-2 rounded bg-[var(--color-azule-bg)]/50 border border-[var(--color-azule-border)]">
+            {debtCapacity.message}
+          </div>
+          {debtCapacity.anneesCfadsNegatif.length > 0 && (
+            <div className="text-xs text-[var(--color-azule-danger)]">
+              ⚠️ CFADS négatif en année(s) : {debtCapacity.anneesCfadsNegatif.join(", ")}
             </div>
           )}
+          {debtCapacity.anneesLimitantes.length > 0 && (
+            <div className="text-xs text-[var(--color-azule-warning)]">
+              🟡 Année(s) limitante(s) : {debtCapacity.anneesLimitantes.join(", ")}
+            </div>
+          )}
+          {debtCapacity.diagnostic.length > 0 && (
+            <details className="text-xs">
+              <summary className="cursor-pointer text-[var(--color-azule-muted)]">Détail DSCR par année ({debtCapacity.diagnostic.length} lignes)</summary>
+              <table className="w-full mt-2 text-[11px]">
+                <thead className="bg-[var(--color-azule-bg)]">
+                  <tr><th className="text-left px-2 py-1">Année</th><th className="text-right px-2 py-1">DSCR</th><th className="text-left px-2 py-1">Statut</th></tr>
+                </thead>
+                <tbody>
+                  {debtCapacity.diagnostic.map((d) => (
+                    <tr key={d.annee} className={d.statut === "cfads_negatif" ? "bg-red-50" : d.statut === "contrainte" ? "bg-amber-50" : ""}>
+                      <td className="px-2 py-1">A{d.annee}</td>
+                      <td className="px-2 py-1 text-right">{d.dscr !== null ? d.dscr.toFixed(2) : "—"}</td>
+                      <td className="px-2 py-1">
+                        {d.statut === "ok" ? "✅" :
+                         d.statut === "contrainte" ? "🟡 limitante" :
+                         d.statut === "cfads_negatif" ? "🔴 CFADS<0" :
+                         "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          )}
+        </div>
+      )}
         </div>
       </div>
 

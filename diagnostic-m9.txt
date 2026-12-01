@@ -1,0 +1,102 @@
+======== A. GIT STATUS ========
+
+======== B. debt-capacity-engine.ts (80 premières lignes) ========
+import type { AzuleProject } from "../../app/azule/types";
+import { computeFinancialResult } from "./financial-result-engine";
+
+export interface DebtCapacityResult {
+  partDetteMax: number;
+  detteMax: number;
+  dscrAtteint: number;
+  iterations: number;
+  atteignable: boolean;
+}
+
+/**
+ * Dette maximale compatible avec un DSCR cible — bisection sur partDette.
+ * Retourne partDette (0..1) et montant de dette correspondant.
+ */
+export function computeDebtCapacity(project: AzuleProject, dscrCible: number): DebtCapacityResult {
+  let lo = 0;
+  let hi = 0.95;
+  let best = 0;
+  let dscrAtBest = Infinity;
+  let partDetteAtBest = 0;
+
+  // Verifier que DSCR(cible) est atteignable avec peu de dette
+  const testLow = structuredClone(project);
+  testLow.financing.partDette = 0.01;
+  testLow.financing.partFondsPropres = 0.99;
+  let lowOk = false;
+  try {
+    const rLow = computeFinancialResult(testLow);
+    if (Number.isFinite(rLow.ratios.dscrMin) && rLow.ratios.dscrMin >= dscrCible) lowOk = true;
+  } catch { lowOk = false; }
+
+  if (!lowOk) {
+    return { partDetteMax: 0, detteMax: 0, dscrAtteint: 0, iterations: 0, atteignable: false };
+  }
+
+  for (let i = 0; i < 15; i++) {
+    const mid = (lo + hi) / 2;
+    const test = structuredClone(project);
+    test.financing.partDette = mid;
+    test.financing.partFondsPropres = 1 - mid;
+    try {
+      const r = computeFinancialResult(test);
+      if (Number.isFinite(r.ratios.dscrMin) && r.ratios.dscrMin >= dscrCible) {
+        best = r.financing.detteTotale;
+        dscrAtBest = r.ratios.dscrMin;
+        partDetteAtBest = mid;
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    } catch { hi = mid; }
+  }
+
+  return {
+    partDetteMax: partDetteAtBest,
+    detteMax: best,
+    dscrAtteint: dscrAtBest,
+    iterations: 15,
+    atteignable: true,
+  };
+}
+
+======== C. Où est 'cfads' dans le moteur ? ========
+src/lib/azule-engine/financial-result-engine.ts
+src/lib/azule-engine/ratios-engine.ts
+src/lib/azule-engine/__tests__/ratios-bounds.spec.ts
+
+======== D. Où est 'dscrMin' actuellement ? ========
+src/app/azule/types/index.ts:401:    dscrMin: number;
+src/app/azule/views/EtatsFinanciersView.tsx:43:        <KpiCard label="DSCR min" value={Number.isFinite(r.dscrMin) ? formatRatio(r.dscrMin) : "—"} tone={r.dscrMin >= 1.30 ? "success" : r.dscrMin >= 1.15 ? "warning" : "danger"} />
+src/app/azule/views/ExportsView.tsx:57:          ["DSCR min", Number.isFinite(result.ratios.dscrMin) ? result.ratios.dscrMin.toFixed(2) : "—"],
+src/app/azule/views/NoteBancabiliteView.tsx:31:      dscrMin: result.ratios.dscrMin,
+src/app/azule/views/NoteBancabiliteView.tsx:46:      dscrMin: result.ratios.dscrMin,
+src/app/azule/views/NoteBancabiliteView.tsx:125:        <KpiCard label="DSCR min" value={Number.isFinite(result.ratios.dscrMin) ? formatRatio(result.ratios.dscrMin) : "—"} tone={result.ratios.dscrMin >= 1.30 ? "success" : "warning"} />
+src/app/azule/views/ScenariosView.tsx:100:              <div><span className="text-[var(--color-azule-muted)]">DSCR min</span><div className="font-semibold">{Number.isFinite(sc.result.ratios.dscrMin) ? formatRatio(sc.result.ratios.dscrMin) : "—"}</div></div>
+src/app/azule/views/ScenariosView.tsx:234:              <Row label="DSCR min" vals={scenarios.map((s) => Number.isFinite(s.result.ratios.dscrMin) ? formatRatio(s.result.ratios.dscrMin) : "—")} />
+src/lib/azule-engine/debt-capacity-engine.ts:30:    if (Number.isFinite(rLow.ratios.dscrMin) && rLow.ratios.dscrMin >= dscrCible) lowOk = true;
+src/lib/azule-engine/debt-capacity-engine.ts:44:      if (Number.isFinite(r.ratios.dscrMin) && r.ratios.dscrMin >= dscrCible) {
+src/lib/azule-engine/debt-capacity-engine.ts:46:        dscrAtBest = r.ratios.dscrMin;
+src/lib/azule-engine/financial-result-engine.ts:47:  const dscrMin = dscrValides.length > 0 ? Math.min(...dscrValides) : Infinity;
+src/lib/azule-engine/financial-result-engine.ts:94:  if (Number.isFinite(dscrMin) && dscrMin < project.ratios.dscrAlerte) {
+src/lib/azule-engine/financial-result-engine.ts:95:    alertes.push({ code: "DSCR_SOUS_SEUIL", severite: "warning", message: "DSCR min = " + dscrMin.toFixed(2) + " < seuil " + project.ratios.dscrAlerte });
+src/lib/azule-engine/financial-result-engine.ts:107:      dscrParAnnee, dscrMin, dscrMoyen, llcr, detteSurEbitda,
+src/lib/azule-engine/note/mock-note-builder.ts:83:        "- **DSCR min** : " + fmtRatio(ag.dscrMin) + "\n" +
+src/lib/azule-engine/note/note-rules-engine.ts:20:  if (Number.isFinite(inputs.dscrMin) && inputs.dscrMin < thresholds.sousConditionsDscrMin) {
+src/lib/azule-engine/note/note-rules-engine.ts:21:    bloquants.push("DSCR minimum de " + inputs.dscrMin.toFixed(2) + " sous le seuil de " + thresholds.sousConditionsDscrMin.toFixed(2));
+src/lib/azule-engine/note/note-rules-engine.ts:35:  const dscrOK = Number.isFinite(inputs.dscrMin) && inputs.dscrMin >= thresholds.bancableDscrMin;
+src/lib/azule-engine/note/note-rules-engine.ts:40:  if (Number.isFinite(inputs.dscrMin)) {
+
+======== E. Message 'non atteignable' actuel ========
+src/app/azule/views/ScenariosView.tsx:209:                <span className="text-[var(--color-azule-danger)]">DSCR cible non atteignable même sans dette</span>
+
+======== F. FinancementView.tsx — extrait DSCR ========
+
+======== G. Comment debt-capacity-engine est importé ? ========
+src/app/azule/views/ScenariosView.tsx:7:import { computeDebtCapacity } from "../../../lib/azule-engine/debt-capacity-engine";
+src/app/azule/views/ScenariosView.tsx:79:        const r = computeDebtCapacity(project, project.ratios.dscrCible);
+src/lib/azule-engine/debt-capacity-engine.ts:16:export function computeDebtCapacity(project: AzuleProject, dscrCible: number): DebtCapacityResult {
