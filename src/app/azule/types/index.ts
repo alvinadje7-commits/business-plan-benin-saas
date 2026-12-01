@@ -199,6 +199,7 @@ export interface HotelAssumptions {
   extrasPrix: number;
   commissionsIntermediairesPct: number;
   inflationPrixPct: number;
+  cogsPct: number;
   status: AssumptionStatus;
 }
 
@@ -210,7 +211,9 @@ export interface ParcAquatiqueAssumptions {
   tarifEnfant: number;
   tarifGroupe: number;
   mixAdultesPct: number;
+  mixGroupesPct: number;
   depenseAnnexeParVisiteur: number;
+  cogsPct: number;
   formulesHotelParcPct: number;
   status: AssumptionStatus;
 }
@@ -224,6 +227,8 @@ export interface EvenementielAssumptions {
   tauxRemplissageSalles: number;
   couvertsTraiteurPct: number;
   ticketMoyenTraiteur: number;
+  nbCouvertsMoyenParEvenement: number;
+  cogsPct: number;
   status: AssumptionStatus;
 }
 
@@ -243,6 +248,8 @@ export interface RestaurantAssumptions {
   ticketMoyenRestaurant: number;
   ticketMoyenDeck: number;
   ticketMoyenFoodCourt: number;
+  joursOuvertureAn: number;
+  cogsPct: number;
   kiosques: KiosqueConfig[];
   status: AssumptionStatus;
 }

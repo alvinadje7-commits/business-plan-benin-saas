@@ -33,7 +33,7 @@ export function computeOperations(exploitation: ExploitationConfig, nombreAnnees
     // ─── CA Parc ───
     const freq = exploitation.parc.frequentationParAnnee[Math.min(y, exploitation.parc.frequentationParAnnee.length - 1)];
     const mixA = exploitation.parc.mixAdultesPct;
-    const mixG = 0.15;
+    const mixG = (exploitation.parc as any).mixGroupesPct ?? 0.15;
     const mixE = 1 - mixA - mixG;
     const caParc = freq * (mixA * exploitation.parc.tarifAdulte + mixE * exploitation.parc.tarifEnfant + mixG * exploitation.parc.tarifGroupe) * inflPrix
                  + freq * exploitation.parc.depenseAnnexeParVisiteur * inflPrix;
@@ -43,13 +43,14 @@ export function computeOperations(exploitation: ExploitationConfig, nombreAnnees
     const caEvent = (ev.nbEvenementsAn * ev.tarifNef * ev.tauxRemplissageNef
       + ev.nbEvenementsAn * 0.4 * ev.tarifSalleReunion * ev.tauxRemplissageSalles * 2
       + ev.nbEvenementsAn * 0.3 * ev.tarifSalleFormation * ev.tauxRemplissageSalles * 3
-      + ev.nbEvenementsAn * ev.couvertsTraiteurPct * 200 * ev.ticketMoyenTraiteur) * inflPrix;
+      + ev.nbEvenementsAn * ev.couvertsTraiteurPct * ((ev as any).nbCouvertsMoyenParEvenement ?? 200) * ev.ticketMoyenTraiteur) * inflPrix;
 
     // ─── CA Restauration ───
     const r = exploitation.restauration;
-    const caResto = (r.couvertsJourRestaurant * 340 * r.ticketMoyenRestaurant
-      + r.couvertsJourDeck * 340 * r.ticketMoyenDeck
-      + r.couvertsJourFoodCourt * 340 * r.ticketMoyenFoodCourt) * inflPrix;
+    const joursResto = (r as any).joursOuvertureAn ?? 340;
+    const caResto = (r.couvertsJourRestaurant * joursResto * r.ticketMoyenRestaurant
+      + r.couvertsJourDeck * joursResto * r.ticketMoyenDeck
+      + r.couvertsJourFoodCourt * joursResto * r.ticketMoyenFoodCourt) * inflPrix;
     const caKiosques = r.kiosques.reduce((s, k) => {
       if (k.mode === "location") return s + (k.loyerMensuel ?? 0) * 12;
       return s + (k.caMensuelEstime ?? 0) * 12 * (k.margeExploitationPct ?? 0.6);
@@ -59,7 +60,7 @@ export function computeOperations(exploitation: ExploitationConfig, nombreAnnees
     const ca = caHotelNet + caParc + caEvent + caRestoTotal;
 
     // COGS départementaux
-    const cogsTotal = caHotelNet * 0.12 + caParc * 0.15 + caEvent * 0.30 + caRestoTotal * 0.32;
+    const cogsTotal = caHotelNet * ((exploitation.hotel as any).cogsPct ?? 0.12) + caParc * ((exploitation.parc as any).cogsPct ?? 0.15) + caEvent * ((ev as any).cogsPct ?? 0.30) + caRestoTotal * ((r as any).cogsPct ?? 0.32);
 
     // Charges non réparties
     const masseSal = exploitation.charges.masseSalariale

@@ -254,6 +254,7 @@ export const AZULE_EXPLOITATION: ExploitationConfig = {
     extrasPct: 0.30, extrasPrix: 15_000,
     commissionsIntermediairesPct: 0.12,
     inflationPrixPct: 0.025,
+    cogsPct: 0.12,
     status: 'a_valider',
   },
   parc: {
@@ -262,6 +263,8 @@ export const AZULE_EXPLOITATION: ExploitationConfig = {
     saisonnaliteMensuelle: [0.80, 0.80, 0.85, 0.90, 0.95, 1.00, 1.30, 1.40, 1.05, 1.00, 0.95, 1.00],
     tarifAdulte: 7_500, tarifEnfant: 4_500, tarifGroupe: 6_000,
     mixAdultesPct: 0.45,
+    mixGroupesPct: 0.15,
+    cogsPct: 0.15,
     depenseAnnexeParVisiteur: 3_500,
     formulesHotelParcPct: 0.25,
     status: 'a_valider',
@@ -274,12 +277,16 @@ export const AZULE_EXPLOITATION: ExploitationConfig = {
     tauxRemplissageSalles: 0.50,
     couvertsTraiteurPct: 0.70,
     ticketMoyenTraiteur: 15_000,
+    nbCouvertsMoyenParEvenement: 200,
+    cogsPct: 0.30,
     status: 'a_valider',
   },
   restauration: {
     couvertsJourRestaurant: 120, ticketMoyenRestaurant: 12_000,
     couvertsJourDeck: 60, ticketMoyenDeck: 8_000,
     couvertsJourFoodCourt: 300, ticketMoyenFoodCourt: 4_500,
+    joursOuvertureAn: 340,
+    cogsPct: 0.32,
     kiosques: Array.from({ length: 8 }, (_, i) => ({
       id: 'k' + (i + 1), label: 'Kiosque ' + (i + 1),
       mode: 'location' as const, loyerMensuel: 500_000,
