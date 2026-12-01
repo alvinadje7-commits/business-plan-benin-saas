@@ -37,7 +37,7 @@ export interface LevierResult {
   iterations: number;
 }
 
-function applyLevier(project: AzuleProject, levier: Levier, value: number): AzuleProject {
+export function applyLevier(project: AzuleProject, levier: Levier, value: number): AzuleProject {
   const p = structuredClone(project);
   if (levier === "occupation") {
     p.exploitation.hotel.occupationParAnnee = p.exploitation.hotel.occupationParAnnee.map((o) => Math.min(0.95, o * value));
@@ -56,7 +56,7 @@ function applyLevier(project: AzuleProject, levier: Levier, value: number): Azul
   return p;
 }
 
-function getCurrentValue(project: AzuleProject, levier: Levier): number {
+export function getCurrentValue(project: AzuleProject, levier: Levier): number {
   if (levier === "occupation") return project.exploitation.hotel.occupationParAnnee[4] ?? 0.72;
   if (levier === "prix") return project.exploitation.hotel.roomTypes[0]?.prixMoyenNuit ?? 85000;
   if (levier === "frequentation") return project.exploitation.parc.frequentationParAnnee[4] ?? 150000;
@@ -175,4 +175,186 @@ export function formatLevierValue(levier: Levier, value: number): string {
   if (levier === "partDette") return (value * 100).toFixed(1) + " %";
   if (levier === "tauxDette") return (value * 100).toFixed(2) + " %";
   return String(value);
+}
+
+
+// ============================================================
+// M10 — Solveur combiné : atteindre un TRI cible en combinant
+// 4 leviers opérationnels, de façon réaliste et bornée.
+// ============================================================
+
+export const DEFAULT_COMBINED_LEVIERS: Levier[] = ["occupation", "prix", "frequentation", "capex"];
+
+export interface CombinedLeviersOptions {
+  leviers?: Levier[];
+  maxIterations?: number;
+  tolerance?: number;
+  realisticFraction?: number;
+}
+
+export interface CombinedLeviersPlanItem {
+  levier: Levier;
+  label: string;
+  currentValue: number;
+  targetValue: number;
+  deltaPct: number;
+  multiplier: number;
+}
+
+export interface CombinedLeviersResult {
+  targetIRR: number;
+  baseTRI: number;
+  finalTRI: number;
+  plan: CombinedLeviersPlanItem[];
+  converged: boolean;
+  iterations: number;
+  message: string;
+  project: AzuleProject;
+  realisticFraction: number;
+}
+
+function applyCombined(
+  base: AzuleProject,
+  leviers: Levier[],
+  multipliers: Record<string, number>,
+): AzuleProject {
+  let p = structuredClone(base);
+  for (const lv of leviers) {
+    const m = multipliers[lv] ?? 1.0;
+    if (Math.abs(m - 1) < 1e-9) continue;
+    p = applyLevier(p, lv, m);
+  }
+  return p;
+}
+
+export function solveCombinedLeviers(
+  project: AzuleProject,
+  targetIRR: number,
+  options?: CombinedLeviersOptions,
+): CombinedLeviersResult {
+  const leviers = options?.leviers ?? DEFAULT_COMBINED_LEVIERS;
+  const maxIter = options?.maxIterations ?? 6;
+  const tolerance = options?.tolerance ?? 0.003;
+  const realisticFraction = options?.realisticFraction ?? 0.5;
+
+  const baseResult = computeFinancialResult(project);
+  const baseTRINullable = baseResult.ratios.triProjet;
+
+  const multipliers: Record<string, number> = {};
+  for (const lv of leviers) multipliers[lv] = 1.0;
+
+  const bounds: Record<string, { min: number; max: number }> = {};
+  for (const lv of leviers) {
+    const cfg = LEVIERS.find((l) => l.id === lv);
+    if (!cfg) continue;
+    bounds[lv] = { min: cfg.plage.min, max: cfg.plage.max };
+  }
+
+  const buildPlan = (mults: Record<string, number>): CombinedLeviersPlanItem[] => {
+    return leviers.map((lv) => {
+      const cfg = LEVIERS.find((l) => l.id === lv)!;
+      const refValue = getCurrentValue(project, lv);
+      const m = mults[lv] ?? 1.0;
+      const isCapex = lv === "capex";
+      return {
+        levier: lv,
+        label: cfg.label,
+        currentValue: isCapex ? 1 : refValue,
+        targetValue: isCapex ? m : refValue * m,
+        deltaPct: m - 1,
+        multiplier: m,
+      };
+    });
+  };
+
+  if (baseTRINullable === null) {
+    return {
+      targetIRR, baseTRI: 0, finalTRI: 0,
+      plan: buildPlan(multipliers),
+      converged: false, iterations: 0,
+      message: "TRI de base non calculable (flux non déterminés). Vérifie les hypothèses du projet.",
+      project, realisticFraction,
+    };
+  }
+  const baseTRI = baseTRINullable;
+
+  if (Math.abs(baseTRI - targetIRR) < tolerance) {
+    return {
+      targetIRR, baseTRI, finalTRI: baseTRI,
+      plan: buildPlan(multipliers),
+      converged: true, iterations: 0,
+      message: `TRI actuel (${(baseTRI * 100).toFixed(2)} %) déjà à la cible ±${(tolerance * 100).toFixed(2)} pts. Aucun levier à appliquer.`,
+      project, realisticFraction,
+    };
+  }
+
+  if (baseTRI > targetIRR + tolerance) {
+    return {
+      targetIRR, baseTRI, finalTRI: baseTRI,
+      plan: buildPlan(multipliers),
+      converged: false, iterations: 0,
+      message: `TRI de base (${(baseTRI * 100).toFixed(2)} %) déjà supérieur à la cible (${(targetIRR * 100).toFixed(2)} %). Le plan combiné ne peut qu'AUGMENTER le TRI. Choisis une cible >= ${(baseTRI * 100).toFixed(2)} %.`,
+      project, realisticFraction,
+    };
+  }
+
+  let iterations = 0;
+  let finalTRI = baseTRI;
+  let finalProject: AzuleProject = project;
+
+  for (let iter = 1; iter <= maxIter; iter++) {
+    iterations = iter;
+    finalProject = applyCombined(project, leviers, multipliers);
+    finalTRI = computeFinancialResult(finalProject).ratios.triProjet ?? 0;
+    const gap = targetIRR - finalTRI;
+    if (Math.abs(gap) < tolerance) break;
+
+    const sens: Record<string, number> = {};
+    const rooms: Record<string, number> = {};
+    const eps = 0.005;
+
+    for (const lv of leviers) {
+      const probe = multipliers[lv] + eps;
+      if (probe > bounds[lv].max) { sens[lv] = 0; rooms[lv] = 0; continue; }
+      const probeProj = applyCombined(project, leviers, { ...multipliers, [lv]: probe });
+      const probeTRI = computeFinancialResult(probeProj).ratios.triProjet ?? 0;
+      const s = (probeTRI - finalTRI) / eps;
+      sens[lv] = s;
+      if (s > 1e-9) rooms[lv] = Math.max(0, bounds[lv].max - multipliers[lv]) * realisticFraction;
+      else if (s < -1e-9) rooms[lv] = Math.max(0, multipliers[lv] - bounds[lv].min) * realisticFraction;
+      else rooms[lv] = 0;
+    }
+
+    let denom = 0;
+    for (const lv of leviers) denom += sens[lv] * sens[lv] * rooms[lv];
+    if (denom < 1e-12) break;
+
+    for (const lv of leviers) {
+      if (rooms[lv] < 1e-9) continue;
+      const deltaMult = (gap * sens[lv] * rooms[lv]) / denom;
+      const nv = multipliers[lv] + deltaMult;
+      multipliers[lv] = Math.max(bounds[lv].min, Math.min(bounds[lv].max, nv));
+    }
+  }
+
+  finalProject = applyCombined(project, leviers, multipliers);
+  finalTRI = computeFinancialResult(finalProject).ratios.triProjet ?? 0;
+
+  const plan = buildPlan(multipliers);
+  const diff = finalTRI - targetIRR;
+  let message: string;
+
+  if (Math.abs(diff) < tolerance * 2) {
+    message = `TRI cible ${(targetIRR * 100).toFixed(2)} % atteint : ${(finalTRI * 100).toFixed(2)} % (écart ${(diff * 100).toFixed(2)} pts, ${iterations} itération(s), ${leviers.length} leviers combinés).`;
+  } else if (diff < 0) {
+    message = `TRI cible ${(targetIRR * 100).toFixed(2)} % non atteint à réalisme contraint : ${(finalTRI * 100).toFixed(2)} % (écart ${(diff * 100).toFixed(2)} pts). Les ${leviers.length} leviers ont été poussés à ${(realisticFraction * 100).toFixed(0)} % de leur marge. Augmente realisticFraction (actuel ${realisticFraction.toFixed(2)}) ou élargis les plages LEVIERS.`;
+  } else {
+    message = `TRI final (${(finalTRI * 100).toFixed(2)} %) dépasse la cible (${(targetIRR * 100).toFixed(2)} %) de ${(diff * 100).toFixed(2)} pts. Réduis realisticFraction (actuel ${realisticFraction.toFixed(2)}) pour un plan plus serré.`;
+  }
+
+  return {
+    targetIRR, baseTRI, finalTRI,
+    plan, converged: Math.abs(diff) < tolerance * 2,
+    iterations, message, project: finalProject, realisticFraction,
+  };
 }

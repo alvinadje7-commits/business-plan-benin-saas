@@ -6,7 +6,7 @@ import { formatFCFA, formatPct, formatRatio } from "../../../shared/format";
 import { computeFinancialResult } from "../../../lib/azule-engine/financial-result-engine";
 import { computeDebtCapacity } from "../../../lib/azule-engine/debt-capacity-engine";
 import type { DebtCapacityResult } from "../../../lib/azule-engine/debt-capacity-engine";
-import { solveAllLeviers, applyLevierToProject, formatLevierValue, LEVIERS, type LevierResult } from "../../../lib/azule-engine/target-irr-solver";
+import { solveAllLeviers, solveCombinedLeviers, applyLevierToProject, formatLevierValue, LEVIERS, type LevierResult, type CombinedLeviersResult } from "../../../lib/azule-engine/target-irr-solver";
 import { Loader2, Target, CheckCircle2, AlertCircle } from "lucide-react";
 import type { AzuleProject, ScenarioLabel, AzuleFinancialResult } from "../types";
 
@@ -37,6 +37,9 @@ export default function ScenariosView() {
   const [solving, setSolving] = useState(false);
   const [solveProgress, setSolveProgress] = useState({ done: 0, total: 6 });
   const [levierResults, setLevierResults] = useState<LevierResult[] | null>(null);
+  const [computingCombined, setComputingCombined] = useState(false);
+  const [combinedResult, setCombinedResult] = useState<CombinedLeviersResult | null>(null);
+  const [realisticFraction, setRealisticFraction] = useState(0.5);
 
   const scenarios: ScenarioResult[] = useMemo(() => {
     const labels: ScenarioLabel[] = ["prudent", "base", "optimiste"];
@@ -71,6 +74,28 @@ export default function ScenariosView() {
     useAzuleStore.setState({ project: modified });
     setTimeout(() => useAzuleStore.getState().recompute(), 50);
     setLevierResults(null);
+  }
+
+  function handleSolveCombined() {
+    setComputingCombined(true);
+    setCombinedResult(null);
+    setTimeout(() => {
+      try {
+        const r = solveCombinedLeviers(project, targetIRR, { realisticFraction });
+        setCombinedResult(r);
+      } catch (e) {
+        console.warn(e);
+      } finally {
+        setComputingCombined(false);
+      }
+    }, 50);
+  }
+
+  function handleApplyCombined() {
+    if (!combinedResult) return;
+    useAzuleStore.setState({ project: combinedResult.project });
+    setTimeout(() => useAzuleStore.getState().recompute(), 50);
+    setCombinedResult(null);
   }
 
   function handleComputeDebtCapacity() {
@@ -122,7 +147,7 @@ export default function ScenariosView() {
                 <span className="ml-2 text-[var(--color-azule-muted)]">(actuel : {formatPct(scenarios.find((s) => s.label === "base")!.result.ratios.triProjet!, 1)})</span>
               )}
             </label>
-            <input type="range" min={0.06} max={0.30} step={0.005} value={targetIRR} onChange={(e) => setTargetIRR(Number(e.target.value))} className="w-full" />
+            <input type="range" min={0.06} max={0.30} step={0.005} value={targetIRR} onChange={(e) => { setTargetIRR(Number(e.target.value)); setCombinedResult(null); setLevierResults(null); }} className="w-full" />
             <div className="flex justify-between text-[10px] text-[var(--color-azule-muted)]">
               <span>6 %</span><span>12 %</span><span>18 %</span><span>24 %</span><span>30 %</span>
             </div>
@@ -192,7 +217,73 @@ export default function ScenariosView() {
         )}
       </div>
 
-            <div className="bg-white rounded border border-[var(--color-azule-border)] p-4 mb-4">
+                        <div className="bg-white rounded border border-[var(--color-azule-border)] p-4 mb-4">
+        <div className="flex items-center gap-2 mb-3">
+          <Target className="w-4 h-4 text-[var(--color-azule-accent)]" />
+          <h2 className="text-sm font-semibold">Plan combiné — atteindre le TRI cible en 1 clic</h2>
+        </div>
+        <p className="text-xs text-[var(--color-azule-muted)] mb-3">
+          Combine les 4 leviers opérationnels. Le solveur répartit l'effort proportionnellement à leur sensibilité et itère jusqu'à atteindre le TRI cible — de façon <strong>réaliste</strong>, chaque levier étant plafonné à un pourcentage de sa marge.
+        </p>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-end mb-4">
+          <div className="lg:col-span-2">
+            <label className="text-xs text-[var(--color-azule-muted)] block mb-1">
+              Effort réaliste par levier : <strong>{Math.round(realisticFraction * 100)} %</strong>
+            </label>
+            <input type="range" min={0.2} max={1.0} step={0.1} value={realisticFraction} onChange={(e) => setRealisticFraction(Number(e.target.value))} className="w-full" />
+            <div className="flex justify-between text-[10px] text-[var(--color-azule-muted)]">
+              <span>20 % (très prudent)</span><span>50 %</span><span>100 % (toute la plage)</span>
+            </div>
+          </div>
+          <button onClick={handleSolveCombined} disabled={computingCombined} className="px-4 py-2 rounded bg-[var(--color-azule-accent)] text-white text-sm hover:bg-[var(--color-azule-accent-h)] disabled:opacity-50 flex items-center justify-center gap-2">
+            {computingCombined ? <><Loader2 className="w-4 h-4 animate-spin" /> Calcul…</> : "Calculer le plan combiné"}
+          </button>
+        </div>
+        {combinedResult && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+              <div><span className="text-[var(--color-azule-muted)] block">TRI actuel</span><strong>{formatPct(combinedResult.baseTRI, 2)}</strong></div>
+              <div><span className="text-[var(--color-azule-muted)] block">TRI cible</span><strong>{formatPct(combinedResult.targetIRR, 2)}</strong></div>
+              <div><span className="text-[var(--color-azule-muted)] block">TRI final</span><strong className={combinedResult.converged ? "text-[var(--color-azule-success)]" : "text-[var(--color-azule-warning)]"}>{formatPct(combinedResult.finalTRI, 2)}</strong></div>
+              <div><span className="text-[var(--color-azule-muted)] block">Statut</span><strong>{combinedResult.converged ? "✅ Convergé" : "⚠️ Hors tolérance"}</strong></div>
+            </div>
+            <table className="w-full text-xs">
+              <thead className="bg-[var(--color-azule-bg)]">
+                <tr>
+                  <th className="text-left px-2 py-2">Levier</th>
+                  <th className="text-right px-2 py-2">Actuel</th>
+                  <th className="text-right px-2 py-2">Cible</th>
+                  <th className="text-right px-2 py-2">Delta</th>
+                  <th className="text-right px-2 py-2">Mult.</th>
+                </tr>
+              </thead>
+              <tbody>
+                {combinedResult.plan.map((item) => (
+                  <tr key={item.levier} className="border-b border-[var(--color-azule-border)]/50">
+                    <td className="px-2 py-2">{item.label}</td>
+                    <td className="px-2 py-2 text-right">{formatLevierValue(item.levier, item.currentValue)}</td>
+                    <td className="px-2 py-2 text-right font-medium">{formatLevierValue(item.levier, item.targetValue)}</td>
+                    <td className={"px-2 py-2 text-right " + (Math.abs(item.deltaPct) < 0.05 ? "text-[var(--color-azule-muted)]" : "text-[var(--color-azule-warning)]")}>
+                      {item.deltaPct > 0 ? "+" : ""}{(item.deltaPct * 100).toFixed(1)} %
+                    </td>
+                    <td className="px-2 py-2 text-right">× {item.multiplier.toFixed(3)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="text-xs p-2 rounded bg-[var(--color-azule-bg)]/50 border border-[var(--color-azule-border)]">
+              {combinedResult.message}
+            </div>
+            <div className="flex justify-end">
+              <button onClick={handleApplyCombined} className="px-4 py-2 rounded bg-[var(--color-azule-primary)] text-white text-sm hover:bg-[var(--color-azule-primary-h)]">
+                Appliquer le plan combiné (4 leviers)
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+<div className="bg-white rounded border border-[var(--color-azule-border)] p-4 mb-4">
         <h2 className="text-sm font-semibold mb-2">Dette maximale sous DSCR minimum de 1.30</h2>
         <p className="text-xs text-[var(--color-azule-muted)] mb-3">Résolution inverse : augmente la part de dette jusqu'à ce que le DSCR minimum atteigne le seuil. Chaque essai recalcule tout le projet (convergence intercalaires incluse).</p>
         <div className="flex items-center gap-3">
