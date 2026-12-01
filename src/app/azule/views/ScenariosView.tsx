@@ -223,7 +223,7 @@ export default function ScenariosView() {
           <h2 className="text-sm font-semibold">Plan combiné — atteindre le TRI cible en 1 clic</h2>
         </div>
         <p className="text-xs text-[var(--color-azule-muted)] mb-3">
-          Combine les 4 leviers opérationnels. Le solveur répartit l'effort proportionnellement à leur sensibilité et itère jusqu'à atteindre le TRI cible — de façon <strong>réaliste</strong>, chaque levier étant plafonné à un pourcentage de sa marge.
+          Combine les leviers opérationnels (7 au total). Le solveur répartit l'effort proportionnellement à leur sensibilité et itère jusqu'à atteindre le TRI cible — de façon <strong>réaliste</strong>, chaque levier étant plafonné à un pourcentage de sa marge.
         </p>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-end mb-4">
           <div className="lg:col-span-2">
@@ -276,7 +276,7 @@ export default function ScenariosView() {
             </div>
             <div className="flex justify-end">
               <button onClick={handleApplyCombined} className="px-4 py-2 rounded bg-[var(--color-azule-primary)] text-white text-sm hover:bg-[var(--color-azule-primary-h)]">
-                Appliquer le plan combiné (4 leviers)
+                Appliquer le plan combiné ({combinedResult.plan.length} leviers)
               </button>
             </div>
           </div>

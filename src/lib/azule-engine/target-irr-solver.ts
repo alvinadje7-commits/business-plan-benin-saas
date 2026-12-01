@@ -1,7 +1,7 @@
 import type { AzuleProject } from "../../app/azule/types";
 import { computeFinancialResult } from "./financial-result-engine";
 
-export type Levier = "occupation" | "prix" | "frequentation" | "capex" | "partDette" | "tauxDette";
+export type Levier = "occupation" | "prix" | "frequentation" | "capex" | "partDette" | "tauxDette" | "charges" | "evenementiel" | "restauration";
 
 export interface LevierConfig {
   id: Levier;
@@ -18,6 +18,9 @@ export const LEVIERS: LevierConfig[] = [
   { id: "capex",         label: "Coût travaux (CAPEX)",          description: "Multiplier tous les montants travaux par un facteur",     plage: { min: 0.60, max: 1.40 }, impactAttendu: "Fort inversé" },
   { id: "partDette",     label: "Part de dette",                 description: "Modifier partDette (15-85 %)",                            plage: { min: 0.15, max: 0.85 }, impactAttendu: "Fort sur TRI FP" },
   { id: "tauxDette",     label: "Taux d'intérêt moyen",          description: "Modifier le taux de toutes les tranches",                 plage: { min: 0.03, max: 0.20 }, impactAttendu: "Faible sur TRI projet" },
+  { id: "charges",       label: "Charges d'exploitation",        description: "Multiplier les charges fixes hors % CA (masse salariale, énergie, eau, traitement parc)", plage: { min: 0.80, max: 1.20 }, impactAttendu: "Fort inversé (baisse → TRI ↑)" },
+  { id: "evenementiel",  label: "CA Événementiel",               description: "Multiplier le nombre d'événements par an (Nef + salles + traiteur)", plage: { min: 0.50, max: 2.00 }, impactAttendu: "Moyen (±2-4 pts)" },
+  { id: "restauration",  label: "CA Restauration (resto+deck+food court)", description: "Multiplier le volume de couverts (hors kiosques)", plage: { min: 0.70, max: 1.50 }, impactAttendu: "Moyen (±2-3 pts)" },
 ];
 
 export type LevierStatut = "atteint" | "agressif" | "insuffisant";
@@ -52,6 +55,17 @@ export function applyLevier(project: AzuleProject, levier: Levier, value: number
     p.financing.partFondsPropres = 1 - value;
   } else if (levier === "tauxDette") {
     p.financing.tranches = p.financing.tranches.map((t) => ({ ...t, taux: value }));
+  } else if (levier === "charges") {
+    p.exploitation.charges.masseSalariale = p.exploitation.charges.masseSalariale.map((m) => ({ ...m, salaireAnnuelBrut: m.salaireAnnuelBrut * value }));
+    p.exploitation.charges.energieAnnuelle = p.exploitation.charges.energieAnnuelle * value;
+    p.exploitation.charges.eauAnnuelle = p.exploitation.charges.eauAnnuelle * value;
+    p.exploitation.charges.produitsTraitementParcAnnee = p.exploitation.charges.produitsTraitementParcAnnee * value;
+  } else if (levier === "evenementiel") {
+    p.exploitation.evenementiel.nbEvenementsAn = p.exploitation.evenementiel.nbEvenementsAn * value;
+  } else if (levier === "restauration") {
+    p.exploitation.restauration.couvertsJourRestaurant = p.exploitation.restauration.couvertsJourRestaurant * value;
+    p.exploitation.restauration.couvertsJourDeck = p.exploitation.restauration.couvertsJourDeck * value;
+    p.exploitation.restauration.couvertsJourFoodCourt = p.exploitation.restauration.couvertsJourFoodCourt * value;
   }
   return p;
 }
@@ -63,6 +77,9 @@ export function getCurrentValue(project: AzuleProject, levier: Levier): number {
   if (levier === "capex") return 1;
   if (levier === "partDette") return project.financing.partDette;
   if (levier === "tauxDette") return project.financing.tranches[0]?.taux ?? 0.10;
+  if (levier === "charges") return 1;
+  if (levier === "evenementiel") return 1;
+  if (levier === "restauration") return 1;
   return 0;
 }
 
@@ -174,6 +191,9 @@ export function formatLevierValue(levier: Levier, value: number): string {
   if (levier === "capex") return "× " + value.toFixed(3);
   if (levier === "partDette") return (value * 100).toFixed(1) + " %";
   if (levier === "tauxDette") return (value * 100).toFixed(2) + " %";
+  if (levier === "charges") return "× " + value.toFixed(3);
+  if (levier === "evenementiel") return "× " + value.toFixed(3);
+  if (levier === "restauration") return "× " + value.toFixed(3);
   return String(value);
 }
 
@@ -183,7 +203,7 @@ export function formatLevierValue(levier: Levier, value: number): string {
 // 4 leviers opérationnels, de façon réaliste et bornée.
 // ============================================================
 
-export const DEFAULT_COMBINED_LEVIERS: Levier[] = ["occupation", "prix", "frequentation", "capex"];
+export const DEFAULT_COMBINED_LEVIERS: Levier[] = ["occupation", "prix", "frequentation", "capex", "charges", "evenementiel", "restauration"];
 
 export interface CombinedLeviersOptions {
   leviers?: Levier[];
