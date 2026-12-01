@@ -1,8 +1,8 @@
 import { useAzuleStore } from "../store/azuleStore";
-import { Loader2, RefreshCw, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Loader2, RefreshCw, AlertCircle, CheckCircle2, Cloud, CloudOff } from "lucide-react";
 
 export function AzuleHeader() {
-  const { project, isComputing, lastComputedAt, error, recompute } = useAzuleStore();
+  const { project, isComputing, lastComputedAt, error, recompute, syncStatus, lastSyncedAt, syncFromNeon } = useAzuleStore();
   return (
     <header className="sticky top-0 z-10 bg-white border-b border-[var(--color-azule-border)] px-4 py-2.5 flex items-center justify-between">
       <div>
@@ -10,6 +10,26 @@ export function AzuleHeader() {
         <div className="text-xs text-[var(--color-azule-muted)]">{project.meta.location}</div>
       </div>
       <div className="flex items-center gap-3">
+        {syncStatus === "loading" && (
+          <span className="flex items-center gap-1.5 text-xs text-[var(--color-azule-muted)]">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" /> Synchro NEON…
+          </span>
+        )}
+        {syncStatus === "synced" && (
+          <span className="flex items-center gap-1.5 text-xs text-[var(--color-azule-success)]" title={lastSyncedAt || ""}>
+            <Cloud className="w-3.5 h-3.5" /> NEON synchronisé
+          </span>
+        )}
+        {syncStatus === "error" && (
+          <span className="flex items-center gap-1.5 text-xs text-[var(--color-azule-danger)]" title="Vérifie la table azule_projects + RLS dans NEON">
+            <CloudOff className="w-3.5 h-3.5" /> NEON non synchronisé — données locales seules
+          </span>
+        )}
+        {syncStatus === "idle" && (
+          <span className="flex items-center gap-1.5 text-xs text-[var(--color-azule-muted)]">
+            <Cloud className="w-3.5 h-3.5" /> NEON en attente
+          </span>
+        )}
         {isComputing && (
           <span className="flex items-center gap-1.5 text-xs text-[var(--color-azule-muted)]">
             <Loader2 className="w-3.5 h-3.5 animate-spin" /> Calcul…
@@ -25,6 +45,13 @@ export function AzuleHeader() {
             <CheckCircle2 className="w-3.5 h-3.5" /> À jour
           </span>
         )}
+        <button
+          onClick={() => syncFromNeon()}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded border border-[var(--color-azule-border)] text-xs hover:bg-[var(--color-azule-bg)]"
+          title="Recharger le projet partagé depuis NEON"
+        >
+          <RefreshCw className="w-3.5 h-3.5" /> Sync NEON
+        </button>
         <button
           onClick={recompute}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[var(--color-azule-primary)] text-white text-xs hover:bg-[var(--color-azule-primary-h)]"
