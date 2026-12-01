@@ -128,6 +128,12 @@ export default function FinancementView() {
     <div>
       <PageHeader title="Financement — 3 hypothèses" subtitle="Une seule hypothèse active pilote tout le modèle : bilan, compte de résultat, trésorerie, TRI, DSCR" />
 
+      {/* ALERTE FP INSUFFISANTS — explique le plateau du slider */}
+      {r.alertes?.filter((a) => a.code === "FP_INSUFFISANTS").map((a, i) => (
+        <div key={i} className="bg-[var(--color-azule-warning)]/10 border border-[var(--color-azule-warning)]/40 rounded p-3 mb-3 text-xs">
+          <strong>⚠ FP insuffisants — slider en plateau :</strong> {a.message}. Dette bloquée à {formatFCFA(r.besoinTotal - (apportEngage + invEngage))} = Besoin - FP engagés. Pour rendre le slider dynamique sur toute la plage, augmente l'apport ou l'investisseur, ou monte la part dette au-dessus de {((1 - (apportEngage + invEngage) / Math.max(1, r.besoinTotal)) * 100).toFixed(1)} %.
+        </div>
+      ))}
       {/* CARTE CENTRALISEE */}
       <div className="bg-white rounded border-2 border-[var(--color-azule-primary)]/30 p-4 mb-4">
         <div className="text-xs font-semibold tracking-wide text-[var(--color-azule-muted)]">BESOIN TOTAL À FINANCER — {activeId}</div>
