@@ -1,6 +1,7 @@
 import { useMemo, Fragment } from "react";
 import { useAzuleStore } from "../store/azuleStore";
 import { PageHeader } from "../components/ui/PageHeader";
+import { AzuleHero } from "../layout/AzuleHero";
 import { KpiCard } from "../components/ui/KpiCard";
 import { AssumptionField } from "../components/ui/AssumptionField";
 import type { SurfaceLine, SurfaceScenarioConfig } from "../types";
@@ -85,7 +86,9 @@ export default function ProgrammeView() {
   const totalBatiPrudent = mode === "prudent" ? Math.round(totals.bati * surfaces.scenario.coefficientPrudent) : mode === "custom" ? (surfaces.scenario.customTotalM2 ?? totals.bati) : totals.bati;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16, padding: 20 }}>
+    <>
+    <AzuleHero onVoirProgramme={() => document.getElementById("programme-contenu")?.scrollIntoView({ behavior: "smooth" })} />
+    <div id="programme-contenu" style={{ display: "flex", flexDirection: "column", gap: 16, padding: 20 }}>
       <PageHeader title="Programme & Surfaces" subtitle={`Surface de référence : ${totals.bati.toLocaleString("fr-FR")} m² bâtis + ${totals.ext.toLocaleString("fr-FR")} m² extérieurs · ${totals.ml.toLocaleString("fr-FR")} ml clôtures - Données modifiables, totaux recalculés`} />
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
@@ -115,6 +118,7 @@ export default function ProgrammeView() {
         <p style={{ fontSize: 12, color: "#64748B", margin: "8px 0 0 0" }}>Modifier une surface met à jour les KPI, les totaux par pôle et le Budget. Légende : C = Confirmé, E = Estimé, ÀV = À valider.</p>
       </div>
     </div>
+    </>
   );
 }
 
