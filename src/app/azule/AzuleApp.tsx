@@ -15,6 +15,10 @@ export type AzuleView =
   | "programme" | "budget" | "financement" | "exploitation"
   | "chiffre-affaires" | "etats-financiers" | "scenarios" | "note" | "exports" | "fiche-collecte";
 
+function isPromoteurMode() {
+  return new URLSearchParams(window.location.search).get("promoteur") === "1";
+}
+
 const VIEWS: Record<AzuleView, () => JSX.Element> = {
   programme: ProgrammeView,
   budget: BudgetView,
@@ -29,12 +33,28 @@ const VIEWS: Record<AzuleView, () => JSX.Element> = {
 };
 
 function getInitialView(): AzuleView {
+  if (isPromoteurMode()) return "fiche-collecte";
   const parts = window.location.pathname.split("/").filter(Boolean);
   const v = parts[1] as AzuleView | undefined;
   return v && v in VIEWS ? v : "programme";
 }
 
 export default function AzuleApp() {
+  if (isPromoteurMode()) {
+    return (
+      <div style={{ minHeight: "100vh", background: "#F8FAFC" }}>
+        <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "12px 20px", background: "#FFFFFF", borderBottom: "1px solid #E2E8F0" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ width: 32, height: 32, borderRadius: 10, background: "#C9A86A", color: "#0F2340", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>A</div>
+            <div><div style={{ fontWeight: 800, fontSize: 14 }}>AZULE</div><div style={{ fontSize: 11, color: "#64748B" }}>Assinie-Mafia</div></div>
+          </div>
+          <div style={{ fontSize: 13, fontWeight: 700 }}>Espace Promoteur - Fiche de Collecte</div>
+          <span style={{ fontSize: 11, padding: "5px 10px", borderRadius: 99, background: "#FFF7E6", border: "1px solid #C9A86A", color: "#0F2340" }}>Lien promoteur</span>
+        </header>
+        <div style={{ padding: 20 }}><FicheCollecteView /></div>
+      </div>
+    );
+  }
   const [view, setView] = useState<AzuleView>(getInitialView);
 
   function navigate(v: AzuleView) {
