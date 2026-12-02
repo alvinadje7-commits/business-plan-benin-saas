@@ -10,6 +10,23 @@ import ScenariosView from "./views/ScenariosView";
 import NoteBancabiliteView from "./views/NoteBancabiliteView";
 import ExportsView from "./views/ExportsView";
 import FicheCollecteView from "./views/FicheCollecteView";
+import { useAzuleStore } from "./store/azuleStore";
+
+function PromoteurHeader() {
+  const { syncStatus } = useAzuleStore();
+  const label = syncStatus === "idle" ? "Enregistre - Sync NEON - Synced" : syncStatus === "loading" ? "Enregistrement en cours..." : "Erreur de connexion - reessayer";
+  const color = syncStatus === "idle" ? "#22C55E" : syncStatus === "loading" ? "#F59E0B" : "#EF4444";
+  return (
+    <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "12px 20px", background: "#FFFFFF", borderBottom: "1px solid #E2E8F0" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div style={{ width: 32, height: 32, borderRadius: 10, background: "#C9A86A", color: "#0F2340", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>A</div>
+        <div><div style={{ fontWeight: 800, fontSize: 14 }}>AZULE</div><div style={{ fontSize: 11, color: "#64748B" }}>Assinie-Mafia</div></div>
+      </div>
+      <div style={{ fontSize: 13, fontWeight: 700 }}>Espace Promoteur - Fiche de Collecte</div>
+      <span style={{ fontSize: 11, padding: "5px 10px", borderRadius: 99, background: "#F0FDF4", border: "1px solid #BBF7D0", display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 8, height: 8, borderRadius: 99, background: color }} />{label}</span>
+    </header>
+  );
+}
 
 export type AzuleView =
   | "programme" | "budget" | "financement" | "exploitation"
@@ -43,14 +60,7 @@ export default function AzuleApp() {
   if (isPromoteurMode()) {
     return (
       <div style={{ minHeight: "100vh", background: "#F8FAFC" }}>
-        <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "12px 20px", background: "#FFFFFF", borderBottom: "1px solid #E2E8F0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 32, height: 32, borderRadius: 10, background: "#C9A86A", color: "#0F2340", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>A</div>
-            <div><div style={{ fontWeight: 800, fontSize: 14 }}>AZULE</div><div style={{ fontSize: 11, color: "#64748B" }}>Assinie-Mafia</div></div>
-          </div>
-          <div style={{ fontSize: 13, fontWeight: 700 }}>Espace Promoteur - Fiche de Collecte</div>
-          <span style={{ fontSize: 11, padding: "5px 10px", borderRadius: 99, background: "#FFF7E6", border: "1px solid #C9A86A", color: "#0F2340" }}>Lien promoteur</span>
-        </header>
+        <PromoteurHeader />
         <div style={{ padding: 20 }}><FicheCollecteView /></div>
       </div>
     );
