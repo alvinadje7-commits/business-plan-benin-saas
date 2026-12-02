@@ -244,13 +244,26 @@ const KNOWN = [
 const STORAGE_KEY = "azule-fiche-collecte-v2";
 
 export default function FicheCollecteView() {
-  const { project } = useAzuleStore();
+  const { project, updateProject } = useAzuleStore();
   const [active, setActive] = useState("guide");
   const [responses, setResponses] = useState<Record<string, string>>(() => {
+    if (project.ficheCollecte && Object.keys(project.ficheCollecte).length > 0) return project.ficheCollecte;
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; }
   });
 
   useEffect(() => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(responses)); } catch {} }, [responses]);
+  useEffect(() => {
+    const neon = project.ficheCollecte || {};
+    if (JSON.stringify(neon) !== JSON.stringify(responses)) {
+      updateProject({ ficheCollecte: responses } as any);
+    }
+  }, [responses]);
+  useEffect(() => {
+    const neon = project.ficheCollecte || {};
+    if (Object.keys(neon).length > 0 && JSON.stringify(neon) !== JSON.stringify(responses)) {
+      setResponses(neon);
+    }
+  }, [project.ficheCollecte]);
 
   const totalRows = useMemo(() => SECTIONS.reduce((s, sec) => s + sec.blocks.reduce((a, b) => a + b.rows.length, 0), 0) + KNOWN.length, []);
   const filled = useMemo(() => Object.values(responses).filter((v) => v && v.trim() !== "").length, [responses]);
@@ -290,7 +303,7 @@ export default function FicheCollecteView() {
               </button>
             );
           })}
-          <p style={{ fontSize: 11, color: "#64748B", marginTop: 12 }}>Sauvegarde automatique dans le navigateur. Si une info n'est pas disponible, inscrire « A confirmer » ou « Non disponible ».</p>
+          <p style={{ fontSize: 11, color: "#64748B", marginTop: 12 }}>Sauvegarde automatique dans NEON - visible par toute l’equipe. Si une info n'est pas disponible, inscrire « A confirmer » ou « Non disponible ».</p>
         </div>
 
         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 16 }}>

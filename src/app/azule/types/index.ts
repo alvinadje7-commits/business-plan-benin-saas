@@ -342,6 +342,7 @@ export interface AzuleProject {
   fiscal: FiscalConfig;
   ratios: RatiosThresholds;
   assumptionMetas: Record<string, AzuleAssumptionMeta>;
+  ficheCollecte?: Record<string, string>;
 }
 
 // ─── Résultat financier (sortie du moteur) ──────────────────────────
