@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { computeChargesExploitation } from '../charges-exploitation';
 
-describe('Golden Test — Aviculture (modèle SCSA_ADPME_IOBIF)', () => {
+describe('Golden Test - Aviculture (modèle SCSA_ADPME_IOBIF)', () => {
   // Données mensuelles extraites du CSV Excel (Année 1, Mois 1 à 12)
   const cvMonthly       = [7661093,7661093,7661093,7661093,38598799,12462799,13022014,13022014,13022014,27093026,47102786,30339745];
   const ceMonthly       = [500000,500000,500000,500000,730000,730000,730000,730000,730000,730000,1375000,1375000];

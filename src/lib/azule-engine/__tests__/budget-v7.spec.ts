@@ -4,7 +4,7 @@ import {
   AZULE_BUDGET, AZULE_SURFACES, AZULE_FINANCING,
 } from "../config/azule-assumptions";
 
-describe("Budget Engine — validation REALITE Qte x PU", () => {
+describe("Budget Engine - validation REALITE Qte x PU", () => {
   const result = computeBudget(AZULE_BUDGET, AZULE_SURFACES, AZULE_FINANCING);
 
   it("TRAVAUX_HT = 14 092 718 018 (REALITE Qte x PU)", () => {
@@ -32,7 +32,7 @@ describe("Budget Engine — validation REALITE Qte x PU", () => {
     expect(result.totalGeneralTTC).toBe(21182279629);
   });
 
-  it("Detail honoraires — 10 lignes matchent le PDF au franc pres", () => {
+  it("Detail honoraires - 10 lignes matchent le PDF au franc pres", () => {
     const map = new Map(result.detailsHonoraires.map((d) => [d.id, d.montant]));
     expect(map.get("architecte")).toBe(1127417441);
     expect(map.get("bet_structure")).toBe(563708721);
@@ -66,7 +66,7 @@ describe("Budget Engine — validation REALITE Qte x PU", () => {
     expect(result.preOuvertureTTC).toBe(236000000);
   });
 
-  it("Marketing / Structuration / Juridique / Etudes — tous avec TVA 18%", () => {
+  it("Marketing / Structuration / Juridique / Etudes - tous avec TVA 18%", () => {
     expect(result.marketingTTC).toBe(295000000);
     expect(result.structurationTTC).toBe(236000000);
     expect(result.juridiqueTTC).toBe(94400000);

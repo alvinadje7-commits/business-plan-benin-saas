@@ -1,5 +1,5 @@
 // ============================================================
-// Immobilier — COMPLEXE (dispatch sur les 7 activateurs)
+// Immobilier - COMPLEXE (dispatch sur les 7 activateurs)
 // ============================================================
 import type { ProductionModel, CostLine } from './types';
 import { num } from './types';

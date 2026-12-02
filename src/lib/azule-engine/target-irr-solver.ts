@@ -199,7 +199,7 @@ export function formatLevierValue(levier: Levier, value: number): string {
 
 
 // ============================================================
-// M10 — Solveur combiné : atteindre un TRI cible en combinant
+// M10 - Solveur combiné : atteindre un TRI cible en combinant
 // 4 leviers opérationnels, de façon réaliste et bornée.
 // ============================================================
 

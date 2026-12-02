@@ -56,7 +56,7 @@ export function computeFinancing(financing: FinancingConfig, budget: BudgetResul
   let fpPromUsed = 0;
   let fpInvUsed = 0;
   let echeanciersParTranche: Record<string, EcheancierLigne[]> = {};
-  // Besoin à financer = Coût total du projet (Budget) — identique pour H1 / H2 / H3
+  // Besoin à financer = Coût total du projet (Budget) - identique pour H1 / H2 / H3
   let besoinTotal = (budget as any).coutTotalProjet ?? budget.besoinBase;
 
   while (iteration < maxIter) {
@@ -151,7 +151,7 @@ export function computeFinancing(financing: FinancingConfig, budget: BudgetResul
     alertes.push({ code: "SOURCES_EMPLOIS_DESEQUILIBRE", severite: "bloquant", message: "Ecart sources/emplois > 2 pourcent" });
   }
   if (financing.regleFinancement === "pro_rata" && fpDispo < Math.round(besoinTotal * (1 - financing.partDette))) {
-    alertes.push({ code: "FP_INSUFFISANTS", severite: "warning", message: "FP disponibles (" + Math.round(fpDispo / 1_000_000) + " M) < besoin pro-rata — dette augmentee" });
+    alertes.push({ code: "FP_INSUFFISANTS", severite: "warning", message: "FP disponibles (" + Math.round(fpDispo / 1_000_000) + " M) < besoin pro-rata - dette augmentee" });
   }
 
   return {

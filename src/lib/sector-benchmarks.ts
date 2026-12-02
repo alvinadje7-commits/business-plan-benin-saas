@@ -1,5 +1,5 @@
 // ============================================================
-// Benchmarks sectoriels Bénin — références réalistes 2024-2025
+// Benchmarks sectoriels Bénin - références réalistes 2024-2025
 // Sources : BAfD, BCEAO, Observatoire PME Bénin, Cabinet Expert Bénin
 // À ajuster selon le contexte précis du projet
 // ============================================================
@@ -50,7 +50,7 @@ export const SECTOR_BENCHMARKS: Record<string, SectorBenchmark> = {
     croissanceA3: 6,
     masseSalarialePctCA: 12,
     joursStockage: 30, joursClients: 30, joursFournisseurs: 15,
-    note: 'Filière saisonnière — campagnes pluviale + contre-saison.',
+    note: 'Filière saisonnière - campagnes pluviale + contre-saison.',
   },
   agro_industrie: {
     triCibleRealiste: { min: 18, max: 25 },
@@ -105,7 +105,7 @@ export const SECTOR_BENCHMARKS: Record<string, SectorBenchmark> = {
     croissanceA3: 5,
     masseSalarialePctCA: 15,
     joursStockage: 30, joursClients: 60, joursFournisseurs: 45,
-    note: 'BTP Bénin — forte demande résidentielle. Allongement délais paiement.',
+    note: 'BTP Bénin - forte demande résidentielle. Allongement délais paiement.',
   },
   transport: {
     triCibleRealiste: { min: 18, max: 25 },
@@ -116,7 +116,7 @@ export const SECTOR_BENCHMARKS: Record<string, SectorBenchmark> = {
     croissanceA3: 4,
     masseSalarialePctCA: 12,
     joursStockage: 0, joursClients: 30, joursFournisseurs: 30,
-    note: 'Transport Bénin — flotte + carburant + entretien. Marge cyclique.',
+    note: 'Transport Bénin - flotte + carburant + entretien. Marge cyclique.',
   },
   services: {
     triCibleRealiste: { min: 25, max: 35 },
@@ -127,7 +127,7 @@ export const SECTOR_BENCHMARKS: Record<string, SectorBenchmark> = {
     croissanceA3: 8,
     masseSalarialePctCA: 30,
     joursStockage: 0, joursClients: 45, joursFournisseurs: 20,
-    note: 'Services B2B/B2C — marge élevée, capital léger.',
+    note: 'Services B2B/B2C - marge élevée, capital léger.',
   },
   elevage_autre: {
     triCibleRealiste: { min: 18, max: 25 },
@@ -160,7 +160,7 @@ export const SECTOR_BENCHMARKS: Record<string, SectorBenchmark> = {
     croissanceA3: 2,
     masseSalarialePctCA: 8,
     joursStockage: 0, joursClients: 30, joursFournisseurs: 30,
-    note: 'Immobilier locatif Cotonou — rendement 8-12%, revalorisation lente.',
+    note: 'Immobilier locatif Cotonou - rendement 8-12%, revalorisation lente.',
   },
 };
 

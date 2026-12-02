@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════
-// TYPES AZULÉ — 100 % isolés du SaaS Bénin
+// TYPES AZULÉ - 100 % isolés du SaaS Bénin
 // ════════════════════════════════════════════════════════════════════
 
 // ─── Enums ──────────────────────────────────────────────────────────
@@ -162,7 +162,7 @@ export interface FinancingConfig {
   status: AssumptionStatus;
 }
 
-// ─── Financement — 3 hypotheses (H1 / H2 / H3) ────────────────────────
+// ─── Financement - 3 hypotheses (H1 / H2 / H3) ────────────────────────
 export type HypotheseFinancementId = 'H1' | 'H2' | 'H3';
 export interface HypotheseFinancement {
   id: HypotheseFinancementId;

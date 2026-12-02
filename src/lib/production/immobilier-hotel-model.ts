@@ -1,5 +1,5 @@
 // ============================================================
-// Immobilier — HÔTEL (hébergement + resto + piscine + salle réunion)
+// Immobilier - HÔTEL (hébergement + resto + piscine + salle réunion)
 // ============================================================
 import type { ProductionModel, CostLine } from './types';
 import { num } from './types';

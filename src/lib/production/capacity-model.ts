@@ -1,4 +1,4 @@
-// Pattern F — Couverts / lots (Restauration, Immobilier)
+// Pattern F - Couverts / lots (Restauration, Immobilier)
 import type { ProductionModel, CostLine } from './types';
 import { num } from './types';
 

@@ -53,7 +53,7 @@ export function FinancementCard({ onValidate }: Props) {
     <div className="space-y-5">
       <div>
         <h2 className="text-xl font-semibold text-slate-900">💰 Financement</h2>
-        <p className="text-sm text-slate-500 mt-1">Plan de financement — Équilibre Emplois / Ressources</p>
+        <p className="text-sm text-slate-500 mt-1">Plan de financement - Équilibre Emplois / Ressources</p>
       </div>
 
       <FormSection title="1. Ressources" icon="📥">

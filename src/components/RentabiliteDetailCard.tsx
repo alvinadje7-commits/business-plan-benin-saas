@@ -48,10 +48,10 @@ export function RentabiliteDetailCard({ kpis }: Props) {
               <tbody>
                 <tr className="border-t border-slate-100 bg-red-50/40">
                   <td className="px-2 py-1 font-medium">t=0</td>
-                  <td className="px-2 py-1 text-right">—</td>
-                  <td className="px-2 py-1 text-right">—</td>
-                  <td className="px-2 py-1 text-right">—</td>
-                  <td className="px-2 py-1 text-right">—</td>
+                  <td className="px-2 py-1 text-right">-</td>
+                  <td className="px-2 py-1 text-right">-</td>
+                  <td className="px-2 py-1 text-right">-</td>
+                  <td className="px-2 py-1 text-right">-</td>
                   <td className="px-2 py-1 text-right font-semibold tabular-nums text-red-700">−{fmtFCFA(kpis.investInit)}</td>
                   <td className="px-2 py-1 text-right tabular-nums text-red-700">−{fmtFCFA(kpis.investInit)}</td>
                   <td className="px-2 py-1 text-right tabular-nums text-red-700">−{fmtFCFA(kpis.investInit)}</td>
@@ -62,7 +62,7 @@ export function RentabiliteDetailCard({ kpis }: Props) {
                     <td className="px-2 py-1 text-right tabular-nums">{fmtFCFA(kpis.ebe[i])}</td>
                     <td className="px-2 py-1 text-right tabular-nums text-red-600">{kpis.is[i] > 0 ? '−' + fmtFCFA(kpis.is[i]) : '0'}</td>
                     <td className="px-2 py-1 text-right tabular-nums text-red-600">{kpis.deltaBfr[i] > 0 ? '−' + fmtFCFA(kpis.deltaBfr[i]) : fmtFCFA(-kpis.deltaBfr[i])}</td>
-                    <td className="px-2 py-1 text-right tabular-nums text-emerald-600">{kpis.vnciYear[i] > 0 ? '+' + fmtFCFA(kpis.vnciYear[i]) : '—'}</td>
+                    <td className="px-2 py-1 text-right tabular-nums text-emerald-600">{kpis.vnciYear[i] > 0 ? '+' + fmtFCFA(kpis.vnciYear[i]) : '-'}</td>
                     <td className="px-2 py-1 text-right tabular-nums font-semibold">{fmtFCFA(fcf)}</td>
                     <td className="px-2 py-1 text-right tabular-nums">{fmtFCFA(kpis.fcfActualises[i])}</td>
                     <td className="px-2 py-1 text-right tabular-nums font-medium">{fmtFCFA(kpis.fcfCumules[i])}</td>

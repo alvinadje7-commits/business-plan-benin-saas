@@ -132,10 +132,10 @@ export function ExportsView() {
       const doc = new jsPDF();
 
       doc.setFontSize(16);
-      doc.text('Business Plan — Bénin', 14, 18);
+      doc.text('Business Plan - Bénin', 14, 18);
       doc.setFontSize(10);
       doc.text('Compte de résultat prévisionnel (SYSCOHADA)', 14, 25);
-      doc.text('Devise : FCFA — Fiscalité 30 % IS', 14, 30);
+      doc.text('Devise : FCFA - Fiscalité 30 % IS', 14, 30);
 
       const body = [
         ["Chiffre d'affaires", ...result.cr.map((y) => fmtFCFA(y.ca))],

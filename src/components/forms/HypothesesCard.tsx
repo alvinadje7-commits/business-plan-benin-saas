@@ -133,7 +133,7 @@ export function HypothesesCard({ onValidate }: Props) {
       <div className="flex items-start justify-between flex-wrap gap-2">
         <div>
           <h2 className="text-xl font-semibold text-slate-900">
-            📊 Hypothèses — {sector.icon} {sector.name}
+            📊 Hypothèses - {sector.icon} {sector.name}
           </h2>
           <p className="text-sm text-slate-500 mt-1">
             Scénario <b>Normal</b> • Champs sectoriels groupés + ajustements
@@ -196,7 +196,7 @@ export function HypothesesCard({ onValidate }: Props) {
                     hint={f.description}
                     warning={
                       f.outOfRange
-                        ? `Hors plage recommandée (${f.min ?? '—'} – ${f.max ?? '—'})`
+                        ? `Hors plage recommandée (${f.min ?? '-'} – ${f.max ?? '-'})`
                         : undefined
                     }
                   >
@@ -286,7 +286,7 @@ export function HypothesesCard({ onValidate }: Props) {
       </FormSection>
 
       {/* BFR */}
-      <FormSection title="BFR — Besoin en Fonds de Roulement" icon="📦">
+      <FormSection title="BFR - Besoin en Fonds de Roulement" icon="📦">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <FormField label="Durée de stockage" unit="jours">
             <input type="number" value={h.joursStockage}
@@ -342,12 +342,12 @@ export function HypothesesCard({ onValidate }: Props) {
         </div>
       </FormSection>
 
-      {/* Sprint 4 — aperçu production & opérations */}
+      {/* Sprint 4 - aperçu production & opérations */}
       <FormSection title="Production & opérations (aperçu)" icon="🏭">
         <ProductionCard />
       </FormSection>
 
-      {/* Sprint 5 — charges d'exploitation */}
+      {/* Sprint 5 - charges d'exploitation */}
       <ChargesCard />
 
       <div className="flex justify-end gap-2 pt-2">

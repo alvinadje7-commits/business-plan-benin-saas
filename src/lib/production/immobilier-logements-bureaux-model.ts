@@ -1,5 +1,5 @@
 // ============================================================
-// Immobilier — LOGEMENTS + BUREAUX (ventes + loyers récurrents)
+// Immobilier - LOGEMENTS + BUREAUX (ventes + loyers récurrents)
 // ============================================================
 import type { ProductionModel, CostLine } from './types';
 import { num } from './types';

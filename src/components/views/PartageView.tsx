@@ -29,7 +29,7 @@ export function PartageView() {
     [hypotheses, investments, financement, tauxActu, dureeEtude, productionData],
   );
 
-  const resumeBancaire = `DOSSIER DE FINANCEMENT — ${banque}
+  const resumeBancaire = `DOSSIER DE FINANCEMENT - ${banque}
 
 Projet : Élevage Poulets de chair 5000 sujets - Parakou
 Secteur : Aviculture
@@ -51,8 +51,8 @@ Délai de récupération : ${result.kpis.delaiRecupMois} mois
 
 --- CONCLUSION ---
 ${result.kpis.van > 0 && result.kpis.dscr >= 1.2
-  ? '✅ Projet bancable — tous les indicateurs sont au vert.'
-  : '⚠️ Projet à consolider — vérifier les hypothèses.'}`;
+  ? '✅ Projet bancable - tous les indicateurs sont au vert.'
+  : '⚠️ Projet à consolider - vérifier les hypothèses.'}`;
 
   const handleCopy = async () => {
     try {

@@ -9,7 +9,7 @@ export interface SectorField {
   type: 'integer' | 'currency' | 'percent' | 'decimal' | 'boolean';
   unit?: string;
   default: number;
-  group?: string;         // id du groupe (optionnel — rétrocompat)
+  group?: string;         // id du groupe (optionnel - rétrocompat)
   description?: string;
   min?: number;
   max?: number;
@@ -90,7 +90,7 @@ const G_COMPOSANTS: SectorFieldGroup = { id: 'composants', label: 'Composants ac
    LES 13 SECTEURS
    ============================================================ */
 // ═══════════════════════════════════════════════════════════
-// AVICULTURE — 3 variantes (chair / pondeuse / mixte)
+// AVICULTURE - 3 variantes (chair / pondeuse / mixte)
 // ═══════════════════════════════════════════════════════════
 
 const AVICULTURE_VARIANTS: Record<string, SectorVariant> = {
@@ -102,7 +102,7 @@ const AVICULTURE_VARIANTS: Record<string, SectorVariant> = {
     fields: [
       { key: 'dureeCycle', label: "Durée d'un cycle", type: 'integer', unit: 'jours', default: 45, group: 'production', min: 35, max: 60, description: 'Poulet de chair : 40-50 j' },
       { key: 'cycles', label: 'Nombre de cycles / an', type: 'integer', unit: 'cycles', default: 6, group: 'production', min: 4, max: 8 },
-      { key: 'tauxConversion', label: 'Indice de consommation', type: 'decimal', unit: 'kg alim/kg gain', default: 1.8, group: 'production', min: 1.5, max: 2.2, description: 'IC — plus bas = mieux' },
+      { key: 'tauxConversion', label: 'Indice de consommation', type: 'decimal', unit: 'kg alim/kg gain', default: 1.8, group: 'production', min: 1.5, max: 2.2, description: 'IC - plus bas = mieux' },
       { key: 'prixKgVif', label: 'Prix vente / kg vif', type: 'currency', unit: 'FCFA', default: 2500, group: 'commercial' },
       { key: 'prixKgCarcasse', label: 'Prix vente / kg carcasse', type: 'currency', unit: 'FCFA', default: 3500, group: 'commercial' },
       { key: 'partVenteDirecte', label: 'Part vente directe', type: 'percent', unit: '%', default: 60, group: 'commercial', min: 0, max: 100 },
@@ -268,14 +268,14 @@ const AVICULTURE_VARIANTS: Record<string, SectorVariant> = {
   },
 };
 
-// IMMOBILIER / PROMOTION — 3 variantes (logements / bureaux / hotel)
+// IMMOBILIER / PROMOTION - 3 variantes (logements / bureaux / hotel)
 // Variantes logements_bureaux + complexe à venir (C2 / C3)
 const IMMOBILIER_VARIANTS: Record<string, SectorVariant> = {
   logements: {
     key: 'logements',
     icon: '🏠',
     label: 'Logements',
-    description: "Promotion résidentielle locative — loyers récurrents",
+    description: "Promotion résidentielle locative - loyers récurrents",
     fields: [
       { key: 'nbLogements', label: 'Nombre de logements', type: 'integer', default: 20, group: 'production', min: 1, max: 500 },
       { key: 'surfaceMoyenne', label: 'Surface moyenne / logement', type: 'decimal', unit: 'm²', default: 100, group: 'production', min: 30, max: 500 },
@@ -321,7 +321,7 @@ const IMMOBILIER_VARIANTS: Record<string, SectorVariant> = {
     key: 'bureaux',
     icon: '🏢',
     label: 'Bureaux',
-    description: "Immeuble de bureau locatif — loyers récurrents",
+    description: "Immeuble de bureau locatif - loyers récurrents",
     fields: [
       { key: 'nbBureaux', label: 'Nombre de bureaux / plateaux', type: 'integer', default: 10, group: 'production', min: 1, max: 200 },
       { key: 'surfaceBureauMoyenne', label: 'Surface moyenne / bureau', type: 'decimal', unit: 'm²', default: 60, group: 'production', min: 15, max: 500 },
@@ -640,12 +640,12 @@ const IMMOBILIER_VARIANTS: Record<string, SectorVariant> = {
 export const SECTORS: SectorConfig[] = [
 
   /* ═══════════════════════════════════════════════════════════
-     1. AVICULTURE — PILOTE ENRICHI (20 champs, 5 groupes)
+     1. AVICULTURE - PILOTE ENRICHI (20 champs, 5 groupes)
      ═══════════════════════════════════════════════════════════ */
   {
     code: 'aviculture',
     name: 'Aviculture',
-    description: 'Poulets de chair, pondeuses, ou mixte — 3 variantes métier',
+    description: 'Poulets de chair, pondeuses, ou mixte - 3 variantes métier',
     icon: '🐔',
     groups: [G_PRODUCTION, G_COMMERCIAL, G_CHARGES, G_RH, G_REGLEMENTAIRE],
     fields: [
@@ -677,7 +677,7 @@ export const SECTORS: SectorConfig[] = [
   },
 
   /* ═══════════════════════════════════════════════════════════
-     2. ANACARDE / CAJOU — PILOTE ENRICHI (18 champs, 5 groupes)
+     2. ANACARDE / CAJOU - PILOTE ENRICHI (18 champs, 5 groupes)
      ═══════════════════════════════════════════════════════════ */
   {
     code: 'anacarde', name: 'Anacarde / Cajou',
@@ -746,7 +746,7 @@ export const SECTORS: SectorConfig[] = [
     },
   },
     /* ═══════════════════════════════════════════════════════════
-     3. AGRICULTURE — PILOTE ENRICHI (18 champs, 5 groupes)
+     3. AGRICULTURE - PILOTE ENRICHI (18 champs, 5 groupes)
      ═══════════════════════════════════════════════════════════ */
   {
     code: 'agriculture', name: 'Agriculture',
@@ -806,7 +806,7 @@ export const SECTORS: SectorConfig[] = [
     },
   },
     /* ═══════════════════════════════════════════════════════════
-     4. AGRO-INDUSTRIE — PILOTE ENRICHI (20 champs, 5 groupes)
+     4. AGRO-INDUSTRIE - PILOTE ENRICHI (20 champs, 5 groupes)
      ═══════════════════════════════════════════════════════════ */
   {
     code: 'agro_industrie', name: 'Agro-industrie',
@@ -871,7 +871,7 @@ export const SECTORS: SectorConfig[] = [
     },
   },
     /* ═══════════════════════════════════════════════════════════
-     5. COMMERCE GÉNÉRAL — PILOTE ENRICHI (17 champs, 5 groupes)
+     5. COMMERCE GÉNÉRAL - PILOTE ENRICHI (17 champs, 5 groupes)
      ═══════════════════════════════════════════════════════════ */
   {
     code: 'commerce', name: 'Commerce général',
@@ -930,7 +930,7 @@ export const SECTORS: SectorConfig[] = [
     },
   },
     /* ═══════════════════════════════════════════════════════════
-     6. IMPORT-EXPORT — PILOTE ENRICHI (19 champs, 5 groupes)
+     6. IMPORT-EXPORT - PILOTE ENRICHI (19 champs, 5 groupes)
      ═══════════════════════════════════════════════════════════ */
   {
     code: 'import_export', name: 'Import-Export',
@@ -993,7 +993,7 @@ export const SECTORS: SectorConfig[] = [
     },
   },
     /* ═══════════════════════════════════════════════════════════
-     7. RESTAURATION — PILOTE ENRICHI (19 champs, 5 groupes)
+     7. RESTAURATION - PILOTE ENRICHI (19 champs, 5 groupes)
      ═══════════════════════════════════════════════════════════ */
   {
     code: 'restauration',
@@ -1011,8 +1011,8 @@ export const SECTORS: SectorConfig[] = [
       { key: 'nbServices', label: 'Nombre de services / jour', type: 'integer', default: 2, group: 'production', min: 1, max: 3, description: 'Midi + soir = 2' },
       { key: 'placesSalle', label: 'Places en salle', type: 'integer', default: 40, group: 'production', min: 10, max: 200 },
       // Commercial
-      { key: 'ticketFood', label: 'Ticket moyen — nourriture', type: 'currency', unit: 'FCFA', default: 2500, group: 'commercial' },
-      { key: 'ticketBoisson', label: 'Ticket moyen — boisson', type: 'currency', unit: 'FCFA', default: 500, group: 'commercial' },
+      { key: 'ticketFood', label: 'Ticket moyen - nourriture', type: 'currency', unit: 'FCFA', default: 2500, group: 'commercial' },
+      { key: 'ticketBoisson', label: 'Ticket moyen - boisson', type: 'currency', unit: 'FCFA', default: 500, group: 'commercial' },
       { key: 'partVenteEmporter', label: 'Part vente à emporter', type: 'percent', unit: '%', default: 15, group: 'commercial', min: 0, max: 80 },
       { key: 'pertesCuisine', label: 'Pertes cuisine', type: 'percent', unit: '%', default: 5, group: 'commercial', min: 2, max: 12 },
       // Charges
@@ -1074,7 +1074,7 @@ export const SECTORS: SectorConfig[] = [
   },
 
   /* ═══════════════════════════════════════════════════════════
-     8. BTP — PILOTE ENRICHI (20 champs, 5 groupes)
+     8. BTP - PILOTE ENRICHI (20 champs, 5 groupes)
      ═══════════════════════════════════════════════════════════ */
   {
     code: 'btp', name: 'BTP',
@@ -1137,7 +1137,7 @@ export const SECTORS: SectorConfig[] = [
     },
   },
     /* ═══════════════════════════════════════════════════════════
-     9. TRANSPORT — PILOTE ENRICHI (18 champs, 5 groupes)
+     9. TRANSPORT - PILOTE ENRICHI (18 champs, 5 groupes)
      ═══════════════════════════════════════════════════════════ */
   {
     code: 'transport',
@@ -1215,7 +1215,7 @@ export const SECTORS: SectorConfig[] = [
   },
 
   /* ═══════════════════════════════════════════════════════════
-     10. SERVICES — PILOTE ENRICHI (17 champs, 5 groupes)
+     10. SERVICES - PILOTE ENRICHI (17 champs, 5 groupes)
      ═══════════════════════════════════════════════════════════ */
   {
     code: 'services', name: 'Services',
@@ -1271,7 +1271,7 @@ export const SECTORS: SectorConfig[] = [
     },
   },
     /* ═══════════════════════════════════════════════════════════
-     11. ÉLEVAGE AUTRE — PILOTE ENRICHI (18 champs, 5 groupes)
+     11. ÉLEVAGE AUTRE - PILOTE ENRICHI (18 champs, 5 groupes)
      ═══════════════════════════════════════════════════════════ */
   {
     code: 'elevage_autre', name: 'Élevage autre',
@@ -1329,7 +1329,7 @@ export const SECTORS: SectorConfig[] = [
     },
   },
     /* ═══════════════════════════════════════════════════════════
-     12. TRANSFORMATION AGRO — PILOTE ENRICHI (19 champs, 5 groupes)
+     12. TRANSFORMATION AGRO - PILOTE ENRICHI (19 champs, 5 groupes)
      ═══════════════════════════════════════════════════════════ */
   {
     code: 'transformation_agro', name: 'Transformation agro',
@@ -1389,11 +1389,11 @@ export const SECTORS: SectorConfig[] = [
     },
   },
     /* ═══════════════════════════════════════════════════════════
-     13. IMMOBILIER / PROMOTION — 3 variantes (logements / bureaux / hotel)
+     13. IMMOBILIER / PROMOTION - 3 variantes (logements / bureaux / hotel)
      ═══════════════════════════════════════════════════════════ */
   {
     code: 'immobilier', name: 'Immobilier / Promotion',
-    description: 'Programmes immobiliers — logements, bureaux, hôtel, complexes',
+    description: 'Programmes immobiliers - logements, bureaux, hôtel, complexes',
     icon: '🏢',
     groups: [G_COMPOSANTS, G_PRODUCTION, G_COMMERCIAL, G_CHARGES, G_RH, G_REGLEMENTAIRE],
     fields: [

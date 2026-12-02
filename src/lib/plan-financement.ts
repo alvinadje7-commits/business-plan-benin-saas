@@ -1,5 +1,5 @@
 // ============================================================
-// Plan de financement — Ressources vs Emplois par année
+// Plan de financement - Ressources vs Emplois par année
 // ============================================================
 
 export interface PlanFinancementInput {

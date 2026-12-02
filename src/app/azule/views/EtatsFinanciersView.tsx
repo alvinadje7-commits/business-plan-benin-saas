@@ -47,13 +47,13 @@ export default function EtatsFinanciersView() {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         <KpiCard label="VAN projet" value={r.vanProjet} unit="FCFA" tone={r.vanProjet >= 0 ? "success" : "danger"} />
-        <KpiCard label="TRI projet" value={r.triProjet !== null ? formatPct(r.triProjet, 1) : "—"} tone={(r.triProjet ?? 0) >= 0.14 ? "success" : "warning"} />
-        <KpiCard label="DSCR min" value={Number.isFinite(r.dscrMin) ? formatRatio(r.dscrMin) : "—"} tone={r.dscrMin >= 1.30 ? "success" : r.dscrMin >= 1.15 ? "warning" : "danger"} />
-        <KpiCard label="LLCR" value={Number.isFinite(r.llcr) ? formatRatio(r.llcr) : "—"} tone={r.llcr >= 1.30 ? "success" : "warning"} />
-        <KpiCard label="Payback simple" value={r.paybackSimple === Infinity ? "—" : r.paybackSimple.toFixed(1) + " ans"} />
-        <KpiCard label="Payback actualisé" value={r.paybackActualise === Infinity ? "—" : r.paybackActualise.toFixed(1) + " ans"} />
+        <KpiCard label="TRI projet" value={r.triProjet !== null ? formatPct(r.triProjet, 1) : "-"} tone={(r.triProjet ?? 0) >= 0.14 ? "success" : "warning"} />
+        <KpiCard label="DSCR min" value={Number.isFinite(r.dscrMin) ? formatRatio(r.dscrMin) : "-"} tone={r.dscrMin >= 1.30 ? "success" : r.dscrMin >= 1.15 ? "warning" : "danger"} />
+        <KpiCard label="LLCR" value={Number.isFinite(r.llcr) ? formatRatio(r.llcr) : "-"} tone={r.llcr >= 1.30 ? "success" : "warning"} />
+        <KpiCard label="Payback simple" value={r.paybackSimple === Infinity ? "-" : r.paybackSimple.toFixed(1) + " ans"} />
+        <KpiCard label="Payback actualisé" value={r.paybackActualise === Infinity ? "-" : r.paybackActualise.toFixed(1) + " ans"} />
         <KpiCard label="Valeur terminale" value={r.valeurTerminale} unit="FCFA" />
-        <KpiCard label="Année bascule" value={r.anneeBascule > 0 ? "A" + r.anneeBascule : "—"} />
+        <KpiCard label="Année bascule" value={r.anneeBascule > 0 ? "A" + r.anneeBascule : "-"} />
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
@@ -65,7 +65,7 @@ export default function EtatsFinanciersView() {
 
       <div className="flex items-center gap-2 mb-3 text-xs">
         <span className={"px-2 py-1 rounded " + (ecartMaxBilan < 1000 ? "bg-[var(--color-azule-success)]/10 text-[var(--color-azule-success)]" : "bg-[var(--color-azule-danger)]/10 text-[var(--color-azule-danger)]")}>
-          {ecartMaxBilan < 1000 ? "✓ Bilan équilibré — écart max " + formatFCFA(ecartMaxBilan) : "⚠ Écart bilan max " + formatFCFA(ecartMaxBilan)}
+          {ecartMaxBilan < 1000 ? "✓ Bilan équilibré - écart max " + formatFCFA(ecartMaxBilan) : "⚠ Écart bilan max " + formatFCFA(ecartMaxBilan)}
         </span>
         <span className="text-[var(--color-azule-muted)]">CA CR A1 = CA Exploitation A1 = {formatFCFA(s.compteResultat[0]?.ca || 0)} · FF&E réserve A1 = {formatFCFA(ops.ffeReserveParAnnee[0] || 0)} (mémo, hors CR)</span>
       </div>
@@ -232,9 +232,9 @@ export default function EtatsFinanciersView() {
                   <tr key={i} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
                     <td className="px-2 py-1">A{i + 1}</td>
                     <td className={"px-2 py-1 text-right tabular whitespace-nowrap font-semibold " + (dscr >= 1.30 ? "text-[var(--color-azule-success)]" : dscr >= 1.15 ? "text-[var(--color-azule-warning)]" : dscr === Infinity ? "text-[var(--color-azule-muted)]" : "text-[var(--color-azule-danger)]")}>
-                      {Number.isFinite(dscr) ? formatRatio(dscr) : "—"}
+                      {Number.isFinite(dscr) ? formatRatio(dscr) : "-"}
                     </td>
-                    <td className="px-2 py-1 text-right tabular whitespace-nowrap">{Number.isFinite(r.detteSurEbitda[i]) ? formatRatio(r.detteSurEbitda[i]) : "—"}</td>
+                    <td className="px-2 py-1 text-right tabular whitespace-nowrap">{Number.isFinite(r.detteSurEbitda[i]) ? formatRatio(r.detteSurEbitda[i]) : "-"}</td>
                   </tr>
                 ))}
               </tbody>

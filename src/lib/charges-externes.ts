@@ -1,5 +1,5 @@
 // ============================================================
-// Charges externes — postes mensuels + inflation 5 %/an
+// Charges externes - postes mensuels + inflation 5 %/an
 // ============================================================
 
 export const CE_INFLATION = 0.05;

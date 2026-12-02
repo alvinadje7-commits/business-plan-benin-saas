@@ -92,7 +92,7 @@ export const useAzuleStore = create<AzuleState>()(
         set({ syncStatus: "loading" });
         const localVersionAtStart = get().project?.meta?.version ?? 0;
         const loaded = await loadAzuleProjectFromNeon();
-        // Si l'utilisateur a modifié pendant le chargement, on ne l'écrase pas — on pousse son local
+        // Si l'utilisateur a modifié pendant le chargement, on ne l'écrase pas - on pousse son local
         if ((get().project?.meta?.version ?? 0) !== localVersionAtStart) {
           const ok = await saveAzuleProjectToNeon(get().project);
           set({ syncStatus: ok ? "synced" : "error", lastSyncedAt: ok ? new Date().toISOString() : get().lastSyncedAt });

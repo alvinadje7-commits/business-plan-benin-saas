@@ -26,7 +26,7 @@ export function InfosGenerales({ onSave }: Props) {
 
   const handleSave = () => {
     if (onSave) onSave(info);
-    else alert('💾 Infos générales — sauvegardées automatiquement (store local)');
+    else alert('💾 Infos générales - sauvegardées automatiquement (store local)');
   };
 
   // --- Gestion des associés (store live) ---
@@ -119,7 +119,7 @@ export function InfosGenerales({ onSave }: Props) {
             </select>
           </FormField>
         </div>
-        <FormField label="Résumé exécutif" hint="200 mots maximum — qui, quoi, combien, où, quand">
+        <FormField label="Résumé exécutif" hint="200 mots maximum - qui, quoi, combien, où, quand">
           <textarea
             rows={3}
             maxLength={1200}
@@ -215,7 +215,7 @@ export function InfosGenerales({ onSave }: Props) {
           </FormField>
           <FormField label="Total réparti">
             <div className={`${inputClass} bg-slate-50 flex items-center justify-between`}>
-              <span className="text-sm font-medium">{totalPercent.toFixed(1)} % — {fmtFCFA(Math.round((info.capital || 0) * totalPercent / 100))}</span>
+              <span className="text-sm font-medium">{totalPercent.toFixed(1)} % - {fmtFCFA(Math.round((info.capital || 0) * totalPercent / 100))}</span>
               {percentOk ? (
                 <span className="text-xs text-emerald-600 font-medium">✅ 100 %</span>
               ) : (

@@ -1,5 +1,5 @@
 // ============================================================
-// Rentabilité — VAN, TRI (bisection), IP, DR (interpolation)
+// Rentabilité - VAN, TRI (bisection), IP, DR (interpolation)
 // ============================================================
 
 export interface RentabiliteInput {

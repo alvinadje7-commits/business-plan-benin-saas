@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { computeFinancialResult } from "../financial-result-engine";
 import { buildDefaultProject } from "../../../app/azule/store/default-project";
 
-describe("Financial Result orchestrator — smoke test", () => {
+describe("Financial Result orchestrator - smoke test", () => {
   const project = buildDefaultProject();
   const result = computeFinancialResult(project);
 

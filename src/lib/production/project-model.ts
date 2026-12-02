@@ -1,4 +1,4 @@
-// Pattern D — Projet / chantier (BTP)
+// Pattern D - Projet / chantier (BTP)
 import type { ProductionModel, CostLine } from './types';
 import { num } from './types';
 

@@ -14,7 +14,7 @@ function buildHyp(saison: number[]) {
   return { ...DEFAULT_HYPOTHESES, caMensuel: 10_000_000, pctAchats: 55, saisonnalite: saison };
 }
 
-describe('Saisonnalité — neutralité [1,1,...]', () => {
+describe('Saisonnalité - neutralité [1,1,...]', () => {
   it('CA annuel = caMensuel × 12', () => {
     const h = buildHyp(Array(12).fill(1));
     const { cr } = computeFinancialResult(h, DEFAULT_INVESTMENTS, DEFAULT_FINANCEMENT, sectorCode, tauxActu, duree);
@@ -31,7 +31,7 @@ describe('Saisonnalité — neutralité [1,1,...]', () => {
   });
 });
 
-describe('Saisonnalité — moyenne 1 (variations sans effet sur CA annuel)', () => {
+describe('Saisonnalité - moyenne 1 (variations sans effet sur CA annuel)', () => {
   it('CA annuel inchangé si moyenne(saison) = 1', () => {
     const hNeutre = buildHyp(Array(12).fill(1));
     // Saisonnalité forte mais moy = 1 exacte
@@ -48,7 +48,7 @@ describe('Saisonnalité — moyenne 1 (variations sans effet sur CA annuel)', ()
   });
 });
 
-describe('Saisonnalité — moyenne ≠ 1 (impacte le CA annuel)', () => {
+describe('Saisonnalité - moyenne ≠ 1 (impacte le CA annuel)', () => {
   it('[1.2]*12 → CA × 1.2', () => {
     const hNeutre = buildHyp(Array(12).fill(1));
     const hHausse = buildHyp(Array(12).fill(1.2));

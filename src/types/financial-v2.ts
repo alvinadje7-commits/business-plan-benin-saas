@@ -1,5 +1,5 @@
 // ============================================================
-// Types financiers enrichis — Sprint 1
+// Types financiers enrichis - Sprint 1
 // ============================================================
 
 export type Scenario = 'OPTIMISTE' | 'MOYENNE' | 'PESSIMISTE';

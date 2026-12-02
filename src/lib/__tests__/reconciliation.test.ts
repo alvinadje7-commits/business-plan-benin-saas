@@ -3,7 +3,7 @@ import { computeFinancialResult } from '../financial-statements-engine';
 import { DEFAULT_HYPOTHESES, DEFAULT_FINANCEMENT } from '../../types/project';
 import type { Investment } from '../../types/project';
 
-describe('Bloc D — Réconciliation production ↔ financier', () => {
+describe('Bloc D - Réconciliation production ↔ financier', () => {
   const h = { ...DEFAULT_HYPOTHESES, caMensuel: 10_000_000, pctAchats: 55, saisonnalite: Array(12).fill(1), croissanceA2: 0, croissanceA3: 0 };
   const inv: Investment[] = [];
   const fin = DEFAULT_FINANCEMENT;

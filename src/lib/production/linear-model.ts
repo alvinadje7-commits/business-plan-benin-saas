@@ -1,4 +1,4 @@
-// Pattern B — Linéaire mensuel (Commerce, Import-Export, Transport)
+// Pattern B - Linéaire mensuel (Commerce, Import-Export, Transport)
 import type { ProductionModel, CostLine } from './types';
 import { num } from './types';
 

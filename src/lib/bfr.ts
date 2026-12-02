@@ -1,5 +1,5 @@
 // ============================================================
-// BFR — TVA 1.18 sur créances clients + dettes fournisseurs UNIQUEMENT
+// BFR - TVA 1.18 sur créances clients + dettes fournisseurs UNIQUEMENT
 // Stocks = CV / 12 · Variation BFR_t = BFR_t − BFR_{t−1}
 // ============================================================
 

@@ -52,7 +52,7 @@ export function computeLevers(
   const triFor = (h2: Hypotheses, inv2: Investment[], fin2: Financement, pd2?: ProductionData) =>
     computeTRIOnly(h2, inv2, fin2, sectorCode, tauxActu, horizon, pd2);
 
-  // 1. CA mensuel — scale revenue proportionnellement
+  // 1. CA mensuel - scale revenue proportionnellement
   {
     const current = h.caMensuel;
     const required = alreadyReached ? current : solveBisection({
@@ -91,7 +91,7 @@ export function computeLevers(
     });
   }
 
-  // 3. % charges variables — scale CV proportionnellement
+  // 3. % charges variables - scale CV proportionnellement
   {
     const current = h.pctAchats;
     const required = alreadyReached ? current : solveBisection({

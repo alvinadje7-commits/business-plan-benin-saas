@@ -1,4 +1,4 @@
-// M6-2 VERSION — 11 sections via /api/azule/note + fallback mock
+// M6-2 VERSION - 11 sections via /api/azule/note + fallback mock
 import { useMemo, useState } from "react";
 import { useAzuleStore } from "../store/azuleStore";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -122,10 +122,10 @@ export default function NoteBancabiliteView() {
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-        <KpiCard label="DSCR min" value={Number.isFinite(result.ratios.dscrMin) ? formatRatio(result.ratios.dscrMin) : "—"} tone={result.ratios.dscrMin >= 1.30 ? "success" : "warning"} />
-        <KpiCard label="TRI projet" value={result.ratios.triProjet !== null ? formatPct(result.ratios.triProjet, 1) : "—"} />
+        <KpiCard label="DSCR min" value={Number.isFinite(result.ratios.dscrMin) ? formatRatio(result.ratios.dscrMin) : "-"} tone={result.ratios.dscrMin >= 1.30 ? "success" : "warning"} />
+        <KpiCard label="TRI projet" value={result.ratios.triProjet !== null ? formatPct(result.ratios.triProjet, 1) : "-"} />
         <KpiCard label="VAN projet" value={formatFCFA(result.ratios.vanProjet, { compact: true })} tone={result.ratios.vanProjet >= 0 ? "success" : "danger"} />
-        <KpiCard label="Dette / EBITDA an 1" value={Number.isFinite(result.ratios.detteSurEbitda[0]) ? formatRatio(result.ratios.detteSurEbitda[0]) : "—"} />
+        <KpiCard label="Dette / EBITDA an 1" value={Number.isFinite(result.ratios.detteSurEbitda[0]) ? formatRatio(result.ratios.detteSurEbitda[0]) : "-"} />
       </div>
 
       <div className={"rounded border p-4 mb-4 " + VERDICT_META[verdictPreview.verdict].cls}>

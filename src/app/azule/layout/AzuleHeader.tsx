@@ -22,7 +22,7 @@ export function AzuleHeader() {
         )}
         {syncStatus === "error" && (
           <span className="flex items-center gap-1.5 text-xs text-[var(--color-azule-danger)]" title="Vérifie la table azule_projects + RLS dans NEON">
-            <CloudOff className="w-3.5 h-3.5" /> NEON non synchronisé — données locales seules
+            <CloudOff className="w-3.5 h-3.5" /> NEON non synchronisé - données locales seules
           </span>
         )}
         {syncStatus === "idle" && (

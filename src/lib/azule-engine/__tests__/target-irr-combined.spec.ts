@@ -3,7 +3,7 @@ import { solveCombinedLeviers, DEFAULT_COMBINED_LEVIERS, applyLevier, LEVIERS } 
 import { computeFinancialResult } from "../financial-result-engine";
 import { buildDefaultProject } from "../../../app/azule/store/default-project";
 
-describe("solveCombinedLeviers — M10 plan combiné", () => {
+describe("solveCombinedLeviers - M10 plan combiné", () => {
   const project = buildDefaultProject();
   const baseTRI = computeFinancialResult(project).ratios.triProjet ?? 0;
 
@@ -66,7 +66,7 @@ describe("solveCombinedLeviers — M10 plan combiné", () => {
 });
 
 
-describe("M11 — leviers étendus (charges, événementiel, restauration)", () => {
+describe("M11 - leviers étendus (charges, événementiel, restauration)", () => {
   const project = buildDefaultProject();
   const baseTRI = computeFinancialResult(project).ratios.triProjet ?? 0;
 

@@ -121,9 +121,9 @@ export default function ScenariosView() {
           <div key={sc.label} className={"bg-white rounded border p-3 " + (sc.label === "base" ? "border-[var(--color-azule-primary)] ring-1 ring-[var(--color-azule-primary)]/20" : "border-[var(--color-azule-border)]")}>
             <div className="text-sm font-semibold capitalize mb-2">{sc.label}</div>
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div><span className="text-[var(--color-azule-muted)]">TRI</span><div className="font-semibold">{sc.result.ratios.triProjet !== null ? formatPct(sc.result.ratios.triProjet, 1) : "—"}</div></div>
+              <div><span className="text-[var(--color-azule-muted)]">TRI</span><div className="font-semibold">{sc.result.ratios.triProjet !== null ? formatPct(sc.result.ratios.triProjet, 1) : "-"}</div></div>
               <div><span className="text-[var(--color-azule-muted)]">VAN</span><div className="font-semibold">{formatFCFA(sc.result.ratios.vanProjet, { compact: true })}</div></div>
-              <div><span className="text-[var(--color-azule-muted)]">DSCR min</span><div className="font-semibold">{Number.isFinite(sc.result.ratios.dscrMin) ? formatRatio(sc.result.ratios.dscrMin) : "—"}</div></div>
+              <div><span className="text-[var(--color-azule-muted)]">DSCR min</span><div className="font-semibold">{Number.isFinite(sc.result.ratios.dscrMin) ? formatRatio(sc.result.ratios.dscrMin) : "-"}</div></div>
               <div><span className="text-[var(--color-azule-muted)]">EBITDA A1</span><div className="font-semibold">{formatFCFA(sc.result.exploitation.ebitdaParAnnee[0], { compact: true })}</div></div>
             </div>
           </div>
@@ -133,7 +133,7 @@ export default function ScenariosView() {
       <div className="bg-white rounded border border-[var(--color-azule-border)] p-4 mb-4">
         <div className="flex items-center gap-2 mb-3">
           <Target className="w-4 h-4 text-[var(--color-azule-accent)]" />
-          <h2 className="text-sm font-semibold">Atteindre un TRI cible — résolution inverse</h2>
+          <h2 className="text-sm font-semibold">Atteindre un TRI cible - résolution inverse</h2>
         </div>
         <p className="text-xs text-[var(--color-azule-muted)] mb-3">
           Choisis un TRI cible. Pour chaque levier, le moteur calcule le delta nécessaire (toutes choses égales). Si un levier est en vert, tu peux l'appliquer en 1 clic.
@@ -220,10 +220,10 @@ export default function ScenariosView() {
                         <div className="bg-white rounded border border-[var(--color-azule-border)] p-4 mb-4">
         <div className="flex items-center gap-2 mb-3">
           <Target className="w-4 h-4 text-[var(--color-azule-accent)]" />
-          <h2 className="text-sm font-semibold">Plan combiné — atteindre le TRI cible en 1 clic</h2>
+          <h2 className="text-sm font-semibold">Plan combiné - atteindre le TRI cible en 1 clic</h2>
         </div>
         <p className="text-xs text-[var(--color-azule-muted)] mb-3">
-          Combine les leviers opérationnels (7 au total). Le solveur répartit l'effort proportionnellement à leur sensibilité et itère jusqu'à atteindre le TRI cible — de façon <strong>réaliste</strong>, chaque levier étant plafonné à un pourcentage de sa marge.
+          Combine les leviers opérationnels (7 au total). Le solveur répartit l'effort proportionnellement à leur sensibilité et itère jusqu'à atteindre le TRI cible - de façon <strong>réaliste</strong>, chaque levier étant plafonné à un pourcentage de sa marge.
         </p>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-end mb-4">
           <div className="lg:col-span-2">
@@ -295,7 +295,7 @@ export default function ScenariosView() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
             <div><span className="text-[var(--color-azule-muted)] block">Dette maximale</span><strong>{formatFCFA(debtCapacity.detteMax, { compact: true })}</strong></div>
             <div><span className="text-[var(--color-azule-muted)] block">Part dette</span><strong>{(debtCapacity.partDetteMax * 100).toFixed(1)} %</strong></div>
-            <div><span className="text-[var(--color-azule-muted)] block">DSCR min atteint</span><strong>{debtCapacity.dscrAtteint > 0 ? debtCapacity.dscrAtteint.toFixed(2) : "—"}</strong></div>
+            <div><span className="text-[var(--color-azule-muted)] block">DSCR min atteint</span><strong>{debtCapacity.dscrAtteint > 0 ? debtCapacity.dscrAtteint.toFixed(2) : "-"}</strong></div>
             <div><span className="text-[var(--color-azule-muted)] block">Statut</span>
               <span className={
                 debtCapacity.statut === "capacite_positive" || debtCapacity.statut === "plafond_atteint"
@@ -333,12 +333,12 @@ export default function ScenariosView() {
                   {debtCapacity.diagnostic.map((d) => (
                     <tr key={d.annee} className={d.statut === "cfads_negatif" ? "bg-red-50" : d.statut === "contrainte" ? "bg-amber-50" : ""}>
                       <td className="px-2 py-1">A{d.annee}</td>
-                      <td className="px-2 py-1 text-right">{d.dscr !== null ? d.dscr.toFixed(2) : "—"}</td>
+                      <td className="px-2 py-1 text-right">{d.dscr !== null ? d.dscr.toFixed(2) : "-"}</td>
                       <td className="px-2 py-1">
                         {d.statut === "ok" ? "✅" :
                          d.statut === "contrainte" ? "🟡 limitante" :
                          d.statut === "cfads_negatif" ? "🔴 CFADS<0" :
-                         "—"}
+                         "-"}
                       </td>
                     </tr>
                   ))}
@@ -366,15 +366,15 @@ export default function ScenariosView() {
               </tr>
             </thead>
             <tbody>
-              <Row label="TRI projet" vals={scenarios.map((s) => s.result.ratios.triProjet !== null ? formatPct(s.result.ratios.triProjet, 2) : "—")} />
+              <Row label="TRI projet" vals={scenarios.map((s) => s.result.ratios.triProjet !== null ? formatPct(s.result.ratios.triProjet, 2) : "-")} />
               <Row label="VAN projet" vals={scenarios.map((s) => formatFCFA(s.result.ratios.vanProjet, { compact: true }))} />
-              <Row label="Payback simple" vals={scenarios.map((s) => s.result.ratios.paybackSimple === Infinity ? "—" : s.result.ratios.paybackSimple.toFixed(1) + " ans")} />
-              <Row label="DSCR min" vals={scenarios.map((s) => Number.isFinite(s.result.ratios.dscrMin) ? formatRatio(s.result.ratios.dscrMin) : "—")} />
-              <Row label="DSCR moyen" vals={scenarios.map((s) => Number.isFinite(s.result.ratios.dscrMoyen) ? formatRatio(s.result.ratios.dscrMoyen) : "—")} />
-              <Row label="LLCR" vals={scenarios.map((s) => Number.isFinite(s.result.ratios.llcr) ? formatRatio(s.result.ratios.llcr) : "—")} />
+              <Row label="Payback simple" vals={scenarios.map((s) => s.result.ratios.paybackSimple === Infinity ? "-" : s.result.ratios.paybackSimple.toFixed(1) + " ans")} />
+              <Row label="DSCR min" vals={scenarios.map((s) => Number.isFinite(s.result.ratios.dscrMin) ? formatRatio(s.result.ratios.dscrMin) : "-")} />
+              <Row label="DSCR moyen" vals={scenarios.map((s) => Number.isFinite(s.result.ratios.dscrMoyen) ? formatRatio(s.result.ratios.dscrMoyen) : "-")} />
+              <Row label="LLCR" vals={scenarios.map((s) => Number.isFinite(s.result.ratios.llcr) ? formatRatio(s.result.ratios.llcr) : "-")} />
               <Row label="CA A1" vals={scenarios.map((s) => formatFCFA(s.result.exploitation.caTotalParAnnee[0], { compact: true }))} />
               <Row label="EBITDA A1" vals={scenarios.map((s) => formatFCFA(s.result.exploitation.ebitdaParAnnee[0], { compact: true }))} />
-              <Row label="Année bascule" vals={scenarios.map((s) => s.result.ratios.anneeBascule > 0 ? "A" + s.result.ratios.anneeBascule : "—")} />
+              <Row label="Année bascule" vals={scenarios.map((s) => s.result.ratios.anneeBascule > 0 ? "A" + s.result.ratios.anneeBascule : "-")} />
             </tbody>
           </table>
         </div>

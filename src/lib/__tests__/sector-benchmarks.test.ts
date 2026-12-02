@@ -1,4 +1,4 @@
-// Test — cohérence des benchmarks sectoriels Bénin
+// Test - cohérence des benchmarks sectoriels Bénin
 import { describe, it, expect } from 'vitest';
 import { SECTOR_BENCHMARKS } from '../sector-benchmarks';
 import { SECTORS } from '../mockup-data';

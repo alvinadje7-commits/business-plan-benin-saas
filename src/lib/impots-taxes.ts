@@ -1,5 +1,5 @@
 // ============================================================
-// Impôts & taxes — mensuels + impôt résultat par secteur
+// Impôts & taxes - mensuels + impôt résultat par secteur
 // Règle : Élevage/Agri = 0 % · Transformation = 25 % · Autres = 30 %
 // ============================================================
 

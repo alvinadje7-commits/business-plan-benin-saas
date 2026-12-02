@@ -1,4 +1,4 @@
-// Chiffrement E2E côté client — AES-GCM + PBKDF2
+// Chiffrement E2E côté client - AES-GCM + PBKDF2
 const KDF_ITERATIONS = 600_000;
 const IV_LENGTH = 12;
 

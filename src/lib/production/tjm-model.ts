@@ -1,4 +1,4 @@
-// Pattern E — TJM / capacité (Services)
+// Pattern E - TJM / capacité (Services)
 import type { ProductionModel, CostLine } from './types';
 import { num } from './types';
 

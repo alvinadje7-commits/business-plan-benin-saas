@@ -129,7 +129,7 @@ export default function App() {
       } catch {}
       const msg = (e as Error).message || '';
       if (msg.includes('401') || msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('HTTP')) {
-        alert('✅ Projet sauvegardé LOCALEMENT\n\n(API Neon indisponible en localhost — le projet est conservé dans ton navigateur)\n\nTu pourras rouvrir ce projet via "Projets" dans la sidebar.');
+        alert('✅ Projet sauvegardé LOCALEMENT\n\n(API Neon indisponible en localhost - le projet est conservé dans ton navigateur)\n\nTu pourras rouvrir ce projet via "Projets" dans la sidebar.');
       } else {
         alert('❌ Erreur: ' + msg);
       }

@@ -11,7 +11,7 @@ const BASE: VerdictInputs = {
   vanProjet: 1_500_000_000,
 };
 
-describe("note-rules-engine — verdict déterministe", () => {
+describe("note-rules-engine - verdict déterministe", () => {
   it("Tous les critères OK → bancable", () => {
     const r = computeVerdict(BASE);
     expect(r.verdict).toBe("bancable");

@@ -140,7 +140,7 @@ export function ChargesCard() {
                 onChange={(e) => { const c = [...taxes]; c[i] = { ...c[i], monthly: +e.target.value }; setTaxes(c); }} />
             </div>
           ))}
-          <p className="text-xs text-slate-500">Impôt résultat (secteur {secteur}) — A1 : {fmt(taxesResult.impotResultatAnnuel[0] ?? 0)} FCFA</p>
+          <p className="text-xs text-slate-500">Impôt résultat (secteur {secteur}) - A1 : {fmt(taxesResult.impotResultatAnnuel[0] ?? 0)} FCFA</p>
         </div>
       )}
 

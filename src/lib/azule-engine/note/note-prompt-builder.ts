@@ -82,7 +82,7 @@ export function buildNotePrompt(req: NoteGenerationRequest): PromptPair {
     "RÈGLES STRICTES :",
     "1. Style sobre, factuel, orienté décision. Aucun marketing.",
     "2. Chaque chiffre que tu cites DOIT provenir des agrégats fournis ci-dessous, au franc près.",
-    "3. Tu ne peux PAS modifier le verdict — il est calculé par des règles déterministes.",
+    "3. Tu ne peux PAS modifier le verdict - il est calculé par des règles déterministes.",
     "4. Tu ne dois PAS inventer de chiffres. Si une donnée manque, écris explicitement « donnée non disponible ».",
     "5. Structure imposée en 11 sections numérotées : page de garde, avis de bancabilité, projet en bref, plan de financement, agrégats avec pastilles, rentabilité & DSCR, sensibilités, risques, conditions suspensives, points ouverts, annexes.",
     "6. Format des nombres : « 1 234 567 FCFA », « 14,2 % », « 1,45× ».",

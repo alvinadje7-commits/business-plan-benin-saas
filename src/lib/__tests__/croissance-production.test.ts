@@ -1,4 +1,4 @@
-// Test — croissance annuelle appliquée aux flux de productionData
+// Test - croissance annuelle appliquée aux flux de productionData
 import { describe, it, expect } from 'vitest';
 import { computeFinancialResult } from '../financial-statements-engine';
 import { DEFAULT_HYPOTHESES, DEFAULT_INVESTMENTS, DEFAULT_FINANCEMENT } from '../../types/project';

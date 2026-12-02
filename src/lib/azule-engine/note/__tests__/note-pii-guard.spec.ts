@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { assertNoPII, PIILeakError } from "../note-prompt-builder";
 
-describe("note-prompt-builder — garde-fou PII", () => {
+describe("note-prompt-builder - garde-fou PII", () => {
   it("Payload propre → passe", () => {
     expect(() => assertNoPII({ aggregates: { dscrMin: 1.45 }, scenario: "base" })).not.toThrow();
   });

@@ -2,7 +2,7 @@ import type { AzuleProject } from "../../app/azule/types";
 import { computeFinancialResult } from "./financial-result-engine";
 
 // ============================================================
-// M9 — Capacité d'endettement sous DSCR min (défaut 1.30)
+// M9 - Capacité d'endettement sous DSCR min (défaut 1.30)
 // Ne renvoie JAMAIS "non atteignable" : toujours un diagnostic
 // chiffré, même quand detteMax = 0.
 // Compatible avec l'ancienne signature (project, dscrCible: number).

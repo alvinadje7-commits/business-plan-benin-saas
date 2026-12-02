@@ -1,5 +1,5 @@
 // ============================================================
-// Aviculture — POULE DE CHAIR
+// Aviculture - POULE DE CHAIR
 // 6 cycles courts (45 jours + vide sanitaire), ventes régulières
 // ============================================================
 import type {

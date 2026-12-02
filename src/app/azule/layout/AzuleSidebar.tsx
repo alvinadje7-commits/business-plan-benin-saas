@@ -1,10 +1,11 @@
 import {
   LayoutGrid, DollarSign, Landmark, TrendingUp, Banknote, BarChart3,
-  GitBranch, FileText, Download,
+  GitBranch, FileText, Download, ClipboardList,
 } from "lucide-react";
 import type { AzuleView } from "../AzuleApp";
 
 const ITEMS: Array<{ id: AzuleView; label: string; icon: typeof LayoutGrid }> = [
+  { id: "fiche-collecte",  label: "Fiche de Collecte",    icon: ClipboardList },
   { id: "programme",         label: "Programme & Surfaces", icon: LayoutGrid },
   { id: "budget",            label: "Budget",               icon: DollarSign },
   { id: "financement",       label: "Financement",          icon: Landmark },
@@ -18,30 +19,30 @@ const ITEMS: Array<{ id: AzuleView; label: string; icon: typeof LayoutGrid }> = 
 
 export function AzuleSidebar({ active, onNavigate }: { active: AzuleView; onNavigate: (v: AzuleView) => void }) {
   return (
-    <aside className="w-[260px] shrink-0 bg-[var(--color-azule-primary)] text-white flex flex-col">
-      <div className="p-4 border-b border-white/10">
-        <div className="text-xs uppercase tracking-widest text-[var(--color-azule-accent)] font-medium">AZULÉ</div>
-        <div className="text-lg font-semibold mt-1">Assinie-Mafia</div>
-        <div className="text-xs text-white/60 mt-1">Business plan hôtelier</div>
+    <header className="w-full shrink-0 bg-[var(--color-azule-primary)] text-white">
+      <div className="flex items-center gap-4 px-4 pt-3 pb-2">
+        <div className="shrink-0">
+          <div className="text- uppercase tracking-widest text-[var(--color-azule-accent)] font-medium">AZULÉ</div>
+          <div className="text-base font-semibold leading-tight">Assinie-Mafia</div>
+          <div className="text- text-white/60">Business plan hôtelier</div>
+        </div>
+        <nav className="flex-1 flex gap-1 overflow-x-auto pb-1 scrollbar-thin">
+          {ITEMS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => onNavigate(id)}
+              className={"shrink-0 flex items-center gap-2 px-3 py-2 rounded text- transition-colors whitespace-nowrap " +
+                (active === id
+                  ? "bg-[var(--color-azule-accent)] text-white font-medium"
+                  : "text-white/80 hover:bg-white/10 hover:text-white")}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
       </div>
-      <nav className="flex-1 p-2 space-y-0.5">
-        {ITEMS.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            onClick={() => onNavigate(id)}
-            className={"w-full flex items-center gap-2.5 px-3 py-2 rounded text-sm transition-colors text-left " +
-              (active === id
-                ? "bg-[var(--color-azule-accent)] text-white font-medium"
-                : "text-white/80 hover:bg-white/10 hover:text-white")}
-          >
-            <Icon className="w-4 h-4 shrink-0" />
-            <span className="truncate">{label}</span>
-          </button>
-        ))}
-      </nav>
-      <div className="p-3 text-[10px] text-white/50 border-t border-white/10">
-        Strictement confidentiel · v1.0
-      </div>
-    </aside>
+      <div className="px-4 pb-2 text- text-white/50">Strictement confidentiel · v1.0</div>
+    </header>
   );
 }

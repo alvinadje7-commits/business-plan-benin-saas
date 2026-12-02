@@ -26,7 +26,7 @@ export default function ExportsView() {
       doc.setFontSize(16);
       doc.text("AZULE Assinie-Mafia", 14, 20);
       doc.setFontSize(10);
-      doc.text("Business plan — " + new Date().toLocaleDateString("fr-FR"), 14, 26);
+      doc.text("Business plan - " + new Date().toLocaleDateString("fr-FR"), 14, 26);
       doc.text("Strictement confidentiel", 14, 31);
 
       doc.setFontSize(12);
@@ -52,11 +52,11 @@ export default function ExportsView() {
         startY: y1 + 4,
         head: [["Indicateur", "Valeur"]],
         body: [
-          ["TRI projet", result.ratios.triProjet !== null ? (result.ratios.triProjet * 100).toFixed(2) + " %" : "—"],
+          ["TRI projet", result.ratios.triProjet !== null ? (result.ratios.triProjet * 100).toFixed(2) + " %" : "-"],
           ["VAN projet", result.ratios.vanProjet.toLocaleString("fr-FR") + " FCFA"],
-          ["DSCR min", Number.isFinite(result.ratios.dscrMin) ? result.ratios.dscrMin.toFixed(2) : "—"],
-          ["Payback simple", result.ratios.paybackSimple === Infinity ? "—" : result.ratios.paybackSimple.toFixed(1) + " ans"],
-          ["LLCR", Number.isFinite(result.ratios.llcr) ? result.ratios.llcr.toFixed(2) : "—"],
+          ["DSCR min", Number.isFinite(result.ratios.dscrMin) ? result.ratios.dscrMin.toFixed(2) : "-"],
+          ["Payback simple", result.ratios.paybackSimple === Infinity ? "-" : result.ratios.paybackSimple.toFixed(1) + " ans"],
+          ["LLCR", Number.isFinite(result.ratios.llcr) ? result.ratios.llcr.toFixed(2) : "-"],
         ],
         styles: { fontSize: 8 },
       });
@@ -76,7 +76,7 @@ export default function ExportsView() {
 
       const ws1 = wb.addWorksheet("Budget");
       ws1.columns = [{ header: "Ligne", key: "label", width: 40 }, { header: "Montant HT (FCFA)", key: "montant", width: 20 }];
-      result.budget.detailsHonoraires.forEach((h) => ws1.addRow({ label: "Honoraire — " + h.id, montant: h.montant }));
+      result.budget.detailsHonoraires.forEach((h) => ws1.addRow({ label: "Honoraire - " + h.id, montant: h.montant }));
       ws1.addRow({ label: "Total Travaux HT", montant: result.budget.travauxHT });
       ws1.addRow({ label: "Total Honoraires HT", montant: result.budget.honorairesHT });
       ws1.addRow({ label: "Total Projet HT", montant: result.budget.totalProjetHT });

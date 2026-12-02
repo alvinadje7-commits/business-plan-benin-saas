@@ -4,7 +4,7 @@ import {
   computeLLCR, computeAnneeBascule, computePaybackActualise,
 } from "../ratios-engine";
 
-describe("Ratios Engine — TRI / VAN / Payback / DSCR", () => {
+describe("Ratios Engine - TRI / VAN / Payback / DSCR", () => {
   it("NPV : cashflows constants -> formule fermee", () => {
     const cf = [-1000, ...Array(10).fill(100)];
     const npv = computeNPV(cf, 0.10);

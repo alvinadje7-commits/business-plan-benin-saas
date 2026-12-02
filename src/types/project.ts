@@ -1,5 +1,5 @@
 // src/types/project.ts
-// Types et constantes pour la Carte 1 — Infos générales
+// Types et constantes pour la Carte 1 - Infos générales
 
 export type LegalForm = 'SARL' | 'SA' | 'SAS' | 'SNC' | 'Entreprise individuelle';
 
@@ -87,7 +87,7 @@ export const DEFAULT_GENERAL_INFO: GeneralInfo = {
   address: 'Quartier Zongo, Parakou, Borgou',
 };
 
-// ========== CARTE 2 — SECTEUR ==========
+// ========== CARTE 2 - SECTEUR ==========
 export interface SectorSynthesis {
   ca: number;      // CA annuel prévisionnel
   marge: number;   // marge brute %
@@ -95,7 +95,7 @@ export interface SectorSynthesis {
   jobs: number;    // emplois directs
 }
 
-// ========== CARTE 3 — HYPOTHÈSES ==========
+// ========== CARTE 3 - HYPOTHÈSES ==========
 export interface Hypotheses {
   // 1. CA
   caMensuel: number;
@@ -154,7 +154,7 @@ export const DEFAULT_HYPOTHESES: Hypotheses = {
 
 export const DEFAULT_DOTATIONS_AMORT = 7_500_000; // récupéré depuis Carte 4
 
-// ========== CARTE 4 — INVESTISSEMENTS ==========
+// ========== CARTE 4 - INVESTISSEMENTS ==========
 export type InvestmentCategory = 'Incorporel' | 'Corporel' | 'Financier';
 export type AmortizationMode = 'Linéaire' | 'Dégressif';
 
@@ -183,7 +183,7 @@ export const DEFAULT_INVESTMENTS: Investment[] = [
   { id: 'inv5', label: 'Logiciel de gestion', category: 'Incorporel', cost: 1_500_000, startDate: '2026-01-01', duration: 3, mode: 'Linéaire' },
 ];
 
-// ========== CARTE 5 — FINANCEMENT ==========
+// ========== CARTE 5 - FINANCEMENT ==========
 export interface Financement {
   capitalSocial: number;
   apportCompteCourant: number;
@@ -227,7 +227,7 @@ export const DEFAULT_FINANCEMENT: Financement = {
   empruntDiffere: 12,
 };
 
-// ========== CARTE 6 — RÉSULTATS ==========
+// ========== CARTE 6 - RÉSULTATS ==========
 export interface YearFinancials {
   annee: number;
   ca: number;
@@ -244,7 +244,7 @@ export interface YearFinancials {
   is: number;
   rn: number;
   caf: number;
-  // Flux mensuels saisonnalisés (12 valeurs / année) — utilisés par la trésorerie
+  // Flux mensuels saisonnalisés (12 valeurs / année) - utilisés par la trésorerie
   monthlyRevenue?: number[];
   monthlyCV?: number[];
 }

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { computeDebtCapacity } from "../debt-capacity-engine";
 import { buildDefaultProject } from "../../../app/azule/store/default-project";
 
-describe("debt-capacity-engine — M9 DSCR min 1.30", () => {
+describe("debt-capacity-engine - M9 DSCR min 1.30", () => {
   const project = buildDefaultProject();
 
   it("dscrMin = 1.30 par défaut", () => {

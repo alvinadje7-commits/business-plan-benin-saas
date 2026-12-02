@@ -1,5 +1,5 @@
 /**
- * AZULÉ — Configuration d'hypothèses (defaults / min / max / statuts).
+ * AZULÉ - Configuration d'hypothèses (defaults / min / max / statuts).
  * Reproduit exactement V7 (Koffi & Diabaté, nov. 2026).
  * Toutes les valeurs sont modifiables en UI.
  */
@@ -57,13 +57,13 @@ export const AZULE_SURFACES: SurfaceConfig = {
     S('r_resto', 'restauration', 'Restaurant « au fil de l’eau » 150 places', 300, 'BA2'),
     S('r_cuisine', 'restauration', 'Cuisine restaurant et traiteur', 150, 'BA2'),
     S('r_reserves', 'restauration', 'Réserves, plonge, personnel et sanitaires clients', 100, 'BA2'),
-    S('r_foodcourt', 'restauration', 'Food court — salle circulaire sous l’arbre-parasol, 200 places', 400, 'BA2'),
+    S('r_foodcourt', 'restauration', 'Food court - salle circulaire sous l’arbre-parasol, 200 places', 400, 'BA2'),
     S('r_kiosques', 'restauration', 'Kiosques de 25 m² avec réserve intégrée, en croissant', 200, 'BA2'),
     S('r_sanitaires', 'restauration', 'Sanitaires food court', 50, 'BA2'),
     S('m_maintenance', 'maintenance', 'Maintenance et déchets du site', 100, 'BA2'),
   ],
   exterieurs: [
-    S('ex_parking_h', 'acces_paysage_ba1', 'Parking hôtel ombragé, places enherbées — 60 places', 1_652, 'BA1'),
+    S('ex_parking_h', 'acces_paysage_ba1', 'Parking hôtel ombragé, places enherbées - 60 places', 1_652, 'BA1'),
     S('ex_allee_h', 'acces_paysage_ba1', 'Allée hôtelière en arc, voie est et voie nord (part BA1)', 2_961, 'BA1'),
     S('ex_promenade', 'acces_paysage_ba1', 'Promenade des cocotiers et liaisons vers les pavillons', 1_401, 'BA1'),
     S('ex_jardins', 'acces_paysage_ba1', 'Jardins soignés, abords des pavillons et jardins des suites', 4_783, 'BA1'),
@@ -76,16 +76,16 @@ export const AZULE_SURFACES: SurfaceConfig = {
     S('ex_riviere', 'parc_aquatique', 'Rivière paresseuse en anneau', 550, 'BA2'),
     S('ex_bassin_jeux', 'parc_aquatique', 'Bassin de jeux enfants, dimensionné pour l’Aquatower', 250, 'BA2'),
     S('ex_bassin_arrivee', 'parc_aquatique', 'Bassin d’arrivée des toboggans', 150, 'BA2'),
-    S('ex_tour_toboggans', 'parc_aquatique', 'Tour des toboggans — massifs', 36, 'BA2'),
+    S('ex_tour_toboggans', 'parc_aquatique', 'Tour des toboggans - massifs', 36, 'BA2'),
     S('ex_reserve_turbo', 'parc_aquatique', 'Réserve de la Turbo Lance (phase 2), prairie fauchée', 216, 'BA2'),
     S('ex_jeux_eau', 'parc_aquatique', 'Jeux d’eau enfants sans profondeur', 200, 'BA2'),
     S('ex_plages', 'parc_aquatique', 'Plages, solarium et circulations baigneurs', 2_082, 'BA2'),
     S('ex_terrain_sport', 'loisirs', 'Réserve du terrain multisport (phase 2), prairie fauchée', 800, 'BA2'),
     S('ex_aire_jeux', 'loisirs', 'Aire de jeux enfants', 300, 'BA2'),
     S('ex_jeux_couvert', 'loisirs', 'Réserve de l’espace de jeux couvert (phase 2), prairie fauchée', 240, 'BA2'),
-    S('ex_deck', 'restauration', 'Deck sur la rivière paresseuse — 60 places', 240, 'BA2'),
-    S('ex_parking_v', 'stationnement_acces', 'Parkings visiteurs ombragés, places enherbées — 240 places dont 12 PMR', 6_372, 'BA2'),
-    S('ex_parking_debord', 'stationnement_acces', 'Débord de stationnement sur prairie stabilisée — 56 places', 1_409, 'BA2'),
+    S('ex_deck', 'restauration', 'Deck sur la rivière paresseuse - 60 places', 240, 'BA2'),
+    S('ex_parking_v', 'stationnement_acces', 'Parkings visiteurs ombragés, places enherbées - 240 places dont 12 PMR', 6_372, 'BA2'),
+    S('ex_parking_debord', 'stationnement_acces', 'Débord de stationnement sur prairie stabilisée - 56 places', 1_409, 'BA2'),
     S('ex_allee_centrale', 'stationnement_acces', 'Allée centrale, giratoire, voie sud et voie est (part BA2)', 2_978, 'BA2'),
     S('ex_livraison', 'stationnement_acces', 'Aire de livraison et de service', 902, 'BA2'),
     S('ex_parvis', 'stationnement_acces', 'Parvis, place des familles et esplanades minérales', 1_383, 'BA2'),
@@ -106,7 +106,7 @@ const B = (id: string, num: number, des: string, quantite: number, unite: 'm2'|'
   id, numero: num, designation: des, quantite, unite,
   puHT, montantHT: Math.round(quantite * puHT), phase: 1 as const, included: true,
   dependsOnSurfaceScenario: surf, status: 'confirme' as const,
-  source: 'V7 Koffi & Diabaté, nov. 2026 — Qté x PU = Montant', category: cat,
+  source: 'V7 Koffi & Diabaté, nov. 2026 - Qté x PU = Montant', category: cat,
 });
 
 export const AZULE_BUDGET: BudgetConfig = {
@@ -184,7 +184,7 @@ export const AZULE_FINANCING: FinancingConfig = {
   status: 'estime',
 };
 
-// ─── FINANCEMENT — 3 HYPOTHESES ───────────────────────────────────────
+// ─── FINANCEMENT - 3 HYPOTHESES ───────────────────────────────────────
 // H1 : Apport + Dette (70% dette) | H2 : Apport + Investisseur (0% dette) | H3 : Apport + Dette + Investisseur (45% dette)
 // Les montants ci-dessous sont les montants ENGAGES (plafonds). Le moteur calcule les montants UTILISES
 // avec partDette + regle pro_rata. H2 doit couvrir tout le besoin sans dette, d'ou 12 + 20 Md engages.
@@ -193,7 +193,7 @@ export const AZULE_FINANCEMENT_HYPOTHESES: import('@/app/azule/types').Financeme
   hypotheses: {
     H1: {
       id: 'H1',
-      label: 'H1 — Apport + Dette bancaire',
+      label: 'H1 - Apport + Dette bancaire',
       description: 'Apport personnel + dette bancaire',
       config: {
         ...AZULE_FINANCING,
@@ -206,7 +206,7 @@ export const AZULE_FINANCEMENT_HYPOTHESES: import('@/app/azule/types').Financeme
     },
     H2: {
       id: 'H2',
-      label: 'H2 — Apport + Investisseur',
+      label: 'H2 - Apport + Investisseur',
       description: 'Apport personnel + investisseur (sans dette)',
       config: {
         ...AZULE_FINANCING,
@@ -223,7 +223,7 @@ export const AZULE_FINANCEMENT_HYPOTHESES: import('@/app/azule/types').Financeme
     },
     H3: {
       id: 'H3',
-      label: 'H3 — Apport + Dette + Investisseur',
+      label: 'H3 - Apport + Dette + Investisseur',
       description: 'Apport personnel + dette bancaire + investisseur',
       config: {
         ...AZULE_FINANCING,

@@ -1,5 +1,5 @@
 // ============================================================
-// Schéma de financement — ventilation par investissement
+// Schéma de financement - ventilation par investissement
 // et par source (FP_R, FP_AR, Emprunt, Subvention)
 // ============================================================
 import type { InvestmentLine, NatureInvestissement } from '../types/financial-v2';

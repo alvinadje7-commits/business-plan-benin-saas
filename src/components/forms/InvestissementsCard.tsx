@@ -146,7 +146,7 @@ export function InvestissementsCard({ onValidate }: Props) {
                   </td>
                   {l.dotations.map((d, i) => (
                     <td key={i} className="px-3 py-2 text-right tabular-nums text-slate-800">
-                      {d > 0 ? fmtFCFA(d) : <span className="text-slate-300">—</span>}
+                      {d > 0 ? fmtFCFA(d) : <span className="text-slate-300">-</span>}
                     </td>
                   ))}
                   <td className="px-3 py-2 text-right tabular-nums text-slate-800 font-medium">{fmtFCFA(l.vnc)}</td>

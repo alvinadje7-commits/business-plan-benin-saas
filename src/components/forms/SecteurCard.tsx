@@ -90,7 +90,7 @@ export function SecteurCard({ onSelect }: Props) {
       <div>
         <h2 className="text-xl font-semibold text-slate-900">🏭 Secteur d'activité</h2>
         <p className="text-sm text-slate-500 mt-1">
-          13 filières Bénin / Afrique de l'Ouest — Le choix du secteur reconfigure tout le business plan
+          13 filières Bénin / Afrique de l'Ouest - Le choix du secteur reconfigure tout le business plan
         </p>
       </div>
 
@@ -137,7 +137,7 @@ export function SecteurCard({ onSelect }: Props) {
         {!isApplied && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
             ⚠️ Le secteur <b>{sector.name}</b>
-            {hasVariants && variantLabel && ` — ${variantLabel}`} n'est pas encore appliqué.
+            {hasVariants && variantLabel && ` - ${variantLabel}`} n'est pas encore appliqué.
             Clique sur "Appliquer ce secteur" ci-dessous.
           </div>
         )}
@@ -145,7 +145,7 @@ export function SecteurCard({ onSelect }: Props) {
 
       {/* Sélection de variante (uniquement si le secteur en a) */}
       {hasVariants && (
-        <FormSection title={`2. Variante — ${sector.name}`} icon="🎨">
+        <FormSection title={`2. Variante - ${sector.name}`} icon="🎨">
           <div className="mb-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
             Ce secteur propose plusieurs ateliers. Le choix conditionne les champs affichés, les investissements
             et les KPIs sectoriels. Les champs communs (effectif, mortalité, aliment…) sont partagés.
@@ -161,7 +161,7 @@ export function SecteurCard({ onSelect }: Props) {
       )}
 
       {/* Aperçu des KPIs sectoriels */}
-      <FormSection title={`${hasVariants ? '3' : '2'}. KPIs sectoriels — ${sector.name}${variantLabel ? ' · ' + variantLabel : ''}`} icon="📊">
+      <FormSection title={`${hasVariants ? '3' : '2'}. KPIs sectoriels - ${sector.name}${variantLabel ? ' · ' + variantLabel : ''}`} icon="📊">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {kpis.map((kpi, i) => (
             <div
@@ -189,7 +189,7 @@ export function SecteurCard({ onSelect }: Props) {
       </FormSection>
 
       {/* Champs sectoriels */}
-      <FormSection title={`${hasVariants ? '4' : '3'}. Champs — ${sector.name}${variantLabel ? ' · ' + variantLabel : ''}`} icon="⚙️">
+      <FormSection title={`${hasVariants ? '4' : '3'}. Champs - ${sector.name}${variantLabel ? ' · ' + variantLabel : ''}`} icon="⚙️">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {activeFields.map((field) => {
             const isBool = field.type === 'boolean';

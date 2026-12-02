@@ -1,5 +1,5 @@
 // ============================================================
-// Immobilier — BUREAUX (loyers récurrents sur toute la durée)
+// Immobilier - BUREAUX (loyers récurrents sur toute la durée)
 // ============================================================
 import type { ProductionModel, CostLine } from './types';
 import { num } from './types';

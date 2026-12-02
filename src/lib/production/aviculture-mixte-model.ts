@@ -1,5 +1,5 @@
 // ============================================================
-// Aviculture — MIXTE (chair + ponte)
+// Aviculture - MIXTE (chair + ponte)
 // Composition : chairModel + pondeuseModel avec effectifs séparés
 // ============================================================
 import type {

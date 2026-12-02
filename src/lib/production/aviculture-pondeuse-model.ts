@@ -1,5 +1,5 @@
 // ============================================================
-// Aviculture — POULE PONDEUSE
+// Aviculture - POULE PONDEUSE
 // Cycle 18 sem croissance + 60 sem ponte + 1 mois réforme
 // Lit les champs pondeuse (tauxPonteMoyen, prixPlateau30, etc.)
 // ============================================================

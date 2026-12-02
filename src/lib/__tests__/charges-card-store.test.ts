@@ -1,8 +1,8 @@
-// Test P0.3 — ChargesCard alimente le store
+// Test P0.3 - ChargesCard alimente le store
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useProjectStore } from '../../store/projectStore';
 
-describe('Store — charges persistées', () => {
+describe('Store - charges persistées', () => {
   beforeEach(() => { useProjectStore.getState().reset(); });
 
   it('updateSalaryLines recalcule masseSalariale', () => {

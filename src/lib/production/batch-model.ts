@@ -1,5 +1,5 @@
 // ============================================================
-// Pattern A — Multi-bandes / cycles décalés
+// Pattern A - Multi-bandes / cycles décalés
 // Aviculture, Élevage autre, Agro-industrie, Anacarde, Transformation
 //
 // Logique fidèle au modèle SCSA :

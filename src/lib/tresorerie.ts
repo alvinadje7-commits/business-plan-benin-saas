@@ -1,5 +1,5 @@
 // ============================================================
-// Plan de trésorerie — 84 mois, encaissements vs décaissements
+// Plan de trésorerie - 84 mois, encaissements vs décaissements
 // Le CA/achats sont décalés par les délais clients/fournisseurs.
 // ============================================================
 
@@ -32,7 +32,7 @@ export interface TresorerieInput {
   interetsCT: number[];
   tafCT: number[];
 
-  // Impôt sur résultat — payé au mois 12 de chaque année
+  // Impôt sur résultat - payé au mois 12 de chaque année
   impotResultatAnnuel: number[];
 }
 

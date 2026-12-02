@@ -5,7 +5,7 @@ import {
   AZULE_BUDGET, AZULE_SURFACES, AZULE_FINANCING,
 } from "../config/azule-assumptions";
 
-describe("Financing Engine — convergence & coherence", () => {
+describe("Financing Engine - convergence & coherence", () => {
   const budget = computeBudget(AZULE_BUDGET, AZULE_SURFACES, AZULE_FINANCING);
   const result = computeFinancing(AZULE_FINANCING, budget);
 

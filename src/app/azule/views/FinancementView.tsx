@@ -107,7 +107,7 @@ export default function FinancementView() {
     return out;
   }, [project.budget, project.surfaces, project.exploitation, project.fiscal, project.ratios, hyps]);
 
-  // Capacité d'endettement — DSCR min 1,30 pour l'hypothèse active
+  // Capacité d'endettement - DSCR min 1,30 pour l'hypothèse active
   const detteCapacite = useMemo(() => {
     try {
       const proj = { ...project, financing: structuredClone(hyps.hypotheses[activeId].config) };
@@ -118,7 +118,7 @@ export default function FinancementView() {
   if (!r || !ratios || !b) {
     return (
       <div>
-        <PageHeader title="Financement — 3 hypothèses" subtitle="Calcul en cours…" />
+        <PageHeader title="Financement - 3 hypothèses" subtitle="Calcul en cours…" />
         <div className="p-6 text-sm text-[var(--color-azule-muted)]">Le moteur calcule le financement…</div>
       </div>
     );
@@ -135,17 +135,17 @@ export default function FinancementView() {
 
   return (
     <div>
-      <PageHeader title="Financement — 3 hypothèses" subtitle="Une seule hypothèse active pilote tout le modèle : bilan, compte de résultat, trésorerie, TRI, DSCR" />
+      <PageHeader title="Financement - 3 hypothèses" subtitle="Une seule hypothèse active pilote tout le modèle : bilan, compte de résultat, trésorerie, TRI, DSCR" />
 
-      {/* ALERTE FP INSUFFISANTS — explique le plateau du slider */}
+      {/* ALERTE FP INSUFFISANTS - explique le plateau du slider */}
       {r.alertes?.filter((a) => a.code === "FP_INSUFFISANTS").map((a, i) => (
         <div key={i} className="bg-[var(--color-azule-warning)]/10 border border-[var(--color-azule-warning)]/40 rounded p-3 mb-3 text-xs">
-          <strong>⚠ FP insuffisants — slider en plateau :</strong> {a.message}. Dette bloquée à {formatFCFA(r.besoinTotal - (apportEngage + invEngage))} = Besoin - FP engagés. Pour rendre le slider dynamique sur toute la plage, augmente l'apport ou l'investisseur, ou monte la part dette au-dessus de {((1 - (apportEngage + invEngage) / Math.max(1, r.besoinTotal)) * 100).toFixed(1)} %.
+          <strong>⚠ FP insuffisants - slider en plateau :</strong> {a.message}. Dette bloquée à {formatFCFA(r.besoinTotal - (apportEngage + invEngage))} = Besoin - FP engagés. Pour rendre le slider dynamique sur toute la plage, augmente l'apport ou l'investisseur, ou monte la part dette au-dessus de {((1 - (apportEngage + invEngage) / Math.max(1, r.besoinTotal)) * 100).toFixed(1)} %.
         </div>
       ))}
       {/* CARTE CENTRALISEE */}
       <div className="bg-white rounded border-2 border-[var(--color-azule-primary)]/30 p-4 mb-4">
-        <div className="text-xs font-semibold tracking-wide text-[var(--color-azule-muted)]">BESOIN TOTAL À FINANCER — {activeId}</div>
+        <div className="text-xs font-semibold tracking-wide text-[var(--color-azule-muted)]">BESOIN TOTAL À FINANCER - {activeId}</div>
         <div className="text-xl font-bold tabular whitespace-nowrap">{formatFCFA(r.besoinTotal)}</div>
       </div>
 
@@ -176,26 +176,26 @@ export default function FinancementView() {
         <KpiCard label="Dette utilisée" value={r.detteTotale} unit="FCFA" />
         <KpiCard label="FP promoteur utilisé" value={r.fpPromoteurUsed} unit="FCFA" />
         <KpiCard label="Investisseurs utilisés" value={r.fpInvestisseursUsed} unit="FCFA" tone={r.fpInvestisseursUsed > 0 ? "success" : "default"} />
-        <KpiCard label="TRI fonds propres" value={ratios.triFondsPropres !== null ? formatPct(ratios.triFondsPropres, 1) : "—"} tone={ratios.triFondsPropres !== null && ratios.triFondsPropres >= 0.15 ? "success" : "warning"} />
-        <KpiCard label="TRI projet" value={ratios.triProjet !== null ? formatPct(ratios.triProjet, 1) : "—"} />
+        <KpiCard label="TRI fonds propres" value={ratios.triFondsPropres !== null ? formatPct(ratios.triFondsPropres, 1) : "-"} tone={ratios.triFondsPropres !== null && ratios.triFondsPropres >= 0.15 ? "success" : "warning"} />
+        <KpiCard label="TRI projet" value={ratios.triProjet !== null ? formatPct(ratios.triProjet, 1) : "-"} />
         <KpiCard label="VAN projet" value={ratios.vanProjet} unit="FCFA" />
-        <KpiCard label="DSCR min" value={Number.isFinite(ratios.dscrMin) ? ratios.dscrMin.toFixed(2) : "—"} tone={Number.isFinite(ratios.dscrMin) && ratios.dscrMin >= 1.30 ? "success" : "warning"} />
+        <KpiCard label="DSCR min" value={Number.isFinite(ratios.dscrMin) ? ratios.dscrMin.toFixed(2) : "-"} tone={Number.isFinite(ratios.dscrMin) && ratios.dscrMin >= 1.30 ? "success" : "warning"} />
         <KpiCard label="Intérêts intercalaires" value={r.interetsIntercalaires} unit="FCFA" />
         <KpiCard label="Convergence" value={r.converged ? "OK " + r.iterations + " it." : "Non atteinte"} tone={r.converged ? "success" : "warning"} />
       </div>
 
-      {/* DETTE A CONTRACTER — DSCR MIN 1,30 */}
-      <Section title={"Dette à contracter — DSCR min 1,30 — " + activeId}>
+      {/* DETTE A CONTRACTER - DSCR MIN 1,30 */}
+      <Section title={"Dette à contracter - DSCR min 1,30 - " + activeId}>
         {detteCapacite ? (
           <div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 p-4">
-              <KpiCard label="DSCR min actuel" value={Number.isFinite(ratios.dscrMin) ? ratios.dscrMin.toFixed(2) : "—"} tone={ratios.dscrMin >= 1.30 ? "success" : "warning"} />
+              <KpiCard label="DSCR min actuel" value={Number.isFinite(ratios.dscrMin) ? ratios.dscrMin.toFixed(2) : "-"} tone={ratios.dscrMin >= 1.30 ? "success" : "warning"} />
               <KpiCard label="DSCR min cible" value="1,30" />
               <KpiCard label="Dette à contracter (max sous DSCR 1,30)" value={detteCapacite.detteMax} unit="FCFA" tone="success" />
               <KpiCard label="Dette utilisée actuelle" value={r.detteTotale} unit="FCFA" />
               <KpiCard label="Part dette max" value={(detteCapacite.partDetteMax * 100).toFixed(1) + " %"} />
               <KpiCard label="Écart vs actuelle" value={detteCapacite.detteMax - r.detteTotale} unit="FCFA" tone={detteCapacite.detteMax - r.detteTotale >= 0 ? "success" : "danger"} />
-              <KpiCard label="Année(s) limitante(s)" value={detteCapacite.anneesLimitantes.length > 0 ? "A" + detteCapacite.anneesLimitantes.join(", A") : "—"} />
+              <KpiCard label="Année(s) limitante(s)" value={detteCapacite.anneesLimitantes.length > 0 ? "A" + detteCapacite.anneesLimitantes.join(", A") : "-"} />
               <KpiCard label="Statut" value={detteCapacite.statut === "capacite_positive" ? "Capacité positive" : detteCapacite.statut === "plafond_atteint" ? "Plafond atteint" : "Capacité nulle"} tone={detteCapacite.atteignable ? "success" : "danger"} />
             </div>
             <div className="px-4 pb-4 text-xs text-[var(--color-azule-muted)]">{detteCapacite.message}</div>
@@ -231,7 +231,7 @@ export default function FinancementView() {
       </Section>
 
       {/* APPORT */}
-      <Section title={"Apport personnel — " + activeId + " (" + fin.fondsPropres.length + ")"} action={<button onClick={addFP} className="flex items-center gap-1 px-2 py-1 rounded bg-[var(--color-azule-primary)] text-white text-xs"><Plus className="w-3 h-3" /> Ajouter</button>}>
+      <Section title={"Apport personnel - " + activeId + " (" + fin.fondsPropres.length + ")"} action={<button onClick={addFP} className="flex items-center gap-1 px-2 py-1 rounded bg-[var(--color-azule-primary)] text-white text-xs"><Plus className="w-3 h-3" /> Ajouter</button>}>
         <table className="w-full text-xs">
           <thead className="bg-[var(--color-azule-bg)]"><tr><th className="text-left px-2 py-2">Libellé</th><th className="text-right px-2 py-2">Montant engagé</th><th className="w-8" /></tr></thead>
           <tbody>
@@ -248,7 +248,7 @@ export default function FinancementView() {
       </Section>
 
       {/* DETTE */}
-      <Section title={"Dette bancaire — " + activeId + " (" + fin.tranches.length + ")"} action={<button onClick={addTranche} className="flex items-center gap-1 px-2 py-1 rounded bg-[var(--color-azule-primary)] text-white text-xs"><Plus className="w-3 h-3" /> Ajouter</button>}>
+      <Section title={"Dette bancaire - " + activeId + " (" + fin.tranches.length + ")"} action={<button onClick={addTranche} className="flex items-center gap-1 px-2 py-1 rounded bg-[var(--color-azule-primary)] text-white text-xs"><Plus className="w-3 h-3" /> Ajouter</button>}>
         {activeId === 'H2' ? (
           <div className="p-4 text-xs text-[var(--color-azule-muted)]">H2 n'a pas de dette bancaire. Toutes les tranches sont exclues. Si tu veux de la dette, passe en H1 ou H3.</div>
         ) : (
@@ -274,7 +274,7 @@ export default function FinancementView() {
       </Section>
 
       {/* INVESTISSEUR */}
-      <Section title={"Investisseur — " + activeId} action={activeId !== 'H1' ? <button onClick={addInv} className="flex items-center gap-1 px-2 py-1 rounded bg-[var(--color-azule-primary)] text-white text-xs"><Plus className="w-3 h-3" /> Ajouter</button> : undefined}>
+      <Section title={"Investisseur - " + activeId} action={activeId !== 'H1' ? <button onClick={addInv} className="flex items-center gap-1 px-2 py-1 rounded bg-[var(--color-azule-primary)] text-white text-xs"><Plus className="w-3 h-3" /> Ajouter</button> : undefined}>
         {activeId === 'H1' ? (
           <div className="p-4 text-xs text-[var(--color-azule-muted)]">H1 n'a pas d'investisseur. Si tu veux un investisseur, passe en H2 ou H3.</div>
         ) : (
@@ -303,21 +303,21 @@ export default function FinancementView() {
       </Section>
 
       {/* COMPARATIF */}
-      <Section title="Comparatif H1 vs H2 vs H3 — mêmes indicateurs, recalculé par le moteur">
+      <Section title="Comparatif H1 vs H2 vs H3 - mêmes indicateurs, recalculé par le moteur">
         <table className="w-full text-xs">
           <thead className="bg-[var(--color-azule-bg)]"><tr><th className="text-left px-2 py-2">Indicateur</th><th className="text-right px-2 py-2">H1 Apport + Dette</th><th className="text-right px-2 py-2">H2 Apport + Investisseur</th><th className="text-right px-2 py-2">H3 Apport + Dette + Investisseur</th></tr></thead>
           <tbody>
             {[
-              { label: 'Besoin total', get: (res: any) => res ? formatFCFA(res.financing.besoinTotal) : '—' },
-              { label: 'Dette utilisée', get: (res: any) => res ? formatFCFA(res.financing.detteTotale) : '—' },
-              { label: 'FP promoteur utilisé', get: (res: any) => res ? formatFCFA(res.financing.fpPromoteurUsed) : '—' },
-              { label: 'Investisseurs utilisés', get: (res: any) => res ? formatFCFA(res.financing.fpInvestisseursUsed) : '—' },
-              { label: 'TRI projet', get: (res: any) => res && res.ratios.triProjet !== null ? formatPct(res.ratios.triProjet, 1) : '—' },
-              { label: 'TRI fonds propres', get: (res: any) => res && res.ratios.triFondsPropres !== null ? formatPct(res.ratios.triFondsPropres, 1) : '—' },
-              { label: 'VAN projet', get: (res: any) => res ? formatFCFA(res.ratios.vanProjet) : '—' },
-              { label: 'DSCR min', get: (res: any) => res && Number.isFinite(res.ratios.dscrMin) ? res.ratios.dscrMin.toFixed(2) : '—' },
-              { label: 'Intérêts intercalaires', get: (res: any) => res ? formatFCFA(res.financing.interetsIntercalaires) : '—' },
-              { label: 'Convergence', get: (res: any) => res ? (res.financing.converged ? 'OK' : 'Non') : '—' },
+              { label: 'Besoin total', get: (res: any) => res ? formatFCFA(res.financing.besoinTotal) : '-' },
+              { label: 'Dette utilisée', get: (res: any) => res ? formatFCFA(res.financing.detteTotale) : '-' },
+              { label: 'FP promoteur utilisé', get: (res: any) => res ? formatFCFA(res.financing.fpPromoteurUsed) : '-' },
+              { label: 'Investisseurs utilisés', get: (res: any) => res ? formatFCFA(res.financing.fpInvestisseursUsed) : '-' },
+              { label: 'TRI projet', get: (res: any) => res && res.ratios.triProjet !== null ? formatPct(res.ratios.triProjet, 1) : '-' },
+              { label: 'TRI fonds propres', get: (res: any) => res && res.ratios.triFondsPropres !== null ? formatPct(res.ratios.triFondsPropres, 1) : '-' },
+              { label: 'VAN projet', get: (res: any) => res ? formatFCFA(res.ratios.vanProjet) : '-' },
+              { label: 'DSCR min', get: (res: any) => res && Number.isFinite(res.ratios.dscrMin) ? res.ratios.dscrMin.toFixed(2) : '-' },
+              { label: 'Intérêts intercalaires', get: (res: any) => res ? formatFCFA(res.financing.interetsIntercalaires) : '-' },
+              { label: 'Convergence', get: (res: any) => res ? (res.financing.converged ? 'OK' : 'Non') : '-' },
             ].map((row, idx) => (
               <tr key={row.label} className={idx % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
                 <td className="px-2 py-1 font-medium">{row.label}</td>

@@ -13,7 +13,7 @@ export function computeVerdict(
   const bloquants: string[] = [];
   const raisons: string[] = [];
 
-  // ─── Règle 1 — Bloquants ───
+  // ─── Règle 1 - Bloquants ───
   if (inputs.ecartSourcesEmplois > thresholds.bloqueEcartMax) {
     bloquants.push("Sources et emplois deséquilibrés de " + (inputs.ecartSourcesEmplois * 100).toFixed(2) + " % (seuil 2 %)");
   }
@@ -31,7 +31,7 @@ export function computeVerdict(
     return { verdict: "non_bancable", raisons: bloquants, bloquants };
   }
 
-  // ─── Règle 2 — Bancable plein ───
+  // ─── Règle 2 - Bancable plein ───
   const dscrOK = Number.isFinite(inputs.dscrMin) && inputs.dscrMin >= thresholds.bancableDscrMin;
   const triOK = (inputs.triProjet ?? 0) >= thresholds.bancableTriMin;
   const detteOK = Number.isFinite(inputs.detteSurEbitdaY1) && inputs.detteSurEbitdaY1 < thresholds.bancableDetteEbitdaMax;
@@ -52,6 +52,6 @@ export function computeVerdict(
     return { verdict: "bancable", raisons, bloquants: [] };
   }
 
-  // ─── Règle 3 — Sous conditions ───
+  // ─── Règle 3 - Sous conditions ───
   return { verdict: "sous_conditions", raisons, bloquants: [] };
 }

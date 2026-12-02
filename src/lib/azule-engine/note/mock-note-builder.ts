@@ -39,7 +39,7 @@ export function buildMockNote(req: NoteGenerationRequest): NoteGenerationRespons
       titre: "Page de garde",
       pageNumber: 1,
       contenu:
-        "# " + meta.name + "\n\n**" + meta.location + "**\n\nVersion " + meta.version + " · Scénario **" + req.scenario + "**\n\n_Strictement confidentiel_ — destinataire : " + req.destinataire + "\n\nGénéré le " + new Date().toLocaleDateString("fr-FR"),
+        "# " + meta.name + "\n\n**" + meta.location + "**\n\nVersion " + meta.version + " · Scénario **" + req.scenario + "**\n\n_Strictement confidentiel_ - destinataire : " + req.destinataire + "\n\nGénéré le " + new Date().toLocaleDateString("fr-FR"),
     },
     {
       numero: 2,
@@ -137,7 +137,7 @@ export function buildMockNote(req: NoteGenerationRequest): NoteGenerationRespons
       pageNumber: 5,
       contenu:
         "## À valider avec les parties prenantes\n\n" +
-        "- Hypothèses d'exploitation (badges orange dans l'interface — statut « à valider »)\n" +
+        "- Hypothèses d'exploitation (badges orange dans l'interface - statut « à valider »)\n" +
         "- Prix du foncier (paramétrable dans l'interface)\n" +
         "- Taux d'occupation hôtelière (courbe de montée en charge)\n" +
         "- Fréquentation du parc aquatique\n" +
@@ -149,9 +149,9 @@ export function buildMockNote(req: NoteGenerationRequest): NoteGenerationRespons
       pageNumber: 6,
       contenu:
         "## Sources et références\n\n" +
-        "- Estimation sommaire **V7** — Koffi & Diabaté Architectes, nov. 2026\n" +
-        "- Tableau des surfaces **V4** — Koffi & Diabaté, nov. 2026\n" +
-        "- Modèle financier AZULÉ version " + meta.version + " — scénario " + req.scenario + "\n\n" +
+        "- Estimation sommaire **V7** - Koffi & Diabaté Architectes, nov. 2026\n" +
+        "- Tableau des surfaces **V4** - Koffi & Diabaté, nov. 2026\n" +
+        "- Modèle financier AZULÉ version " + meta.version + " - scénario " + req.scenario + "\n\n" +
         "_Le présent document est strictement confidentiel et ne peut être diffusé sans autorisation écrite du promoteur._",
     },
   ];

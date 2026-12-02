@@ -128,13 +128,13 @@ export function ProjetsView({ onOpenProject }: Props) {
                       {isCurrent && <span className="ml-2 text-[10px] bg-emerald-500 text-white px-1.5 py-0.5 rounded-full">actif</span>}
                     </td>
                     <td className="px-3 py-2 text-slate-600 text-xs">
-                      {sector ? <>{sector.icon} {sector.name}</> : (p.sector || '—')}
+                      {sector ? <>{sector.icon} {sector.name}</> : (p.sector || '-')}
                     </td>
                     <td className="px-3 py-2 text-slate-500 text-xs">
                       {new Date(p.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: '2-digit' })}
                     </td>
                     <td className="px-3 py-2 text-slate-500 text-xs">
-                      {p.updated_at ? new Date(p.updated_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: '2-digit' }) : '—'}
+                      {p.updated_at ? new Date(p.updated_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: '2-digit' }) : '-'}
                     </td>
                     <td className="px-3 py-2 text-right">
                       <button

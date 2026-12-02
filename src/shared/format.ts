@@ -1,5 +1,5 @@
 /**
- * Formatage comptabilité — partagé entre SaaS Bénin et AZULÉ.
+ * Formatage comptabilité - partagé entre SaaS Bénin et AZULÉ.
  * 1 234 567 FCFA -> "1 234 567 FCFA"
  * -1 234 567 FCFA -> "(1 234 567 FCFA)" (parenthèses, norme comptable)
  * 0 -> "0 FCFA"
@@ -8,13 +8,13 @@ function formatAbs(n: number, decimals = 0): string {
   return Math.abs(n).toLocaleString('fr-FR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).replace(/[  ]/g, ' ');
 }
 export function formatNombreCompta(n: number, decimals = 0): string {
-  if (!Number.isFinite(n)) return '—';
+  if (!Number.isFinite(n)) return '-';
   const f = formatAbs(n, decimals);
   return n < 0 ? '(' + f + ')' : f;
 }
 export const formatCompta = formatNombreCompta;
 export function formatFCFA(n: number, opts: { compact?: boolean; signed?: boolean } = {}): string {
-  if (!Number.isFinite(n)) return '—';
+  if (!Number.isFinite(n)) return '-';
   if (opts.compact) {
     const abs = Math.abs(n);
     let core = '';
@@ -36,7 +36,7 @@ export function formatPct(n: number, decimals = 2): string {
   return n < 0 ? '(' + f + ' %)' : f + ' %';
 }
 export function formatRatio(n: number, decimals = 2): string {
-  if (!Number.isFinite(n)) return '—';
+  if (!Number.isFinite(n)) return '-';
   const f = Math.abs(n).toFixed(decimals).replace('.', ',');
   return n < 0 ? '(' + f + '×)' : f + '×';
 }

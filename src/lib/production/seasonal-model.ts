@@ -1,4 +1,4 @@
-// Pattern C — Saisonnier (Agriculture)
+// Pattern C - Saisonnier (Agriculture)
 import type { ProductionModel, CostLine } from './types';
 import { num } from './types';
 

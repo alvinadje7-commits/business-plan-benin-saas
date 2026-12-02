@@ -49,7 +49,7 @@ export function ResultatsCard(_props: Props = {}) {
       <div>
         <h2 className="text-xl font-semibold text-slate-900">📑 Exploitation & Résultats</h2>
         <p className="text-sm text-slate-500 mt-1">
-          États financiers SYSCOHADA — Bilan, CR, TAFIRE, Notes, KPIs
+          États financiers SYSCOHADA - Bilan, CR, TAFIRE, Notes, KPIs
         </p>
       </div>
 
@@ -113,7 +113,7 @@ function CRTab({ cr }: { cr: any[] }) {
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="px-5 py-3 border-b border-slate-200">
         <h3 className="text-sm font-semibold">Compte de résultat prévisionnel (SYSCOHADA)</h3>
-        <p className="text-xs text-slate-500">3 années — Devise FCFA</p>
+        <p className="text-xs text-slate-500">3 années - Devise FCFA</p>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -257,7 +257,7 @@ function TafireTab({ tafire }: { tafire: any[] }) {
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="px-5 py-3 border-b border-slate-200">
         <h3 className="text-sm font-semibold">Tableau financier des ressources et emplois (TAFIRE)</h3>
-        <p className="text-xs text-slate-500">3 années — Devise FCFA</p>
+        <p className="text-xs text-slate-500">3 années - Devise FCFA</p>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -302,7 +302,7 @@ function TresoTab({ tresorerie }: { tresorerie: any[] }) {
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold">Trésorerie prévisionnelle — Année 1</h3>
+          <h3 className="text-sm font-semibold">Trésorerie prévisionnelle - Année 1</h3>
           <p className="text-xs text-slate-500">Encaissements, décaissements et solde cumulé</p>
         </div>
         <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
@@ -372,7 +372,7 @@ function NotesTab({ hypotheses, investments }: { hypotheses: Hypotheses; investm
             <ul className="list-disc list-inside text-slate-600 space-y-0.5">
               {investments.map((i) => (
                 <li key={i.id}>
-                  {i.label} — {i.category} — {fmtFCFA(i.cost)} FCFA — {i.duration} ans ({i.mode})
+                  {i.label} - {i.category} - {fmtFCFA(i.cost)} FCFA - {i.duration} ans ({i.mode})
                 </li>
               ))}
             </ul>

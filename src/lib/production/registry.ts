@@ -1,5 +1,5 @@
 // ============================================================
-// Registry — un ProductionModel par couple (secteur, variante)
+// Registry - un ProductionModel par couple (secteur, variante)
 // Fallback cascade : sectorCode:variant → sectorCode → linearModel
 // ============================================================
 import { batchModel } from './batch-model';
@@ -21,32 +21,32 @@ import type { ProductionModel } from './types';
 const registry: Record<string, ProductionModel> = {
   // ── Aviculture (variantes) ──
   'aviculture':          batchModel,      // legacy (compat tests/anciens projets)
-  'aviculture:pondeuse': pondeuseModel,   // NOUVEAU — lit les champs pondeuse
+  'aviculture:pondeuse': pondeuseModel,   // NOUVEAU - lit les champs pondeuse
   'aviculture:chair':    chairModel,      // NOUVEAU
   'aviculture:mixte':    mixteModel,      // NOUVEAU
 
-  // ── Pattern A — Multi-bandes (autres secteurs) ──
+  // ── Pattern A - Multi-bandes (autres secteurs) ──
   'anacarde':            batchModel,
   'agro-industrie':      batchModel,
   'elevage-autre':       batchModel,
   'transformation-agro': batchModel,
 
-  // ── Pattern B — Linéaire ──
+  // ── Pattern B - Linéaire ──
   'commerce-general':    linearModel,
   'commerce':            linearModel,
   'import-export':       linearModel,
   'transport':           linearModel,
 
-  // ── Pattern C — Saisonnier ──
+  // ── Pattern C - Saisonnier ──
   'agriculture':         seasonalModel,
 
-  // ── Pattern D — Projet ──
+  // ── Pattern D - Projet ──
   'btp':                 projectModel,
 
-  // ── Pattern E — TJM ──
+  // ── Pattern E - TJM ──
   'services':            tjmModel,
 
-  // ── Pattern F — Capacité ──
+  // ── Pattern F - Capacité ──
   'restauration':        capacityModel,
   'immobilier':          capacityModel,
   'immobilier:logements':           logementsModel,

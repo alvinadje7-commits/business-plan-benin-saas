@@ -1,5 +1,5 @@
 // ============================================================
-// Settings globaux (bpb-settings) — source unique via Zustand
+// Settings globaux (bpb-settings) - source unique via Zustand
 // Synchronisation intra-tab instantanée + inter-tab via storage event
 // ============================================================
 import { create } from 'zustand';
@@ -18,8 +18,8 @@ export interface AppSettings {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   organisation: 'Mon Organisation',
-  rccm: '—',
-  ifu: '—',
+  rccm: '-',
+  ifu: '-',
   devise: 'XOF',
   tauxIS: 30,
   tauxTVA: 18,

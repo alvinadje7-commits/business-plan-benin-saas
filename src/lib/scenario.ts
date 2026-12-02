@@ -1,5 +1,5 @@
 // ============================================================
-// Scénarios — CA et CV uniquement (charges fixes JAMAIS ajustées)
+// Scénarios - CA et CV uniquement (charges fixes JAMAIS ajustées)
 // ============================================================
 import type { Scenario } from '../types/financial-v2';
 import { SCENARIO_COEFS } from '../types/financial-v2';

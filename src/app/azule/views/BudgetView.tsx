@@ -122,12 +122,12 @@ export default function BudgetView() {
         }
       />
 
-      {/* ─── COUT TOTAL DU PROJET — centralisee ─────────────────────────── */}
+      {/* ─── COUT TOTAL DU PROJET - centralisee ─────────────────────────── */}
       <div className="bg-white rounded border-2 border-[var(--color-azule-primary)]/30 p-4 mb-4">
         <div>
           <div className="text-xs font-semibold tracking-wide text-[var(--color-azule-muted)]">COÛT TOTAL DU PROJET</div>
           <div className="text-xl font-bold tabular whitespace-nowrap text-[var(--color-azule-text)]">{formatFCFA(coutTotalProjet)}</div>
-          <div className="text- text-[var(--color-azule-muted)]">Projet TTC + Provision + Aléas TTC + Foncier TTC — calculé en temps réel</div>
+          <div className="text- text-[var(--color-azule-muted)]">Projet TTC + Provision + Aléas TTC + Foncier TTC - calculé en temps réel</div>
         </div>
       </div>
 
@@ -144,7 +144,7 @@ export default function BudgetView() {
       <div className="bg-white rounded border border-[var(--color-azule-border)] p-3 mb-4">
         <div className="flex items-center gap-2 mb-2">
           <Info className="w-4 h-4 text-[var(--color-azule-primary)]" />
-          <span className="text-xs font-semibold text-[var(--color-azule-text)]">Repères CI 2026 — Coût de construction (hors terrain)</span>
+          <span className="text-xs font-semibold text-[var(--color-azule-text)]">Repères CI 2026 - Coût de construction (hors terrain)</span>
         </div>
         <table className="w-full text-[11px]">
           <thead>
@@ -183,7 +183,7 @@ export default function BudgetView() {
           </tbody>
         </table>
         <div className="mt-2 text-[10px] text-[var(--color-azule-muted)] leading-relaxed">
-          Sources : <a href="https://fr.scribd.com/document/969112914/BARE-ME-DES-COU-TS" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-azule-primary)]">Barème des coûts de construction CI 2025</a> · <a href="https://www.boad.org/en/our-publications/news/boad-and-spg-akwaba-sign-a-loan-agreement-worth-9-2-billion-fcfa-to-strengthen-the-hotel-sector-in-cote-divoire/" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-azule-primary)]">BOAD — Golden Tulip Akwaba (33,2 Md FCFA / 20 000 m²)</a> · <a href="https://www.forumrsesn.org/2026/06/17/hotellerie-cote-divoire-un-complexe-de-212-millions-pour-accelerer-sa-strategie-touristique/" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-azule-primary)]">Songon Parc Oriental (120 Md FCFA)</a>
+          Sources : <a href="https://fr.scribd.com/document/969112914/BARE-ME-DES-COU-TS" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-azule-primary)]">Barème des coûts de construction CI 2025</a> · <a href="https://www.boad.org/en/our-publications/news/boad-and-spg-akwaba-sign-a-loan-agreement-worth-9-2-billion-fcfa-to-strengthen-the-hotel-sector-in-cote-divoire/" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-azule-primary)]">BOAD - Golden Tulip Akwaba (33,2 Md FCFA / 20 000 m²)</a> · <a href="https://www.forumrsesn.org/2026/06/17/hotellerie-cote-divoire-un-complexe-de-212-millions-pour-accelerer-sa-strategie-touristique/" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-azule-primary)]">Songon Parc Oriental (120 Md FCFA)</a>
         </div>
       </div>
 
@@ -191,13 +191,13 @@ export default function BudgetView() {
         <div className="flex items-start gap-2 mb-4 p-3 rounded border border-[var(--color-azule-warning)]/40 bg-[var(--color-azule-warning)]/5 text-xs text-[var(--color-azule-warning)]">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <div>
-            <strong>Écart d'arrondi documenté ({arrondi} FCFA)</strong> — sous-total honoraires PDF = 3 688 875 382 ; somme réelle des 10 lignes = 3 688 875 381. Le TOTAL PROJET HT du PDF (17 781 595 310) reste la référence.
+            <strong>Écart d'arrondi documenté ({arrondi} FCFA)</strong> - sous-total honoraires PDF = 3 688 875 382 ; somme réelle des 10 lignes = 3 688 875 381. Le TOTAL PROJET HT du PDF (17 781 595 310) reste la référence.
           </div>
         </div>
       )}
 
-      {/* ─── TRAVAUX — REALITE : Montant = Qte x PU ─────────────────────────── */}
-      <Section title="Travaux HT (14 lignes) — Montant = Qté × PU" count={project.budget.lignes.length}>
+      {/* ─── TRAVAUX - REALITE : Montant = Qte x PU ─────────────────────────── */}
+      <Section title="Travaux HT (14 lignes) - Montant = Qté × PU" count={project.budget.lignes.length}>
         <p className="text- text-[var(--color-azule-muted)] px-2 pb-2">La Qté et le PU sont éditables. Le Montant est calculé, il n’est plus saisi directement. L1 : Qté Budget 3 822,41 m² (surface précise) vs Surfaces 3 822 m² arrondies, écart 0,41 m².</p>
         <table className="w-full text-xs">
           <thead className="bg-[var(--color-azule-bg)]">
@@ -281,7 +281,7 @@ export default function BudgetView() {
                       <PctInput value={h.taux ?? 0} onChange={(v) => updateHonoraire(i, { taux: v })} />
                     )}
                   </td>
-                  <td className="px-2 py-1 text-right">{detail ? formatFCFA(detail.montant) : "—"}</td>
+                  <td className="px-2 py-1 text-right">{detail ? formatFCFA(detail.montant) : "-"}</td>
                   <td className="px-2 py-1 text-center">
                     <input type="checkbox" checked={h.included} onChange={(e) => updateHonoraire(i, { included: e.target.checked })} className="w-4 h-4" />
                   </td>

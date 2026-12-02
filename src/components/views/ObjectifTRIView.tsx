@@ -205,7 +205,7 @@ export function ObjectifTRIView() {
           <div className="flex items-start justify-between gap-3 flex-wrap mb-2">
             <div>
               <h3 className="text-sm font-semibold text-blue-900">
-                📊 Références Bénin — {sectorConfig.icon} {sectorConfig.name}
+                📊 Références Bénin - {sectorConfig.icon} {sectorConfig.name}
               </h3>
               <p className="text-[11px] text-blue-700 mt-0.5">
                 TRI réaliste : <b>{benchmark.triCibleRealiste.min}–{benchmark.triCibleRealiste.max} %</b>
@@ -228,7 +228,7 @@ export function ObjectifTRIView() {
             </button>
             {appliedKey === 'benchmarks' && (
               <span className="text-[11px] text-emerald-700 font-medium">
-                ✅ Standards appliqués — modifiables dans Carte 3
+                ✅ Standards appliqués - modifiables dans Carte 3
               </span>
             )}
           </div>
@@ -261,7 +261,7 @@ export function ObjectifTRIView() {
         </div>
       )}
 
-      {/* Tableau des leviers — affiché si au moins un levier a une valeur requise différente */}
+      {/* Tableau des leviers - affiché si au moins un levier a une valeur requise différente */}
       {validatedTRI !== null && levers !== null && !dejaAtteint && (
         <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
@@ -300,14 +300,14 @@ export function ObjectifTRIView() {
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">{fmtValue(lever.currentValue, lever.unit)}</td>
                       <td className="px-3 py-2 text-right tabular-nums font-semibold">
-                        {lever.requiredValue !== null ? fmtValue(lever.requiredValue, lever.unit) : '—'}
+                        {lever.requiredValue !== null ? fmtValue(lever.requiredValue, lever.unit) : '-'}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">
                         {lever.requiredValue !== null ? (
                           <span className={lever.gapPercent > 0 ? 'text-emerald-700' : 'text-red-700'}>
                             {lever.gapPercent > 0 ? '+' : ''}{lever.gapPercent.toFixed(1)} %
                           </span>
-                        ) : '—'}
+                        ) : '-'}
                       </td>
                       <td className="px-3 py-2">
                         <span className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-medium ${style.className}`}>

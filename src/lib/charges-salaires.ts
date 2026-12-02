@@ -1,5 +1,5 @@
 // ============================================================
-// Charges salariales — postes + recrutement + inflation 5 %/an
+// Charges salariales - postes + recrutement + inflation 5 %/an
 // Charges sociales : 17.4 % du salaire brut
 // Charges fiscales : 4 % du salaire brut
 // ============================================================

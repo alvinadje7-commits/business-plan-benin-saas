@@ -24,7 +24,7 @@ const AG: NoteAggregates = {
   ecartSourcesEmplois: 0.0001,
 };
 
-describe("note-consistency-checker — traçabilité texte vs modèle", () => {
+describe("note-consistency-checker - traçabilité texte vs modèle", () => {
   it("Texte cohérent avec le modèle → passed", () => {
     const text = "Le projet affiche une VAN de 1,5 Md FCFA et un TRI projet de 18,2 %. Le DSCR minimum de 1,45× est conforme. Le coût total est de 31,3 Md FCFA.";
     const r = checkConsistency(text, AG);
@@ -47,7 +47,7 @@ describe("note-consistency-checker — traçabilité texte vs modèle", () => {
   });
 
   it("Années et pagination ignorées", () => {
-    const text = "Section 3 — En 2026, le projet démarre. Page 4.";
+    const text = "Section 3 - En 2026, le projet démarre. Page 4.";
     const r = checkConsistency(text, AG);
     expect(r.passed).toBe(true);
   });

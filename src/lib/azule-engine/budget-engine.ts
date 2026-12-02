@@ -57,7 +57,7 @@ export function computeBudget(
 ): BudgetResult {
   const coef = getSurfaceCoef(surfaces);
 
-  // Travaux HT — REALITE : Montant = Qte x PU (montantHT est derive, pas saisi)
+  // Travaux HT - REALITE : Montant = Qte x PU (montantHT est derive, pas saisi)
   let travauxHT = 0;
   for (const l of budget.lignes) {
     if (!l.included) continue;

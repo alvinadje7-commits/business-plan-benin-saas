@@ -58,7 +58,7 @@ export function AssumptionField({
       </div>
       {outOfRange && (
         <span className="text-[10px] text-[var(--color-azule-warning)]">
-          Hors plage [{min?.toLocaleString("fr-FR") ?? "—"} – {max?.toLocaleString("fr-FR") ?? "—"}]
+          Hors plage [{min?.toLocaleString("fr-FR") ?? "-"} – {max?.toLocaleString("fr-FR") ?? "-"}]
         </span>
       )}
     </div>

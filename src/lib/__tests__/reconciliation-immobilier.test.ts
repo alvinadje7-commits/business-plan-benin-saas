@@ -1,5 +1,5 @@
 // ============================================================
-// Test réconciliation — modèles immobilier (mode locatif)
+// Test réconciliation - modèles immobilier (mode locatif)
 // ============================================================
 import { describe, it, expect } from 'vitest';
 import { logementsModel } from '../production/immobilier-logements-model';
@@ -9,7 +9,7 @@ import { logementsBureauxModel } from '../production/immobilier-logements-bureau
 import { complexeModel } from '../production/immobilier-complexe-model';
 import type { ProductionContext } from '../production/types';
 
-describe('Immobilier — logements (locatif)', () => {
+describe('Immobilier - logements (locatif)', () => {
   it('loyers constants sur toute la durée', () => {
     const ctx: ProductionContext = {
       sectorCode: 'immobilier',
@@ -45,7 +45,7 @@ describe('Immobilier — logements (locatif)', () => {
   });
 });
 
-describe('Immobilier — bureaux', () => {
+describe('Immobilier - bureaux', () => {
   it('loyers constants sur toute la durée', () => {
     const ctx: ProductionContext = {
       sectorCode: 'immobilier',
@@ -64,7 +64,7 @@ describe('Immobilier — bureaux', () => {
   });
 });
 
-describe('Immobilier — hôtel', () => {
+describe('Immobilier - hôtel', () => {
   it('hébergement 65% occupation', () => {
     const ctx: ProductionContext = {
       sectorCode: 'immobilier',
@@ -108,7 +108,7 @@ describe('Immobilier — hôtel', () => {
   });
 });
 
-describe('Immobilier — logements_bureaux', () => {
+describe('Immobilier - logements_bureaux', () => {
   it('composition = somme des 2 modèles', () => {
     const ctx: ProductionContext = {
       sectorCode: 'immobilier',
@@ -132,7 +132,7 @@ describe('Immobilier — logements_bureaux', () => {
   });
 });
 
-describe('Immobilier — complexe', () => {
+describe('Immobilier - complexe', () => {
   it('logements seuls = équivalent modèle logements (location)', () => {
     const ctx: ProductionContext = {
       sectorCode: 'immobilier',
