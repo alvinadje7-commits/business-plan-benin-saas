@@ -2,7 +2,7 @@ import { useAzuleStore } from "../store/azuleStore";
 import { Loader2, RefreshCw, AlertCircle, CheckCircle2, Cloud, CloudOff } from "lucide-react";
 
 export function AzuleHeader() {
-  const { project, isComputing, lastComputedAt, error, recompute, syncStatus, lastSyncedAt, syncFromNeon } = useAzuleStore();
+  const { project, isComputing, lastComputedAt, error, recompute, syncStatus, lastSyncedAt, syncFromNeon, forceSyncFromNeon } = useAzuleStore();
   return (
     <header className="sticky top-0 z-10 bg-white border-b border-[var(--color-azule-border)] px-4 py-2.5 flex items-center justify-between">
       <div>
@@ -51,6 +51,13 @@ export function AzuleHeader() {
           title="Recharger le projet partagé depuis NEON"
         >
           <RefreshCw className="w-3.5 h-3.5" /> Sync NEON
+        </button>
+        <button
+          onClick={() => forceSyncFromNeon()}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded border border-orange-300 bg-orange-50 text-xs text-orange-700 hover:bg-orange-100"
+          title="Ecraser mon local par la version NEON du promoteur"
+        >
+          <RefreshCw className="w-3.5 h-3.5" /> Recharger depuis NEON
         </button>
         <button
           onClick={recompute}

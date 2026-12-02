@@ -18,6 +18,7 @@ interface AzuleState {
   recompute: () => void;
   resetProject: () => void;
   syncFromNeon: () => Promise<void>;
+  forceSyncFromNeon: () => Promise<void>;
   saveToNeon: () => Promise<void>;
 }
 
@@ -91,26 +92,31 @@ export const useAzuleStore = create<AzuleState>()(
       syncFromNeon: async () => {
         set({ syncStatus: "loading" });
         const localVersionAtStart = get().project?.meta?.version ?? 0;
+        const localDateAtStart = get().project?.meta?.dateDerniereModification ?? "";
         const loaded = await loadAzuleProjectFromNeon();
-        // Si l'utilisateur a modifié pendant le chargement, on ne l'écrase pas - on pousse son local
-        if ((get().project?.meta?.version ?? 0) !== localVersionAtStart) {
-          const ok = await saveAzuleProjectToNeon(get().project);
-          set({ syncStatus: ok ? "synced" : "error", lastSyncedAt: ok ? new Date().toISOString() : get().lastSyncedAt });
-          return;
-        }
         if (!loaded) {
-          // Pas de ligne NEON (1er lancement) -> pousse le projet local vers NEON
           const ok = await saveAzuleProjectToNeon(get().project);
           set({ syncStatus: ok ? "synced" : "error", lastSyncedAt: ok ? new Date().toISOString() : get().lastSyncedAt });
           return;
         }
         const localVersion = get().project?.meta?.version ?? 0;
         const neonVersion = (loaded.project as any)?.meta?.version ?? 0;
-        if (neonVersion > localVersion) {
+        const neonDate = (loaded as any)?.updatedAt ?? (loaded.project as any)?.meta?.dateDerniereModification ?? "";
+        const localDate = get().project?.meta?.dateDerniereModification ?? "";
+        const aChangePendantChargement = (localVersion !== localVersionAtStart) || (localDate !== localDateAtStart);
+        // Si NEON est plus recent en date, NEON gagne meme si version egale
+        if (neonDate > localDate || neonVersion > localVersion) {
           set({ project: loaded.project as AzuleProject, syncStatus: "synced", lastSyncedAt: loaded.updatedAt });
           get().recompute();
-        } else if (neonVersion < localVersion) {
-          // Local plus récent (modif hors-ligne) -> pousse vers NEON
+          return;
+        }
+        // Si local a vraiment change pendant le chargement et qu'il est plus recent, on pousse local
+        if (aChangePendantChargement && localDate > neonDate) {
+          const ok = await saveAzuleProjectToNeon(get().project);
+          set({ syncStatus: ok ? "synced" : "error", lastSyncedAt: ok ? new Date().toISOString() : get().lastSyncedAt });
+          return;
+        }
+        if (neonVersion < localVersion && localDate > neonDate) {
           const ok = await saveAzuleProjectToNeon(get().project);
           set({ syncStatus: ok ? "synced" : "error", lastSyncedAt: ok ? new Date().toISOString() : get().lastSyncedAt });
         } else {
@@ -118,7 +124,30 @@ export const useAzuleStore = create<AzuleState>()(
         }
       },
 
+      forceSyncFromNeon: async () => {
+        set({ syncStatus: "loading" });
+        const loaded = await loadAzuleProjectFromNeon();
+        if (loaded) {
+          set({ project: loaded.project as AzuleProject, syncStatus: "synced", lastSyncedAt: loaded.updatedAt });
+          get().recompute();
+        } else {
+          set({ syncStatus: "error" });
+        }
+      },
+
       saveToNeon: async () => {
+        const localDate = get().project?.meta?.dateDerniereModification ?? "";
+        const localVersion = get().project?.meta?.version ?? 0;
+        const loaded = await loadAzuleProjectFromNeon();
+        if (loaded) {
+          const neonVersion = (loaded.project as any)?.meta?.version ?? 0;
+          const neonDate = (loaded as any)?.updatedAt ?? (loaded.project as any)?.meta?.dateDerniereModification ?? "";
+          if (neonDate > localDate && neonVersion >= localVersion) {
+            set({ project: loaded.project as AzuleProject, syncStatus: "synced", lastSyncedAt: loaded.updatedAt });
+            get().recompute();
+            return;
+          }
+        }
         const ok = await saveAzuleProjectToNeon(get().project);
         set({ syncStatus: ok ? "synced" : "error", lastSyncedAt: ok ? new Date().toISOString() : get().lastSyncedAt });
       },
