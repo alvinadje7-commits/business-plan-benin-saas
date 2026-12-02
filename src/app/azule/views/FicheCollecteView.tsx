@@ -268,7 +268,7 @@ export default function FicheCollecteView() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, padding: 20 }}>
-      <PageHeader title="Fiche de Collecte Promoteur - AZULE ASSINIE" subtitle={`${project.meta.name} - ${project.meta.location} · Meme structure que le fichier Excel · Les cellules jaune pale sont a renseigner par le promoteur`} />
+      <PageHeader title="Fiche de Collecte Promoteur - AZULE ASSINIE" subtitle="Les cellules jaune pale sont a renseigner par le promoteur" />
       <div style={{ display: "flex", gap: 12, alignItems: "center", background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: 12, padding: "12px 16px" }}>
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 13, fontWeight: 600 }}>Progression {progress}% - {filled}/{totalRows} reponses remplies</div>
@@ -325,10 +325,7 @@ export default function FicheCollecteView() {
                   ))}</tbody>
                 </table>
               </div>
-              <div style={{ background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: 12, padding: 16 }}>
-                <h2 style={{ margin: "0 0 8px 0", fontSize: 16 }}>Pieces justificatives a joindre</h2>
-                <p style={{ fontSize: 13, color: "#475569" }}>Extrait RCCM, Statuts, Titre foncier / ACD, Plans / Permis, Devis / Marches, Releves bancaires / Attestations, Etude de marche, Rapports d'etudes (geotechnique, topographie, EIES). Cocher dans chaque section la piece jointe correspondante et indiquer son nom de fichier dans la reponse.</p>
-              </div>
+              
             </>
           ) : (
             <>
