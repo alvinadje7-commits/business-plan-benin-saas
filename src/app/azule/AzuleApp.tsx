@@ -14,8 +14,8 @@ import { useAzuleStore } from "./store/azuleStore";
 
 function PromoteurHeader() {
   const { syncStatus } = useAzuleStore();
-  const label = syncStatus === "idle" ? "Enregistre - Sync NEON - Synced" : syncStatus === "loading" ? "Enregistrement en cours..." : "Erreur de connexion - reessayer";
-  const color = syncStatus === "idle" ? "#22C55E" : syncStatus === "loading" ? "#F59E0B" : "#EF4444";
+  const label = syncStatus === "synced" ? "Enregistre - Sync NEON - Synced" : syncStatus === "loading" ? "Enregistrement en cours..." : syncStatus === "idle" ? "En attente de connexion" : "Erreur de connexion - reessayer";
+  const color = syncStatus === "synced" ? "#22C55E" : syncStatus === "loading" ? "#F59E0B" : syncStatus === "idle" ? "#94A3B8" : "#EF4444";
   return (
     <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "12px 20px", background: "#FFFFFF", borderBottom: "1px solid #E2E8F0" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
