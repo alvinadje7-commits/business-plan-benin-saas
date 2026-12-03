@@ -15,11 +15,12 @@ import { ExportsView } from '../components/views/ExportsView';
 import { PartageView } from '../components/views/PartageView';
 import { ParametresView } from '../components/views/ParametresView';
 import { ObjectifTRIView } from '../components/views/ObjectifTRIView';
+import NoteInformationView from '../components/views/NoteInformationView';
 import { VariantBadge } from '../components/VariantSelector';
 import { getSectorConfig } from '../lib/sectors-config';
 import { useSettingsStore } from '../store/settingsStore';
 
-type View = 'objectif' | 'dashboard' | 'projects' | 'assistant' | 'financial' | 'scenarios' | 'exports' | 'share' | 'settings';
+type View = 'objectif' | 'dashboard' | 'projects' | 'assistant' | 'financial' | 'scenarios' | 'note' | 'exports' | 'share' | 'settings';
 
 const NAV_ITEMS: { id: View; label: string; icon: string; count?: number }[] = [
   { id: 'objectif', label: 'Objectif TRI', icon: '🎯' },
@@ -28,6 +29,7 @@ const NAV_ITEMS: { id: View; label: string; icon: string; count?: number }[] = [
   { id: 'assistant', label: 'Assistant Business Plan', icon: '🧭' },
   { id: 'financial', label: 'États financiers', icon: '📑' },
   { id: 'scenarios', label: 'Scénarios', icon: '🔀' },
+  { id: 'note', label: 'Note d information', icon: '📝' },
   { id: 'exports', label: 'Exports PDF/Excel', icon: '📤' },
   { id: 'share', label: 'Partage & Banques', icon: '🔗' },
   { id: 'settings', label: 'Paramètres', icon: '⚙️' },
@@ -293,6 +295,7 @@ export default function App() {
           {view === 'dashboard' && <Dashboard />}
           {view === 'projects' && <ProjetsView onOpenProject={handleOpenProject} />}
           {view === 'scenarios' && <ScenariosView />}
+          {view === 'note' && <NoteInformationView />}
           {view === 'financial' && <ResultatsCard />}
           {view === 'exports' && <ExportsView />}
           {view === 'share' && <PartageView />}
