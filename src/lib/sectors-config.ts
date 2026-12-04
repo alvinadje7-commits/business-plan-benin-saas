@@ -1418,6 +1418,70 @@ export const SECTORS: SectorConfig[] = [
     chargeRubriques: IMMOBILIER_VARIANTS.logements.chargeRubriques,
     kpisSpecifiques: (v) => IMMOBILIER_VARIANTS.logements.kpisSpecifiques(v),
   },
+  {
+    code: 'distribution-supermarche', name: 'Distribution - Supermarche de proximite',
+    description: 'Supermarches de proximite - 2 societes : immobiliere + exploitation, marge, panier, BFR retail',
+    icon: '🛒',
+    groups: [G_PRODUCTION, G_COMMERCIAL, G_CHARGES, G_RH, G_REGLEMENTAIRE],
+    fields: [
+      { key: 'nbMagasinsTotal', label: 'Nombre total magasins', type: 'integer', unit: 'magasins', default: 14, group: 'production', min: 1, max: 50 },
+      { key: 'nbMagasinsPropriete', label: 'Magasins en pleine propriete', type: 'integer', unit: 'magasins', default: 9, group: 'production', min: 0, max: 50 },
+      { key: 'nbMagasinsCoque', label: 'Magasins en coque louee', type: 'integer', unit: 'magasins', default: 5, group: 'production', min: 0, max: 50 },
+      { key: 'surfaceVente', label: 'Surface de vente par magasin', type: 'integer', unit: 'm2', default: 650, group: 'production', min: 300, max: 1200 },
+      { key: 'nbReferences', label: 'References par magasin', type: 'integer', unit: 'ref', default: 4500, group: 'production', min: 1000, max: 10000 },
+      { key: 'panierMoyen', label: 'Panier moyen', type: 'currency', unit: 'FCFA', default: 6900, group: 'commercial' },
+      { key: 'ticketsParAn', label: 'Tickets par magasin / an', type: 'integer', unit: 'tickets', default: 290000, group: 'commercial' },
+      { key: 'caParM2', label: 'CA par m2', type: 'currency', unit: 'FCFA', default: 3400000, group: 'commercial' },
+      { key: 'margeAn1', label: 'Marge commerciale Annee 1', type: 'percent', unit: '%', default: 21, group: 'commercial', min: 5, max: 40 },
+      { key: 'margeCible', label: 'Marge commerciale cible', type: 'percent', unit: '%', default: 23, group: 'commercial', min: 5, max: 40 },
+      { key: 'loyerCoqueAnnuel', label: 'Loyer coque annuel par magasin', type: 'currency', unit: 'FCFA', default: 134900000, group: 'charges' },
+      { key: 'loyerBoutiqueM2', label: 'Loyer boutique galerie', type: 'currency', unit: 'FCFA/m2/mois', default: 20000, group: 'commercial' },
+      { key: 'coutSiegeAnnuel', label: 'Cout siege annuel', type: 'currency', unit: 'FCFA', default: 217000000, group: 'rh' },
+      { key: 'coutMagasinAnnuel', label: 'Cout personnel par magasin / an', type: 'currency', unit: 'FCFA', default: 74000000, group: 'rh' },
+      { key: 'nbEmployesSiege', label: 'Employes siege', type: 'integer', unit: 'pers', default: 28, group: 'rh' },
+      { key: 'nbEmployesMagasin', label: 'Employes par magasin', type: 'integer', unit: 'pers', default: 47, group: 'rh' },
+      { key: 'chargesSociales', label: 'Charges sociales', type: 'percent', unit: '%', default: 20, group: 'rh', min: 0, max: 30 },
+      { key: 'redevanceFranchise', label: 'Redevance franchise / partenariat', type: 'percent', unit: '% CA', default: 0, group: 'reglementaire', min: 0, max: 10 },
+      { key: 'licenceExploitation', label: 'Licences import + exploitation', type: 'currency', unit: 'FCFA', default: 5000000, group: 'reglementaire' },
+    ],
+    buildHypotheses: (v) => {
+      const caMagasinAn = (v.panierMoyen || 6900) * (v.ticketsParAn || 290000);
+      const caAnnuel = caMagasinAn * (v.nbMagasinsTotal || 14);
+      const achats = caAnnuel * (1 - (v.margeAn1 || 21) / 100);
+      const loyers = (v.loyerCoqueAnnuel || 0) * (v.nbMagasinsCoque || 5);
+      const chargesExt = loyers + caAnnuel * ((v.redevanceFranchise || 0) / 100) + (v.nbMagasinsTotal || 14) * 12000000 + (v.licenceExploitation || 0);
+      const masseSal = (v.coutSiegeAnnuel || 0) + (v.coutMagasinAnnuel || 0) * (v.nbMagasinsTotal || 14);
+      return {
+        caMensuel: caAnnuel / 12,
+        pctAchats: caAnnuel > 0 ? (achats / caAnnuel) * 100 : 79,
+        pctChargesExt: caAnnuel > 0 ? (chargesExt / caAnnuel) * 100 : 10,
+        masseSalariale: masseSal,
+        joursStockage: 45,
+        joursClients: 0,
+        joursFournisseurs: 50,
+      };
+    },
+    investmentTemplates: [
+      { label: 'Foncier - 2 500 m2', category: 'Corporel', cost: 214000000, startDate: DEFAULT_INVEST_DATE, duration: 20, mode: 'Linéaire' },
+      { label: 'Viabilisation', category: 'Corporel', cost: 50000000, startDate: DEFAULT_INVEST_DATE, duration: 20, mode: 'Linéaire' },
+      { label: 'Coque du batiment', category: 'Corporel', cost: 500000000, startDate: DEFAULT_INVEST_DATE, duration: 20, mode: 'Linéaire' },
+      { label: 'Amenagements interieurs', category: 'Corporel', cost: 150000000, startDate: DEFAULT_INVEST_DATE, duration: 10, mode: 'Linéaire' },
+      { label: 'Equipements magasin', category: 'Corporel', cost: 125000000, startDate: DEFAULT_INVEST_DATE, duration: 5, mode: 'Linéaire' },
+      { label: 'Consultants techniques', category: 'Incorporel', cost: 30000000, startDate: DEFAULT_INVEST_DATE, duration: 5, mode: 'Linéaire' },
+    ],
+    chargeRubriques: ['Achats marchandises', 'Loyer coque', 'Personnel siege', 'Personnel magasin', 'Energie', 'Marketing', 'Transport', 'Redevance franchise', 'Licences & taxes'],
+    kpisSpecifiques: (v) => {
+      const caMagasinAn = (v.panierMoyen || 6900) * (v.ticketsParAn || 290000);
+      const caAnnuel = caMagasinAn * (v.nbMagasinsTotal || 14);
+      return [
+        { label: 'Panier moyen', value: fmt(v.panierMoyen || 0), hint: 'FCFA', color: 'primary' },
+        { label: 'CA / magasin', value: fmt(caMagasinAn), hint: 'FCFA / an', color: 'accent' },
+        { label: 'CA groupe', value: fmt(caAnnuel), hint: 'FCFA / an', color: 'accent' },
+        { label: 'Marge An1', value: (v.margeAn1 || 0).toFixed(1) + ' %', hint: 'vers ' + (v.margeCible || 0).toFixed(1) + ' % cible', color: 'primary' },
+      ];
+    },
+  },
+
 ];
 
 /* ============================================================
