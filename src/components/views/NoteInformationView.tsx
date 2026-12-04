@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useProjectStore } from "../../store/projectStore";
 import { getSectorConfig } from "../../lib/sectors-config";
 import ResumeExecutif from "./ResumeExecutif";
+import BesoinFinancement from "./BesoinFinancement";
 import { NOTE_SECTIONS } from "../../lib/note-information/types";
 import { buildFicheCoherence, buildFicheTexte, checkCoherenceFiche } from "../../lib/note-information/fiche-coherence";
 export default function NoteInformationView() {
@@ -57,7 +58,7 @@ export default function NoteInformationView() {
             <div className="border rounded p-2"><p className="text-xs text-slate-500">Investissement</p><p className="font-bold">{fmt(fiche.investissementTotal)}</p></div>
             <div className="border rounded p-2"><p className="text-xs text-slate-500">Financement</p><p className="font-bold">{fmt(fiche.montantFinancement)}</p></div>
           </div>
-          {section.id === "resume" ? <ResumeExecutif info={info} fiche={fiche} hypotheses={hypotheses} financement={financement} investments={investments} /> : <p className="text-sm">Contenu de la section à générer avec la même fiche de cohérence. Le Résumé exécutif reste la référence.</p>}
+          {section.id === "resume" ? <ResumeExecutif info={info} fiche={fiche} hypotheses={hypotheses} financement={financement} investments={investments} /> : section.id === "besoin" ? <BesoinFinancement info={info} fiche={fiche} hypotheses={hypotheses} financement={financement} investments={investments} /> : <p className="text-sm">Contenu de la section à générer avec la même fiche de cohérence. Le Résumé exécutif reste la référence.</p>}
         </div>
       </div>
     </div>
