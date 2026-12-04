@@ -1,20 +1,62 @@
+import { useMemo } from 'react';
+import { useProjectStore } from '../../store/projectStore';
+import { useDureeEtude } from '../../hooks/useDureeEtude';
+import { useSettingsStore } from '../../store/settingsStore';
+import { useProductionModel } from '../../hooks/useProductionModel';
+import { computeFinancialResult, fmtFCFA } from '../../lib/financial-statements-engine';
+
 export default function Projections(props: any) {
-  const { info, fiche, hypotheses, financement, investments } = props;
+  const { info, fiche } = props;
   const v = (s: any) => (s && String(s).trim() ? String(s) : "À confirmer");
   const fmt = (n: number) => (n || 0).toLocaleString("fr-FR") + " FCFA";
-  const caMensuel = hypotheses?.caMensuel || 0;
+  const hypotheses = useProjectStore((s) => s.hypotheses);
+  const investments = useProjectStore((s) => s.investments);
+  const financement = useProjectStore((s) => s.financement);
+  const sectorCode = useProjectStore((s) => s.sectorCode);
+  const prod: any = useProductionModel();
+  const productionData = useMemo(() => {
+    if (!prod) return undefined;
+    const monthlyCV = new Array(prod.revenue.length).fill(0);
+    prod.costs.forEach((c: any) => c.values.forEach((val: number, i: number) => { monthlyCV[i] += val; }));
+    return { monthlyRevenue: prod.revenue, monthlyCV };
+  }, [prod]);
+  const tauxActualisation = useSettingsStore((st: any) => st.tauxActualisation);
+  const dureeEtude = useDureeEtude();
+  const result: any = useMemo(
+    () => computeFinancialResult(hypotheses, investments, financement, sectorCode, tauxActualisation / 100, dureeEtude, productionData),
+    [hypotheses, investments, financement, sectorCode, tauxActualisation, dureeEtude, productionData]
+  );
+  const cr = result.cr || [];
+  const kpis = result.kpis || {};
+  const tresorerie = result.tresorerie || [];
+  const minTreso = tresorerie.length > 0 ? Math.min(...tresorerie.map((t: any) => t.soldeCumule)) : 0;
+  const soldeFinA1 = tresorerie.length >= 12 ? tresorerie[11].soldeCumule : tresorerie.length > 0 ? tresorerie[tresorerie.length - 1].soldeCumule : 0;
+  const crRows = [
+    { key: 'ca', label: "Chiffre d'affaires" },
+    { key: 'achats', label: 'Achats consommés' },
+    { key: 'marge', label: 'Marge commerciale' },
+    { key: 'chargesExt', label: 'Charges externes' },
+    { key: 'va', label: 'Valeur ajoutée' },
+    { key: 'personnel', label: 'Charges de personnel' },
+    { key: 'ebe', label: 'EBE' },
+    { key: 'dotations', label: 'Dotations amortissements' },
+    { key: 're', label: "Résultat d'exploitation" },
+    { key: 'chargesFin', label: 'Charges financières' },
+    { key: 'rai', label: 'Résultat avant impôt' },
+    { key: 'is', label: 'Impôt (30%)' },
+    { key: 'rn', label: 'Résultat net' },
+  ];
+  const crShow = cr.slice(0, 3);
   return (
     <div className="space-y-5 text-sm text-slate-800 leading-relaxed">
       <p>
-        Les projections du projet <strong>{v(info.projectName)}</strong> sont issues du modèle, feuilles Hypothèses, Investissements et Financement.
-        Elles sont verrouillées. La Note ne recalcule pas, elle reprend. Chiffre d'affaires annuel : <strong>{fmt(fiche.caAnnuel)}</strong>.
+        Projections du projet <strong>{v(info.projectName)}</strong>, issues du même moteur que l'onglet Résultats, SYSCOHADA.
+        Chiffre d'affaires annuel : <strong>{fmt(fiche.caAnnuel)}</strong> - Investissement : <strong>{fmt(fiche.investissementTotal)}</strong> - Financement : <strong>{fmt(fiche.montantFinancement)}</strong>.
       </p>
       <div>
-        <h3 className="font-bold text-base mb-1">1. Hypothèses</h3>
-        <p>CA mensuel : {fmt(caMensuel)} - CA annuel : {fmt(fiche.caAnnuel)}</p>
-        <p>Croissance A2 : {v(String(hypotheses?.croissanceA2 ?? ""))} % - Croissance A3 : {v(String(hypotheses?.croissanceA3 ?? ""))} % - Durée d'étude : {v(String(hypotheses?.dureeEtude ?? ""))} ans</p>
-        <p>Masse salariale annuelle : {fmt(hypotheses?.masseSalariale || 0)} - Charges externes : {v(String(hypotheses?.pctChargesExt ?? ""))} % du CA</p>
-        <p>Revenus par pôle : {v(info.revenusParPole)} - Taux d'occupation : {v(info.tauxOccupation)} - Charges principales : {v(info.chargesPrincipales)}</p>
+        <h3 className="font-bold text-base mb-1">1. Hypothèses synthétisées</h3>
+        <p>CA mensuel : {fmt(hypotheses?.caMensuel || 0)} - CA annuel : {fmt(fiche.caAnnuel)} - Croissance A2 : {v(String(hypotheses?.croissanceA2 ?? ""))} % - A3 : {v(String(hypotheses?.croissanceA3 ?? ""))} % - Durée d'étude : {v(String(dureeEtude ?? ""))} ans</p>
+        <p>Masse salariale : {fmt(hypotheses?.masseSalariale || 0)} - Charges externes : {v(String(hypotheses?.pctChargesExt ?? ""))} % du CA - Revenus par pôle : {v(info.revenusParPole)} - Taux occupation : {v(info.tauxOccupation)}</p>
       </div>
       <div>
         <h3 className="font-bold text-base mb-1">2. Besoins - Investissements</h3>
@@ -24,18 +66,46 @@ export default function Projections(props: any) {
           ))}
           {(!investments || investments.length === 0) && <li>À confirmer</li>}
         </ul>
-        <p className="mt-2">Total investissement : {fmt(fiche.investissementTotal)}</p>
+        <p className="mt-2">Total investissement : {fmt(fiche.investissementTotal)} - Apport : {fmt(fiche.apport)} - Financement : {fmt(fiche.montantFinancement)} - Durée : {fiche.dureeMois} mois - Différé : {fiche.differeMois} mois - Taux : {fiche.taux} %</p>
       </div>
       <div>
-        <h3 className="font-bold text-base mb-1">3. Financement et remboursement</h3>
-        <p>Apport : {fmt(fiche.apport)} - Financement : {fmt(fiche.montantFinancement)} - Durée : {fiche.dureeMois} mois - Différé : {fiche.differeMois} mois - Taux : {fiche.taux} %</p>
-        <p>Banque : {v(info.banquePartenaire)} - Détail apport : {v(info.apportDetail)}</p>
-        <p>TRI cible : {fiche.triCible} % - Fiscalité : {fiche.fiscalite}</p>
+        <h3 className="font-bold text-base mb-1">3. Compte de résultat synthétisé - SYSCOHADA</h3>
+        <div className="overflow-x-auto border rounded">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-slate-600">
+              <tr><th className="text-left px-3 py-2">Poste</th>{crShow.map((y: any) => (<th key={y.annee} className="text-right px-3 py-2">Année {y.annee}</th>))}</tr>
+            </thead>
+            <tbody>
+              {crRows.map((r) => (
+                <tr key={r.key} className="border-t border-slate-100">
+                  <td className="px-3 py-1.5 font-medium">{r.label}</td>
+                  {crShow.map((y: any) => (<td key={y.annee} className="px-3 py-1.5 text-right tabular-nums">{fmtFCFA(y[r.key] || 0)}</td>))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-slate-500 mt-1">Détail complet dans l'onglet Résultats - Compte de résultat. Les chiffres ici sont identiques, même moteur.</p>
+      </div>
+      <div>
+        <h3 className="font-bold text-base mb-1">4. KPI synthétisés</h3>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+          <div className="border rounded p-2"><p className="text-xs text-slate-500">VAN</p><p className="font-bold">{fmt(kpis.van || 0)}</p></div>
+          <div className="border rounded p-2"><p className="text-xs text-slate-500">TRI</p><p className="font-bold">{(kpis.tri || 0).toFixed(1)} %</p></div>
+          <div className="border rounded p-2"><p className="text-xs text-slate-500">DSCR A1</p><p className="font-bold">{(kpis.dscr || 0).toFixed(2)}</p></div>
+          <div className="border rounded p-2"><p className="text-xs text-slate-500">Marge nette</p><p className="font-bold">{(kpis.margeNette || 0).toFixed(1)} %</p></div>
+          <div className="border rounded p-2"><p className="text-xs text-slate-500">Délai récupération</p><p className="font-bold">{kpis.delaiRecupMois || 0} mois</p></div>
+          <div className="border rounded p-2"><p className="text-xs text-slate-500">Seuil rentabilité</p><p className="font-bold">{fmt(kpis.seuilRentabilite || 0)}</p></div>
+        </div>
+      </div>
+      <div>
+        <h3 className="font-bold text-base mb-1">5. Trésorerie synthétisée</h3>
+        <p>Point bas trésorerie : {fmt(minTreso)} - Solde cumulé fin Année 1 : {fmt(soldeFinA1)} - {minTreso >= 0 ? "Trésorerie toujours positive" : "Trésorerie négative à surveiller"}</p>
+        <p className="text-xs text-slate-500">Détail mois par mois dans l'onglet Résultats - Trésorerie.</p>
       </div>
       <div className="bg-slate-50 border rounded p-3">
-        <h3 className="font-bold text-base mb-1">4. Compte de résultat et trésorerie - Voir onglet Résultats</h3>
-        <p>Le compte de résultat détaillé, la trésorerie mois par mois, et les KPI, TRI, VAN, DSCR, sont calculés dans l'onglet Résultats du modèle. Ils doivent être identiques aux chiffres ci-dessus. Si l'onglet Résultats change, cette section change, car elle lit le même store.</p>
-        <p className="text-xs text-slate-500 mt-2">Ne pas recopier de chiffres à la main ici. Source unique : le modèle.</p>
+        <h3 className="font-bold text-base mb-1">Cohérence</h3>
+        <p>Les chiffres ci-dessus sont les mêmes que dans le Résumé, section 1, et dans l'onglet Résultats. Fiscalité : {fiche.fiscalite} - TRI cible : {fiche.triCible} %.</p>
       </div>
     </div>
   );
