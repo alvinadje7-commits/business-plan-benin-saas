@@ -36,6 +36,61 @@ export interface GeneralInfo {
   rccm: string;
   ifu: string;
   address: string;
+
+  // 5. Fiche societe pour Note - Terrain
+  terrainAdresse: string;
+  terrainSurface: string;
+  terrainStatut: string;
+  terrainPrix: string;
+  terrainPaye: string;
+  terrainViabilisation: string;
+
+  // 6. Programme
+  programmeType: string;
+  programmeLogements: string;
+  programmeCommerces: string;
+  programmeBureaux: string;
+  programmeParking: string;
+  programmeSurfaceBatie: string;
+  programmeStanding: string;
+
+  // 7. Avancement
+  permisStatut: string;
+  permisDate: string;
+  etudesStatut: string;
+  travauxDebut: string;
+  travauxDuree: string;
+  livraisonPrevue: string;
+  avancementPct: string;
+
+  // 8. Marche
+  clientsCibles: string;
+  prixVenteLocation: string;
+  preCommercialisation: string;
+  concurrents: string;
+  avantageDistinctif: string;
+
+  // 9. Partenaires
+  architecteBet: string;
+  entrepriseConstruction: string;
+  commercialisateur: string;
+  banquePartenaire: string;
+
+  // 10. Exploitation
+  revenusParPole: string;
+  tauxOccupation: string;
+  chargesPrincipales: string;
+
+  // 11. Financement et garanties
+  apportDetail: string;
+  autresFinancements: string;
+  garantiesProposees: string;
+  suretesEnPlace: string;
+
+  // 12. Documents et societe
+  documentsDisponibles: string;
+  companyCreationDate: string;
+  companyActivity: string;
 }
 
 export const LEGAL_FORMS: { value: LegalForm; label: string; minCapital: number; note: string }[] = [
@@ -85,6 +140,45 @@ export const DEFAULT_GENERAL_INFO: GeneralInfo = {
   rccm: '',
   ifu: '',
   address: 'Quartier Zongo, Parakou, Borgou',
+  terrainAdresse: '',
+  terrainSurface: '',
+  terrainStatut: '',
+  terrainPrix: '',
+  terrainPaye: '',
+  terrainViabilisation: '',
+  programmeType: '',
+  programmeLogements: '',
+  programmeCommerces: '',
+  programmeBureaux: '',
+  programmeParking: '',
+  programmeSurfaceBatie: '',
+  programmeStanding: '',
+  permisStatut: '',
+  permisDate: '',
+  etudesStatut: '',
+  travauxDebut: '',
+  travauxDuree: '',
+  livraisonPrevue: '',
+  avancementPct: '',
+  clientsCibles: '',
+  prixVenteLocation: '',
+  preCommercialisation: '',
+  concurrents: '',
+  avantageDistinctif: '',
+  architecteBet: '',
+  entrepriseConstruction: '',
+  commercialisateur: '',
+  banquePartenaire: '',
+  revenusParPole: '',
+  tauxOccupation: '',
+  chargesPrincipales: '',
+  apportDetail: '',
+  autresFinancements: '',
+  garantiesProposees: '',
+  suretesEnPlace: '',
+  documentsDisponibles: '',
+  companyCreationDate: '',
+  companyActivity: '',
 };
 
 // ========== CARTE 2 - SECTEUR ==========

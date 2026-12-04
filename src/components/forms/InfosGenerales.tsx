@@ -318,7 +318,176 @@ export function InfosGenerales({ onSave }: Props) {
         </FormField>
       </FormSection>
 
-      {/* Contexte fiscal */}
+            {/* 5. Terrain et localisation projet */}
+      <FormSection title="5. Terrain et localisation projet" icon="📍">
+        <div className={grid2}>
+          <FormField label="Adresse exacte du terrain">
+            <input type="text" value={info.terrainAdresse} onChange={(e) => update('terrainAdresse', e.target.value)} className={inputClass} />
+          </FormField>
+          <FormField label="Superficie terrain">
+            <input type="text" value={info.terrainSurface} onChange={(e) => update('terrainSurface', e.target.value)} className={inputClass} placeholder="Ex : 1 200 m2" />
+          </FormField>
+        </div>
+        <FormField label="Statut foncier, TF / ACD, numero">
+          <input type="text" value={info.terrainStatut} onChange={(e) => update('terrainStatut', e.target.value)} className={inputClass} />
+        </FormField>
+        <div className={grid2}>
+          <FormField label="Prix acquisition terrain">
+            <input type="text" value={info.terrainPrix} onChange={(e) => update('terrainPrix', e.target.value)} className={inputClass} />
+          </FormField>
+          <FormField label="Terrain deja paye, oui / non, montant">
+            <input type="text" value={info.terrainPaye} onChange={(e) => update('terrainPaye', e.target.value)} className={inputClass} />
+          </FormField>
+        </div>
+        <FormField label="Acces, viabilisation, eau, electricite, route">
+          <textarea rows={2} value={info.terrainViabilisation} onChange={(e) => update('terrainViabilisation', e.target.value)} className={inputClass} />
+        </FormField>
+      </FormSection>
+
+      {/* 6. Programme - Composition */}
+      <FormSection title="6. Programme - Composition" icon="🏗">
+        <FormField label="Type de complexe, residentiel, commercial, mixte">
+          <input type="text" value={info.programmeType} onChange={(e) => update('programmeType', e.target.value)} className={inputClass} />
+        </FormField>
+        <FormField label="Logements, nombre, types, surfaces">
+          <textarea rows={2} value={info.programmeLogements} onChange={(e) => update('programmeLogements', e.target.value)} className={inputClass} />
+        </FormField>
+        <FormField label="Commerces, surfaces">
+          <textarea rows={2} value={info.programmeCommerces} onChange={(e) => update('programmeCommerces', e.target.value)} className={inputClass} />
+        </FormField>
+        <div className={grid2}>
+          <FormField label="Bureaux, surfaces">
+            <input type="text" value={info.programmeBureaux} onChange={(e) => update('programmeBureaux', e.target.value)} className={inputClass} />
+          </FormField>
+          <FormField label="Parking, nombre de places">
+            <input type="text" value={info.programmeParking} onChange={(e) => update('programmeParking', e.target.value)} className={inputClass} />
+          </FormField>
+        </div>
+        <div className={grid2}>
+          <FormField label="Surface batie totale">
+            <input type="text" value={info.programmeSurfaceBatie} onChange={(e) => update('programmeSurfaceBatie', e.target.value)} className={inputClass} />
+          </FormField>
+          <FormField label="Standing, equipements distinctifs">
+            <input type="text" value={info.programmeStanding} onChange={(e) => update('programmeStanding', e.target.value)} className={inputClass} />
+          </FormField>
+        </div>
+      </FormSection>
+
+      {/* 7. Avancement et calendrier */}
+      <FormSection title="7. Avancement et calendrier" icon="📅">
+        <div className={grid2}>
+          <FormField label="Permis de construire, obtenu / en cours">
+            <input type="text" value={info.permisStatut} onChange={(e) => update('permisStatut', e.target.value)} className={inputClass} />
+          </FormField>
+          <FormField label="Date permis">
+            <input type="text" value={info.permisDate} onChange={(e) => update('permisDate', e.target.value)} className={inputClass} />
+          </FormField>
+        </div>
+        <FormField label="Etudes architecturales, techniques, environnementales">
+          <textarea rows={2} value={info.etudesStatut} onChange={(e) => update('etudesStatut', e.target.value)} className={inputClass} />
+        </FormField>
+        <div className={grid2}>
+          <FormField label="Debut travaux prevu">
+            <input type="text" value={info.travauxDebut} onChange={(e) => update('travauxDebut', e.target.value)} className={inputClass} />
+          </FormField>
+          <FormField label="Duree travaux">
+            <input type="text" value={info.travauxDuree} onChange={(e) => update('travauxDuree', e.target.value)} className={inputClass} />
+          </FormField>
+        </div>
+        <div className={grid2}>
+          <FormField label="Livraison prevue">
+            <input type="text" value={info.livraisonPrevue} onChange={(e) => update('livraisonPrevue', e.target.value)} className={inputClass} />
+          </FormField>
+          <FormField label="% avancement actuel">
+            <input type="text" value={info.avancementPct} onChange={(e) => update('avancementPct', e.target.value)} className={inputClass} />
+          </FormField>
+        </div>
+      </FormSection>
+
+      {/* 8. Marche et commercialisation */}
+      <FormSection title="8. Marche et commercialisation" icon="📈">
+        <FormField label="Clients cibles">
+          <textarea rows={2} value={info.clientsCibles} onChange={(e) => update('clientsCibles', e.target.value)} className={inputClass} />
+        </FormField>
+        <FormField label="Prix de vente / location par type">
+          <textarea rows={2} value={info.prixVenteLocation} onChange={(e) => update('prixVenteLocation', e.target.value)} className={inputClass} />
+        </FormField>
+        <FormField label="Pre-commercialisation deja faite">
+          <textarea rows={2} value={info.preCommercialisation} onChange={(e) => update('preCommercialisation', e.target.value)} className={inputClass} />
+        </FormField>
+        <FormField label="Concurrents directs a Cotonou">
+          <textarea rows={2} value={info.concurrents} onChange={(e) => update('concurrents', e.target.value)} className={inputClass} />
+        </FormField>
+        <FormField label="Avantage distinctif du projet">
+          <textarea rows={2} value={info.avantageDistinctif} onChange={(e) => update('avantageDistinctif', e.target.value)} className={inputClass} />
+        </FormField>
+      </FormSection>
+
+      {/* 9. Partenaires et execution */}
+      <FormSection title="9. Partenaires et execution" icon="🤝">
+        <div className={grid2}>
+          <FormField label="Architecte / BET">
+            <input type="text" value={info.architecteBet} onChange={(e) => update('architecteBet', e.target.value)} className={inputClass} />
+          </FormField>
+          <FormField label="Entreprise de construction">
+            <input type="text" value={info.entrepriseConstruction} onChange={(e) => update('entrepriseConstruction', e.target.value)} className={inputClass} />
+          </FormField>
+        </div>
+        <div className={grid2}>
+          <FormField label="Commercialisateur / gestionnaire">
+            <input type="text" value={info.commercialisateur} onChange={(e) => update('commercialisateur', e.target.value)} className={inputClass} />
+          </FormField>
+          <FormField label="Banque / autres partenaires">
+            <input type="text" value={info.banquePartenaire} onChange={(e) => update('banquePartenaire', e.target.value)} className={inputClass} />
+          </FormField>
+        </div>
+      </FormSection>
+
+      {/* 10. Exploitation et revenus */}
+      <FormSection title="10. Exploitation et revenus" icon="💰">
+        <FormField label="Detail du CA par pole">
+          <textarea rows={3} value={info.revenusParPole} onChange={(e) => update('revenusParPole', e.target.value)} className={inputClass} placeholder="Ex : Logements 300 M, Commerces 120 M, Parking 59 M" />
+        </FormField>
+        <FormField label="Hypothese taux occupation / remplissage">
+          <input type="text" value={info.tauxOccupation} onChange={(e) => update('tauxOccupation', e.target.value)} className={inputClass} />
+        </FormField>
+        <FormField label="Charges principales">
+          <textarea rows={2} value={info.chargesPrincipales} onChange={(e) => update('chargesPrincipales', e.target.value)} className={inputClass} />
+        </FormField>
+      </FormSection>
+
+      {/* 11. Financement et garanties */}
+      <FormSection title="11. Financement et garanties" icon="🛡">
+        <FormField label="Apport, deja mobilise / a mobiliser, detail">
+          <textarea rows={2} value={info.apportDetail} onChange={(e) => update('apportDetail', e.target.value)} className={inputClass} />
+        </FormField>
+        <FormField label="Autres financements deja obtenus">
+          <textarea rows={2} value={info.autresFinancements} onChange={(e) => update('autresFinancements', e.target.value)} className={inputClass} />
+        </FormField>
+        <FormField label="Garanties proposees, hypotheque, nantissement, caution">
+          <textarea rows={2} value={info.garantiesProposees} onChange={(e) => update('garantiesProposees', e.target.value)} className={inputClass} />
+        </FormField>
+        <FormField label="Suretes deja en place">
+          <textarea rows={2} value={info.suretesEnPlace} onChange={(e) => update('suretesEnPlace', e.target.value)} className={inputClass} />
+        </FormField>
+      </FormSection>
+
+      {/* 12. Societe et documents */}
+      <FormSection title="12. Societe et documents" icon="📁">
+        <div className={grid2}>
+          <FormField label="Date de creation societe">
+            <input type="date" value={info.companyCreationDate} onChange={(e) => update('companyCreationDate', e.target.value)} className={inputClass} />
+          </FormField>
+          <FormField label="Activite principale societe">
+            <input type="text" value={info.companyActivity} onChange={(e) => update('companyActivity', e.target.value)} className={inputClass} />
+          </FormField>
+        </div>
+        <FormField label="Documents disponibles, statuts, RCCM, TF, permis, etudes, plans">
+          <textarea rows={3} value={info.documentsDisponibles} onChange={(e) => update('documentsDisponibles', e.target.value)} className={inputClass} />
+        </FormField>
+      </FormSection>
+
+{/* Contexte fiscal */}
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
         <p className="text-xs font-semibold text-emerald-800 uppercase tracking-wide mb-2">
           ⓘ Contexte fiscal (pré-rempli, modifiable)
