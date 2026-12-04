@@ -53,6 +53,15 @@ export default function Projections(props: any) {
         Projections du projet <strong>{v(info.projectName)}</strong>, issues du même moteur que l'onglet Résultats, SYSCOHADA.
         Chiffre d'affaires annuel : <strong>{fmt(fiche.caAnnuel)}</strong> - Investissement : <strong>{fmt(fiche.investissementTotal)}</strong> - Financement : <strong>{fmt(fiche.montantFinancement)}</strong>.
       </p>
+
+      {sectorCode === "distribution-supermarche" && (
+        <div className="bg-blue-50 border border-blue-200 rounded p-3">
+          <h3 className="font-bold text-base mb-1">Bloc retail - Supermarche de proximite</h3>
+          <p>Panier moyen : 6 900 FCFA - Tickets : 290 000 / an par magasin - CA par magasin An 2 : 2,0 Md FCFA - CA/m2 : 3,4 M FCFA - Marge An1 : 21 % vers 23 % cible.</p>
+          <p>BFR retail : stock 45 j, fournisseurs 50 j, clients immediat. Trajectoire perimetre constant : 1,6 vers 2,0 vers 2,3 vers 2,6 Md FCFA.</p>
+          <p>Expansion : 14 magasins - 9 en pleine propriete + 5 en coque louee - Modifiable dans Hypotheses et Investissements, jamais en dur ici.</p>
+        </div>
+      )}
       <div>
         <h3 className="font-bold text-base mb-1">1. Hypothèses synthétisées</h3>
         <p>CA mensuel : {fmt(hypotheses?.caMensuel || 0)} - CA annuel : {fmt(fiche.caAnnuel)} - Croissance A2 : {v(String(hypotheses?.croissanceA2 ?? ""))} % - A3 : {v(String(hypotheses?.croissanceA3 ?? ""))} % - Durée d'étude : {v(String(dureeEtude ?? ""))} ans</p>
