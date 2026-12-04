@@ -9,6 +9,7 @@ import { HypothesesCard } from '../components/forms/HypothesesCard';
 import { InvestissementsCard } from '../components/forms/InvestissementsCard';
 import { FinancementCard } from '../components/forms/FinancementCard';
 import { ResultatsCard } from '../components/forms/ResultatsCard';
+import { MontagesGboguhé } from '../components/forms/MontagesGboguhé';
 import { ProjetsView } from '../components/views/ProjetsView';
 import { ScenariosView } from '../components/views/ScenariosView';
 import { ExportsView } from '../components/views/ExportsView';
@@ -20,7 +21,7 @@ import { VariantBadge } from '../components/VariantSelector';
 import { getSectorConfig } from '../lib/sectors-config';
 import { useSettingsStore } from '../store/settingsStore';
 
-type View = 'objectif' | 'dashboard' | 'projects' | 'assistant' | 'financial' | 'scenarios' | 'note' | 'exports' | 'share' | 'settings';
+type View = 'objectif' | 'dashboard' | 'projects' | 'assistant' | 'financial' | 'montages' | 'scenarios' | 'note' | 'exports' | 'share' | 'settings';
 
 const NAV_ITEMS: { id: View; label: string; icon: string; count?: number }[] = [
   { id: 'objectif', label: 'Objectif TRI', icon: '🎯' },
@@ -28,6 +29,7 @@ const NAV_ITEMS: { id: View; label: string; icon: string; count?: number }[] = [
   { id: 'projects', label: 'Projets', icon: '📁' },
   { id: 'assistant', label: 'Assistant Business Plan', icon: '🧭' },
   { id: 'financial', label: 'États financiers', icon: '📑' },
+  { id: 'montages', label: 'Montages', icon: '🏗' },
   { id: 'scenarios', label: 'Scénarios', icon: '🔀' },
   { id: 'note', label: 'Note d information', icon: '📝' },
   { id: 'exports', label: 'Exports PDF/Excel', icon: '📤' },
@@ -297,6 +299,7 @@ export default function App() {
           {view === 'scenarios' && <ScenariosView />}
           {view === 'note' && <NoteInformationView />}
           {view === 'financial' && <ResultatsCard />}
+          {view === 'montages' && <MontagesGboguhé />}
           {view === 'exports' && <ExportsView />}
           {view === 'share' && <PartageView />}
           {view === 'settings' && <ParametresView />}
