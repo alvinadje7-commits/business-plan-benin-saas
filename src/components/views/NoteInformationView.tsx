@@ -1,11 +1,19 @@
 import { useMemo, useState } from "react";
+import { useProjectStore } from "../../store/projectStore";
+import { getSectorConfig } from "../../lib/sectors-config";
 import { NOTE_SECTIONS } from "../../lib/note-information/types";
 import { buildFicheCoherence, buildFicheTexte, checkCoherenceFiche } from "../../lib/note-information/fiche-coherence";
 export default function NoteInformationView() {
-  const [secteur, setSecteur] = useState("Immobilier - Complexe");
-  const [pays, setPays] = useState("Bénin");
+  const info = useProjectStore((s) => s.info);
+  const hypotheses = useProjectStore((s) => s.hypotheses);
+  const investments = useProjectStore((s) => s.investments);
+  const financement = useProjectStore((s) => s.financement);
+  const sectorCode = useProjectStore((s) => s.sectorCode);
+  const sectorVariant = useProjectStore((s) => s.sectorVariant);
   const [sectionActive, setSectionActive] = useState("resume");
-  const fiche = useMemo(() => buildFicheCoherence({ nomProjet: "ACCLANGE SARL", secteur: secteur, variante: "Complexe", pays: pays, ville: "Cotonou", caAnnuel: 479880000, investissementTotal: 1400000000, montantFinancement: 1100000000, dureeMois: 120, differeMois: 12, taux: 7.5, apport: 300000000, triCible: 15 }), [secteur, pays]);
+  const secteurLabel = getSectorConfig(sectorCode).name || sectorCode;
+  const pays = "Bénin";
+  const fiche = useMemo(() => buildFicheCoherence({ nomProjet: info.projectName || "Projet sans nom", secteur: secteurLabel, variante: sectorVariant || info.programmeType || "Standard", pays: pays, ville: info.location || "Cotonou", caAnnuel: (hypotheses.caMensuel || 0) * 12, investissementTotal: investments.reduce((sum, inv) => sum + (inv.cost || 0), 0), montantFinancement: financement.empruntMontant || 0, dureeMois: (financement.empruntDuree || 0) * 12, differeMois: financement.empruntDiffere || 0, taux: financement.empruntTaux || 0, apport: financement.apportCompteCourant || info.capital || 0, triCible: 15 }), [info, hypotheses, investments, financement, sectorCode, sectorVariant, secteurLabel, pays]);
   const erreurs = useMemo(() => checkCoherenceFiche(fiche), [fiche]);
   const section = NOTE_SECTIONS.find((s) => s.id === sectionActive) || NOTE_SECTIONS[0];
   const fmt = (n: number) => n.toLocaleString("fr-FR") + " FCFA";
@@ -13,32 +21,14 @@ export default function NoteInformationView() {
     <div className="p-4 bg-[#F8F9FB] min-h-screen">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-xl font-bold text-[#0F172A]">Note d information - ACCLANGE SARL</h1>
-          <p className="text-sm text-slate-600">Dynamique : Secteur + Pays | Résumé exécutif en étape 1</p>
+          <h1 className="text-xl font-bold text-[#0F172A]">Note d information - {info.projectName || "Projet sans nom"}</h1>
+          <p className="text-sm text-slate-600">Source unique : Infos Générales + autres feuilles | Résumé exécutif en étape 1</p>
         </div>
         <span className="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded">Lot 1 : fondations</span>
       </div>
       <div className="bg-white border rounded p-3 mb-4">
         <div className="flex flex-wrap gap-3 items-end">
-          <label className="text-sm">Secteur
-            <select className="block border rounded px-2 py-1 mt-1" value={secteur} onChange={(e) => setSecteur(e.target.value)}>
-              <option>Immobilier - Complexe</option>
-              <option>Immobilier - Logements</option>
-              <option>Aviculture - Chair</option>
-              <option>Anacarde</option>
-              <option>Restauration</option>
-              <option>Commerce</option>
-            </select>
-          </label>
-          <label className="text-sm">Pays
-            <select className="block border rounded px-2 py-1 mt-1" value={pays} onChange={(e) => setPays(e.target.value)}>
-              <option>Bénin</option>
-              <option>Sénégal</option>
-              <option>Côte d Ivoire</option>
-              <option>Togo</option>
-            </select>
-          </label>
-          <span className="text-sm bg-blue-50 text-blue-800 px-2 py-1 rounded">Contenu recalculé pour {secteur} / {pays}</span>
+          <span className="text-sm bg-blue-50 text-blue-800 px-2 py-1 rounded">Source : Infos Générales + Hypothèses + Investissements + Financement | {secteurLabel} / {pays} | {info.location}</span>
         </div>
         <p className="text-xs text-slate-600 mt-2">Fiche de cohérence : {buildFicheTexte(fiche)}</p>
         <p className="text-xs mt-1">Fiscalité : {fiche.fiscalite}</p>
