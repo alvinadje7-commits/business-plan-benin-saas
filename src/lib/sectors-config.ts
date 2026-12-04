@@ -633,6 +633,52 @@ const IMMOBILIER_VARIANTS: Record<string, SectorVariant> = {
     },
   },
 
+  'logement-social-bot': {
+    key: 'logement-social-bot',
+    icon: '🏠',
+    label: 'Logement social BOT',
+    description: "100 logements fonctionnaires Gboguhé - BOT, 4 tranches de 25, Tranche 1 Gendarmerie",
+    fields: [
+      { key: 'nbF3', label: 'Nombre villas F3', type: 'integer', default: 80, group: 'production', min: 0, max: 500 },
+      { key: 'nbF4', label: 'Nombre villas F4', type: 'integer', default: 20, group: 'production', min: 0, max: 500 },
+      { key: 'loyerF3', label: 'Loyer F3 / mois', type: 'currency', unit: 'FCFA', default: 75000, group: 'commercial' },
+      { key: 'loyerF4', label: 'Loyer F4 / mois', type: 'currency', unit: 'FCFA', default: 95000, group: 'commercial' },
+      { key: 'tauxOccupationBot', label: "Taux d'occupation", type: 'percent', unit: '%', default: 97, group: 'commercial', min: 50, max: 100 },
+      { key: 'coutF3', label: 'Coût construction F3', type: 'currency', unit: 'FCFA', default: 6500000, group: 'charges' },
+      { key: 'coutF4', label: 'Coût construction F4', type: 'currency', unit: 'FCFA', default: 8500000, group: 'charges' },
+      { key: 'dureeBot', label: 'Durée BOT', type: 'integer', unit: 'années', default: 25, group: 'production', min: 10, max: 30 },
+      { key: 'nbTranchesBot', label: 'Nombre tranches', type: 'integer', default: 4, group: 'production', min: 1, max: 6 },
+      { key: 'tranche1Gendarmerie', label: 'Tranche 1 Gendarmerie', type: 'integer', default: 25, group: 'production', min: 0, max: 100 },
+    ],
+    buildHypotheses: (v) => {
+      const loyerMensuelTheo = (v.nbF3 || 80) * (v.loyerF3 || 75000) + (v.nbF4 || 20) * (v.loyerF4 || 95000);
+      const caMensuel = loyerMensuelTheo * ((v.tauxOccupationBot || 97) / 100);
+      const caAnnuel = caMensuel * 12;
+      const masseSal = (v.nbEmployes || 5) * (v.salaireMoyen || 150000) * 12 * (1 + (v.chargesSociales || 20) / 100);
+      return { caMensuel, pctAchats: 5, pctChargesExt: 15, masseSalariale: masseSal, joursStockage: 0, joursClients: 30, joursFournisseurs: 30 };
+    },
+    investmentTemplates: [
+      { label: 'Construction F3 - 80 villas', category: 'Corporel', cost: 520000000, startDate: DEFAULT_INVEST_DATE, duration: 25, mode: 'Linéaire' },
+      { label: 'Construction F4 - 20 villas', category: 'Corporel', cost: 170000000, startDate: DEFAULT_INVEST_DATE, duration: 25, mode: 'Linéaire' },
+      { label: 'VRD internes, clôtures, études, frais intercalaires', category: 'Corporel', cost: 110000000, startDate: DEFAULT_INVEST_DATE, duration: 20, mode: 'Linéaire' },
+    ],
+    chargeRubriques: ['Construction F3', 'Construction F4', 'VRD', 'Maintenance', 'Frais commerciaux', 'Taxes foncières', 'Personnel'],
+    kpisSpecifiques: (v) => {
+      const loyerMensuel = (v.nbF3 || 80) * (v.loyerF3 || 75000) + (v.nbF4 || 20) * (v.loyerF4 || 95000);
+      const caAnnuel = loyerMensuel * 12 * ((v.tauxOccupationBot || 97) / 100);
+      const capex = (v.nbF3 || 80) * (v.coutF3 || 6500000) + (v.nbF4 || 20) * (v.coutF4 || 8500000) + 110000000;
+      const cashFlow = caAnnuel * 0.85;
+      const payback = cashFlow > 0 ? capex / cashFlow : 0;
+      return [
+        { label: 'Loyer mensuel', value: fmt(loyerMensuel), hint: 'FCFA', color: 'accent' },
+        { label: 'CA annuel 97%', value: fmt(caAnnuel), hint: 'FCFA', color: 'accent' },
+        { label: 'CAPEX total', value: fmt(capex), hint: 'FCFA', color: 'primary' },
+        { label: 'Payback simple', value: payback.toFixed(1), hint: 'ans', color: payback <= 12 ? 'accent' : 'amber' },
+      ];
+    },
+  },
+
+
 };
 
 
