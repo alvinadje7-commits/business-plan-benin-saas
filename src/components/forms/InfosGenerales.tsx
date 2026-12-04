@@ -20,6 +20,17 @@ export function InfosGenerales({ onSave }: Props) {
   const info = useProjectStore((s) => s.info);
   const updateInfo = useProjectStore((s) => s.updateInfo);
 
+  // Fiche dynamique par secteur
+  const isImmobilier = info.sectorCode === 'immobilier';
+  const isElevage = info.sectorCode === 'aviculture' || info.sectorCode === 'elevage_autre';
+  const isAgro = ['agriculture', 'anacarde', 'agro_industrie', 'transformation_agro'].includes(info.sectorCode);
+  const titreSection5 = isImmobilier ? "5. Terrain et localisation projet" : isElevage ? "5. Site d'elevage" : isAgro ? "5. Site de production" : "5. Local / Site";
+  const titreSection6 = isImmobilier ? "6. Programme - Composition" : isElevage ? "6. Batiments et cheptel" : isAgro ? "6. Production / Transformation" : "6. Offre / Equipements";
+  const titreSection7 = isImmobilier ? "7. Avancement et calendrier" : isElevage ? "7. Avancement et cycle" : isAgro ? "7. Avancement et saison" : "7. Avancement et mise en service";
+  const labelTerrainAdresse = isImmobilier ? "Adresse exacte du terrain" : isElevage ? "Adresse exacte du site d'elevage" : isAgro ? "Adresse exacte du site de production" : "Adresse exacte du local / site";
+  const labelProgrammeLogements = isImmobilier ? "Logements, nombre, types, surfaces" : isElevage ? "Batiments d'elevage, nombre, capacite, sujets" : isAgro ? "Plantation / Parcelles, superficie, rendement" : "Rayons / Offre, surfaces, produits";
+  const labelProgrammeCommerces = isImmobilier ? "Commerces, surfaces" : isElevage ? "Equipements elevage, abreuvement, alimentation" : isAgro ? "Transformation, capacite, lignes" : "Equipements, materiels";
+
   const update = <K extends keyof GeneralInfo>(key: K, value: GeneralInfo[K]) => {
     updateInfo(key, value);
   };
@@ -319,9 +330,9 @@ export function InfosGenerales({ onSave }: Props) {
       </FormSection>
 
             {/* 5. Terrain et localisation projet */}
-      <FormSection title="5. Terrain et localisation projet" icon="📍">
+      <FormSection title={titreSection5} icon="📍">
         <div className={grid2}>
-          <FormField label="Adresse exacte du terrain">
+          <FormField label={labelTerrainAdresse}>
             <input type="text" value={info.terrainAdresse} onChange={(e) => update('terrainAdresse', e.target.value)} className={inputClass} />
           </FormField>
           <FormField label="Superficie terrain">
@@ -345,14 +356,14 @@ export function InfosGenerales({ onSave }: Props) {
       </FormSection>
 
       {/* 6. Programme - Composition */}
-      <FormSection title="6. Programme - Composition" icon="🏗">
+      <FormSection title={titreSection6} icon="🏗">
         <FormField label="Type de complexe, residentiel, commercial, mixte">
           <input type="text" value={info.programmeType} onChange={(e) => update('programmeType', e.target.value)} className={inputClass} />
         </FormField>
-        <FormField label="Logements, nombre, types, surfaces">
+        <FormField label={labelProgrammeLogements}>
           <textarea rows={2} value={info.programmeLogements} onChange={(e) => update('programmeLogements', e.target.value)} className={inputClass} />
         </FormField>
-        <FormField label="Commerces, surfaces">
+        <FormField label={labelProgrammeCommerces}>
           <textarea rows={2} value={info.programmeCommerces} onChange={(e) => update('programmeCommerces', e.target.value)} className={inputClass} />
         </FormField>
         <div className={grid2}>
@@ -374,7 +385,7 @@ export function InfosGenerales({ onSave }: Props) {
       </FormSection>
 
       {/* 7. Avancement et calendrier */}
-      <FormSection title="7. Avancement et calendrier" icon="📅">
+      <FormSection title={titreSection7} icon="📅">
         <div className={grid2}>
           <FormField label="Permis de construire, obtenu / en cours">
             <input type="text" value={info.permisStatut} onChange={(e) => update('permisStatut', e.target.value)} className={inputClass} />
