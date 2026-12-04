@@ -19,6 +19,7 @@ interface Props {
 export function InfosGenerales({ onSave }: Props) {
   const info = useProjectStore((s) => s.info);
   const updateInfo = useProjectStore((s) => s.updateInfo);
+  const setSelectedSector = useProjectStore((s) => s.setSelectedSector);
 
   // Fiche dynamique par secteur
   const isImmobilier = info.sectorCode === 'immobilier';
@@ -30,6 +31,23 @@ export function InfosGenerales({ onSave }: Props) {
   const labelTerrainAdresse = isImmobilier ? "Adresse exacte du terrain" : isElevage ? "Adresse exacte du site d'elevage" : isAgro ? "Adresse exacte du site de production" : "Adresse exacte du local / site";
   const labelProgrammeLogements = isImmobilier ? "Logements, nombre, types, surfaces" : isElevage ? "Batiments d'elevage, nombre, capacite, sujets" : isAgro ? "Plantation / Parcelles, superficie, rendement" : "Rayons / Offre, surfaces, produits";
   const labelProgrammeCommerces = isImmobilier ? "Commerces, surfaces" : isElevage ? "Equipements elevage, abreuvement, alimentation" : isAgro ? "Transformation, capacite, lignes" : "Equipements, materiels";
+  const labelTerrainSurface = isImmobilier ? "Superficie terrain" : isElevage ? "Superficie site d'elevage" : isAgro ? "Superficie site de production" : "Superficie local / site";
+  const labelTerrainStatut = isImmobilier ? "Statut foncier, TF / ACD, numero" : isElevage ? "Statut foncier, bail, autorisation elevage" : isAgro ? "Statut foncier, titre, bail, superficie exploitee" : "Statut, bail, autorisation";
+  const labelTerrainPrix = isImmobilier ? "Prix acquisition terrain" : isElevage ? "Cout acquisition / amenagement site" : isAgro ? "Cout acquisition / amenagement site" : "Cout acquisition / amenagement local";
+  const labelTerrainPaye = isImmobilier ? "Terrain deja paye, oui / non, montant" : isElevage ? "Site deja paye, oui / non, montant" : isAgro ? "Site deja paye, oui / non, montant" : "Local deja paye, oui / non, montant";
+  const labelTerrainViabilisation = isImmobilier ? "Acces, viabilisation, eau, electricite, route" : isElevage ? "Acces, eau, electricite, cloture, biosecurite" : isAgro ? "Acces, eau, irrigation, electricite, stockage" : "Acces, eau, electricite, equipements";
+  const labelProgrammeType = isImmobilier ? "Type de complexe, residentiel, commercial, mixte" : isElevage ? "Type d'elevage, poulets, pondeuses, autres" : isAgro ? "Type de production, culture, transformation" : "Type d'offre, produits / services";
+  const labelProgrammeBureaux = isImmobilier ? "Bureaux, surfaces" : isElevage ? "Batiments annexes, stockage, bureaux" : isAgro ? "Batiments, hangars, stockage" : "Bureaux, surfaces annexes";
+  const labelProgrammeParking = isImmobilier ? "Parking, nombre de places" : isElevage ? "Capacite, nombre de sujets / lots" : isAgro ? "Capacite, tonnes / ha / lots" : "Capacite, places / couverts / vehicules";
+  const labelProgrammeSurfaceBatie = isImmobilier ? "Surface batie totale" : isElevage ? "Surface batie totale, batiments" : isAgro ? "Surface batie totale, batiments" : "Surface totale, local";
+  const labelProgrammeStanding = isImmobilier ? "Standing, equipements distinctifs" : isElevage ? "Equipements, ventilation, abreuvement" : isAgro ? "Equipements, machines, lignes" : "Equipements distinctifs, standing";
+  const labelPermisStatut = isImmobilier ? "Permis de construire, obtenu / en cours" : isElevage ? "Autorisations, agrement veterinaire, obtenu / en cours" : isAgro ? "Autorisations, agrement, obtenu / en cours" : "Autorisations, licences, obtenu / en cours";
+  const labelPermisDate = isImmobilier ? "Date permis" : "Date autorisation";
+  const labelEtudesStatut = isImmobilier ? "Etudes architecturales, techniques, environnementales" : isElevage ? "Etudes, plan biosecurite, veterinaire" : isAgro ? "Etudes, agronomiques, techniques, environnementales" : "Etudes, techniques, environnementales";
+  const labelTravauxDebut = isImmobilier ? "Debut travaux prevu" : isElevage ? "Debut installation / mise en place prevu" : isAgro ? "Debut campagne / installation prevu" : "Debut mise en service prevu";
+  const labelTravauxDuree = isImmobilier ? "Duree travaux" : isElevage ? "Duree cycle, jours" : isAgro ? "Duree campagne / cycle" : "Duree mise en service";
+  const labelLivraisonPrevue = isImmobilier ? "Livraison prevue" : isElevage ? "Premiere livraison / vente prevue" : isAgro ? "Premiere recolte / livraison prevue" : "Ouverture / livraison prevue";
+  const handleSectorChange = (code: string) => { setSelectedSector(code); };
 
   const update = <K extends keyof GeneralInfo>(key: K, value: GeneralInfo[K]) => {
     updateInfo(key, value);
@@ -98,7 +116,7 @@ export function InfosGenerales({ onSave }: Props) {
           <FormField label="Secteur d'activité" required>
             <select
               value={info.sectorCode}
-              onChange={(e) => update('sectorCode', e.target.value)}
+              onChange={(e) => handleSectorChange(e.target.value)}
               className={inputClass}
             >
               {SECTORS.map((s) => (
@@ -335,29 +353,29 @@ export function InfosGenerales({ onSave }: Props) {
           <FormField label={labelTerrainAdresse}>
             <input type="text" value={info.terrainAdresse} onChange={(e) => update('terrainAdresse', e.target.value)} className={inputClass} />
           </FormField>
-          <FormField label="Superficie terrain">
+          <FormField label={labelTerrainSurface}>
             <input type="text" value={info.terrainSurface} onChange={(e) => update('terrainSurface', e.target.value)} className={inputClass} placeholder="Ex : 1 200 m2" />
           </FormField>
         </div>
-        <FormField label="Statut foncier, TF / ACD, numero">
+        <FormField label={labelTerrainStatut}>
           <input type="text" value={info.terrainStatut} onChange={(e) => update('terrainStatut', e.target.value)} className={inputClass} />
         </FormField>
         <div className={grid2}>
-          <FormField label="Prix acquisition terrain">
+          <FormField label={labelTerrainPrix}>
             <input type="text" value={info.terrainPrix} onChange={(e) => update('terrainPrix', e.target.value)} className={inputClass} />
           </FormField>
-          <FormField label="Terrain deja paye, oui / non, montant">
+          <FormField label={labelTerrainPaye}>
             <input type="text" value={info.terrainPaye} onChange={(e) => update('terrainPaye', e.target.value)} className={inputClass} />
           </FormField>
         </div>
-        <FormField label="Acces, viabilisation, eau, electricite, route">
+        <FormField label={labelTerrainViabilisation}>
           <textarea rows={2} value={info.terrainViabilisation} onChange={(e) => update('terrainViabilisation', e.target.value)} className={inputClass} />
         </FormField>
       </FormSection>
 
       {/* 6. Programme - Composition */}
       <FormSection title={titreSection6} icon="🏗">
-        <FormField label="Type de complexe, residentiel, commercial, mixte">
+        <FormField label={labelProgrammeType}>
           <input type="text" value={info.programmeType} onChange={(e) => update('programmeType', e.target.value)} className={inputClass} />
         </FormField>
         <FormField label={labelProgrammeLogements}>
@@ -367,18 +385,18 @@ export function InfosGenerales({ onSave }: Props) {
           <textarea rows={2} value={info.programmeCommerces} onChange={(e) => update('programmeCommerces', e.target.value)} className={inputClass} />
         </FormField>
         <div className={grid2}>
-          <FormField label="Bureaux, surfaces">
+          <FormField label={labelProgrammeBureaux}>
             <input type="text" value={info.programmeBureaux} onChange={(e) => update('programmeBureaux', e.target.value)} className={inputClass} />
           </FormField>
-          <FormField label="Parking, nombre de places">
+          <FormField label={labelProgrammeParking}>
             <input type="text" value={info.programmeParking} onChange={(e) => update('programmeParking', e.target.value)} className={inputClass} />
           </FormField>
         </div>
         <div className={grid2}>
-          <FormField label="Surface batie totale">
+          <FormField label={labelProgrammeSurfaceBatie}>
             <input type="text" value={info.programmeSurfaceBatie} onChange={(e) => update('programmeSurfaceBatie', e.target.value)} className={inputClass} />
           </FormField>
-          <FormField label="Standing, equipements distinctifs">
+          <FormField label={labelProgrammeStanding}>
             <input type="text" value={info.programmeStanding} onChange={(e) => update('programmeStanding', e.target.value)} className={inputClass} />
           </FormField>
         </div>
@@ -387,26 +405,26 @@ export function InfosGenerales({ onSave }: Props) {
       {/* 7. Avancement et calendrier */}
       <FormSection title={titreSection7} icon="📅">
         <div className={grid2}>
-          <FormField label="Permis de construire, obtenu / en cours">
+          <FormField label={labelPermisStatut}>
             <input type="text" value={info.permisStatut} onChange={(e) => update('permisStatut', e.target.value)} className={inputClass} />
           </FormField>
-          <FormField label="Date permis">
+          <FormField label={labelPermisDate}>
             <input type="text" value={info.permisDate} onChange={(e) => update('permisDate', e.target.value)} className={inputClass} />
           </FormField>
         </div>
-        <FormField label="Etudes architecturales, techniques, environnementales">
+        <FormField label={labelEtudesStatut}>
           <textarea rows={2} value={info.etudesStatut} onChange={(e) => update('etudesStatut', e.target.value)} className={inputClass} />
         </FormField>
         <div className={grid2}>
-          <FormField label="Debut travaux prevu">
+          <FormField label={labelTravauxDebut}>
             <input type="text" value={info.travauxDebut} onChange={(e) => update('travauxDebut', e.target.value)} className={inputClass} />
           </FormField>
-          <FormField label="Duree travaux">
+          <FormField label={labelTravauxDuree}>
             <input type="text" value={info.travauxDuree} onChange={(e) => update('travauxDuree', e.target.value)} className={inputClass} />
           </FormField>
         </div>
         <div className={grid2}>
-          <FormField label="Livraison prevue">
+          <FormField label={labelLivraisonPrevue}>
             <input type="text" value={info.livraisonPrevue} onChange={(e) => update('livraisonPrevue', e.target.value)} className={inputClass} />
           </FormField>
           <FormField label="% avancement actuel">
