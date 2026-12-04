@@ -4,10 +4,12 @@ import {
   DEFAULT_GENERAL_INFO,
   DEFAULT_HYPOTHESES,
   DEFAULT_FINANCEMENT,
+  DEFAULT_MONTAGES_GBOGUHE,
   type GeneralInfo,
   type Hypotheses,
   type Investment,
   type Financement,
+  type MontageFinancement,
 } from '../types/project';
 import { SECTORS, getSectorConfig, getDefaultSectorValues, buildHypothesesForSector, getActiveInvestmentTemplates } from '../lib/sectors-config';
 import type { SalaryLine } from '../lib/charges-salaires';
@@ -63,6 +65,7 @@ interface ProjectState {
   taxLines: TaxLine[];
   investments: Investment[];
   financement: Financement;
+  montages: MontageFinancement[];
   sectorCode: string;
   sectorVariant: string;
   sectorValues: Record<string, number>;
@@ -83,6 +86,7 @@ interface ProjectState {
   addInvestment: (inv: Investment) => void;
   removeInvestment: (id: string) => void;
   updateFinancement: <K extends keyof Financement>(k: K, v: Financement[K]) => void;
+  updateMontage: (id: string, patch: Partial<MontageFinancement>) => void;
   applySectorTemplate: (code: string, variantKey?: string) => void;
   updateSectorValue: (key: string, value: number) => void;
   setSelectedSector: (code: string) => void;
@@ -146,6 +150,7 @@ export const useProjectStore = create<ProjectState>()(
       ],
       investments: buildInvestmentsFromTemplate(INITIAL_SECTOR),
       financement: DEFAULT_FINANCEMENT,
+      montages: DEFAULT_MONTAGES_GBOGUHE,
       sectorCode: INITIAL_SECTOR,
       sectorVariant: getSectorConfig(INITIAL_SECTOR).defaultVariant ?? '',
       sectorValues: INITIAL_VALUES,
@@ -200,6 +205,7 @@ export const useProjectStore = create<ProjectState>()(
         }
         return { financement: nextFin };
       }),
+      updateMontage: (id, patch) => set((s) => ({ montages: (s.montages || []).map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
 
       applySectorTemplate: (code, variantKey) => {
         const sectorCfg = getSectorConfig(code);

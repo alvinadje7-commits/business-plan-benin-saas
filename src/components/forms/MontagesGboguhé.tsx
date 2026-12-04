@@ -9,7 +9,8 @@ import type { MontageFinancement } from '../../types/project';
 import { useSettingsStore } from '../../store/settingsStore';
 
 export function MontagesGboguhé() {
-  const [montages, setMontages] = useState<MontageFinancement[]>(DEFAULT_MONTAGES_GBOGUHE);
+  const montages = useProjectStore((s) => s.montages) ?? DEFAULT_MONTAGES_GBOGUHE;
+  const updateMontage = useProjectStore((s) => s.updateMontage);
   const [activeId, setActiveId] = useState('m2');
   const hypotheses = useProjectStore((s) => s.hypotheses);
   const sectorCode = useProjectStore((s) => s.sectorCode);
@@ -41,7 +42,7 @@ export function MontagesGboguhé() {
   }, [montages, hypotheses, investments, financementBase, sectorCode, tauxActualisation, dureeEtude, productionData]);
 
   const update = (id: string, field: keyof MontageFinancement, value: number) => {
-    setMontages((prev) => prev.map((m) => m.id === id ? { ...m, [field]: value } : m));
+    updateMontage(id, { [field]: value } as Partial<MontageFinancement>);
   };
 
   const active = results.find((r) => r.montage.id === activeId) ?? results[0];
