@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useProjectStore } from '../../store/projectStore';
 import { fmtFCFA } from '../../lib/sig-engine';
 import { SECTORS } from '../../lib/mockup-data';
+import { PAYS_LIST, getVillesPourPays } from '../../lib/pays-villes';
 import { FormSection, FormField, inputClass, grid2 } from './FormSection';
 import {
   LEGAL_FORMS,
@@ -136,16 +137,39 @@ export function InfosGenerales({ onSave }: Props) {
               className={inputClass}
             />
           </FormField>
-          <FormField label="Localisation" required>
+          <FormField label="Pays" required>
             <select
-              value={info.location}
-              onChange={(e) => update('location', e.target.value)}
+              value={info.pays || 'Bénin'}
+              onChange={(e) => {
+                const pays = e.target.value;
+                update('pays', pays);
+                const villes = getVillesPourPays(pays);
+                if (villes.length > 0) update('location', villes[0]);
+              }}
               className={inputClass}
             >
-              {BENIN_CITIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
+              {PAYS_LIST.map((p) => (
+                <option key={p} value={p}>{p}</option>
               ))}
             </select>
+          </FormField>
+          <FormField label="Ville / Localisation" required>
+            <select
+              value={getVillesPourPays(info.pays || 'Bénin').includes(info.location) ? info.location : 'Autre ville...'}
+              onChange={(e) => {
+                if (e.target.value === 'Autre ville...') { update('location', ''); return; }
+                update('location', e.target.value);
+              }}
+              className={inputClass}
+            >
+              {getVillesPourPays(info.pays || 'Bénin').map((v) => (
+                <option key={v} value={v}>{v}</option>
+              ))}
+              <option value="Autre ville...">Autre ville... - saisir</option>
+            </select>
+            {!getVillesPourPays(info.pays || 'Bénin').includes(info.location) && (
+              <input type="text" value={info.location} onChange={(e) => update('location', e.target.value)} placeholder="Saisis ta ville - ex : Gboguhé" className={inputClass + ' mt-2'} />
+            )}
           </FormField>
         </div>
         <FormField label="Résumé exécutif" hint="200 mots maximum - qui, quoi, combien, où, quand">

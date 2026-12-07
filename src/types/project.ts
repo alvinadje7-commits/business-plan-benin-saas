@@ -17,6 +17,7 @@ export interface GeneralInfo {
   sectorCode: string;
   startDate: string;       // ISO yyyy-mm-dd
   location: string;
+  pays: string;
   summary: string;
 
   // 2. Porteur / Promoteur
@@ -127,6 +128,7 @@ export const DEFAULT_GENERAL_INFO: GeneralInfo = {
   sectorCode: 'aviculture',
   startDate: new Date().toISOString().slice(0, 10),
   location: 'Cotonou',
+  pays: 'Bénin',
   summary: '',
   promoterName: '',
   birthDate: '',
