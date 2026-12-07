@@ -24,17 +24,17 @@ import { useSettingsStore } from '../store/settingsStore';
 type View = 'objectif' | 'dashboard' | 'projects' | 'assistant' | 'financial' | 'montages' | 'scenarios' | 'note' | 'exports' | 'share' | 'settings';
 
 const NAV_ITEMS: { id: View; label: string; icon: string; count?: number }[] = [
-  { id: 'objectif', label: 'Objectif TRI', icon: '🎯' },
-  { id: 'dashboard', label: 'Tableau de bord', icon: '📊' },
-  { id: 'projects', label: 'Projets', icon: '📁' },
-  { id: 'assistant', label: 'Assistant Business Plan', icon: '🧭' },
-  { id: 'financial', label: 'États financiers', icon: '📑' },
-  { id: 'montages', label: 'Montages', icon: '🏗' },
-  { id: 'scenarios', label: 'Scénarios', icon: '🔀' },
-  { id: 'note', label: 'Note d information', icon: '📝' },
-  { id: 'exports', label: 'Exports PDF/Excel', icon: '📤' },
-  { id: 'share', label: 'Partage & Banques', icon: '🔗' },
-  { id: 'settings', label: 'Paramètres', icon: '⚙️' },
+  { id: 'projects', label: '1. Projets', icon: '📁' },
+  { id: 'assistant', label: '2. Assistant Business Plan', icon: '🧭' },
+  { id: 'montages', label: '3. Montages', icon: '🏗' },
+  { id: 'objectif', label: '4. Objectif TRI', icon: '🎯' },
+  { id: 'scenarios', label: '5. Scénarios', icon: '🔀' },
+  { id: 'financial', label: '6. États financiers', icon: '📑' },
+  { id: 'dashboard', label: '7. Tableau de bord', icon: '📊' },
+  { id: 'note', label: '8. Note d information', icon: '📝' },
+  { id: 'exports', label: '9. Exports PDF/Excel', icon: '📤' },
+  { id: 'share', label: '10. Partage & Banques', icon: '🔗' },
+  { id: 'settings', label: '11. Paramètres', icon: '⚙' },
 ];
 
 const STEPS = [
@@ -323,6 +323,30 @@ export default function App() {
             </div>
           )}
         </main>
+        {/* Navigation séquentielle - chaque onglet fini -> suivant */}
+        <footer className="px-3 lg:px-5 pb-4 flex items-center justify-between gap-2">
+          <button
+            onClick={() => {
+              const order: View[] = ['projects','assistant','montages','objectif','scenarios','financial','dashboard','note','exports','share','settings'];
+              const idx = order.indexOf(view);
+              if (view === 'assistant' && step > 1) { setStep(step - 1); return; }
+              if (idx > 0) setView(order[idx - 1]);
+            }}
+            disabled={view === 'projects' && step === 1}
+            className="px-3 py-2 rounded-lg border bg-white text-sm font-medium disabled:opacity-40"
+          >← Précédent</button>
+          <span className="text- text-slate-500">Étape {['projects','assistant','montages','objectif','scenarios','financial','dashboard','note','exports','share','settings'].indexOf(view) + 1} / 11 - Finis cet onglet, puis passe au suivant</span>
+          <button
+            onClick={() => {
+              const order: View[] = ['projects','assistant','montages','objectif','scenarios','financial','dashboard','note','exports','share','settings'];
+              const idx = order.indexOf(view);
+              if (view === 'assistant' && step < 6) { setStep(step + 1); return; }
+              if (idx >= 0 && idx < order.length - 1) setView(order[idx + 1]);
+            }}
+            disabled={view === 'settings'}
+            className="px-4 py-2 rounded-lg bg-[#0F172A] text-white text-sm font-semibold disabled:opacity-40"
+          >Étape suivante →</button>
+        </footer>
       </div>
     </div>
   );
