@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useDureeEtude } from '../../hooks/useDureeEtude';
 import { useProjectStore } from "../../store/projectStore";
 import { useProductionModel } from '../../hooks/useProductionModel';
@@ -15,7 +15,8 @@ export function MontagesGboguhé() {
   const info = useProjectStore((s) => s.info);
   const sectorVariant = useProjectStore((s) => s.sectorVariant);
   const [activeId, setActiveId] = useState('m2');
-  const [principalId, setPrincipalId] = useState('m2');
+  const principalId = useProjectStore((s: any) => s.principalMontageId) ?? 'm2';
+  const setPrincipalId = useProjectStore((s: any) => s.setPrincipalMontageId);
   const hypotheses = useProjectStore((s) => s.hypotheses);
   const sectorCode = useProjectStore((s) => s.sectorCode);
   const prod = useProductionModel();
@@ -29,6 +30,24 @@ export function MontagesGboguhé() {
   const investments = useProjectStore((s) => s.investments);
   const dureeEtude = useDureeEtude();
   const financementBase = useProjectStore((s) => s.financement);
+  const principalMontage = (montages || []).find((m) => m.id === principalId);
+  const syncRef = useRef(false);
+  useEffect(() => {
+    if (!principalMontage) return;
+    if (syncRef.current) { syncRef.current = false; return; }
+    const fields = ['apportCompteCourant', 'subventions', 'empruntMontant', 'empruntTaux', 'empruntDuree', 'empruntDiffere'] as const;
+    let changed = false;
+    for (const f of fields) {
+      if ((financementBase as any)[f] !== (principalMontage as any)[f]) { changed = true; break; }
+    }
+    if (!changed) return;
+    syncRef.current = true;
+    for (const f of fields) {
+      if ((financementBase as any)[f] !== (principalMontage as any)[f]) {
+        updateFinancement(f as any, (principalMontage as any)[f]);
+      }
+    }
+  }, [principalMontage?.apportCompteCourant, principalMontage?.subventions, principalMontage?.empruntMontant, principalMontage?.empruntTaux, principalMontage?.empruntDuree, principalMontage?.empruntDiffere, principalId]);
 
   const totalInvest = useMemo(() => (investments || []).reduce((sum: number, inv: any) => sum + (inv.cost || 0), 0), [investments]);
 
@@ -54,12 +73,7 @@ export function MontagesGboguhé() {
   const useAsPrincipal = (m: MontageFinancement) => {
     setPrincipalId(m.id);
     setActiveId(m.id);
-    updateFinancement('apportCompteCourant', m.apportCompteCourant);
-    updateFinancement('subventions', m.subventions);
-    updateFinancement('empruntMontant', m.empruntMontant);
-    updateFinancement('empruntTaux', m.empruntTaux);
-    updateFinancement('empruntDuree', m.empruntDuree);
-    updateFinancement('empruntDiffere', m.empruntDiffere);
+    // La copie vers Financement est faite par l'effet de synchro ci-dessus
   };
 
   const goNext = () => {

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { FormSection, FormField, inputClass } from './FormSection';
 import { computeLoanSchedule, computeDSCR, fmtFCFA } from '../../lib/financing-engine';
 import { computeSIG } from '../../lib/sig-engine';
@@ -14,6 +14,27 @@ interface Props {
 export function FinancementCard({ onValidate }: Props) {
   const f = useProjectStore((s) => s.financement);
   const update = useProjectStore((s) => s.updateFinancement);
+  const montages = useProjectStore((s: any) => s.montages);
+  const principalId = useProjectStore((s: any) => s.principalMontageId) ?? 'm2';
+  const updateMontage = useProjectStore((s: any) => s.updateMontage);
+  const syncRef = useRef(false);
+  const principalMontage = (montages || []).find((m: any) => m.id === principalId);
+  useEffect(() => {
+    if (!principalMontage) return;
+    if (syncRef.current) { syncRef.current = false; return; }
+    const fields = ['apportCompteCourant', 'subventions', 'empruntMontant', 'empruntTaux', 'empruntDuree', 'empruntDiffere'] as const;
+    let changed = false;
+    for (const fld of fields) {
+      if ((f as any)[fld] !== (principalMontage as any)[fld]) { changed = true; break; }
+    }
+    if (!changed) return;
+    syncRef.current = true;
+    const patch: any = {};
+    for (const fld of fields) {
+      if ((f as any)[fld] !== (principalMontage as any)[fld]) patch[fld] = (f as any)[fld];
+    }
+    updateMontage(principalId, patch);
+  }, [f.apportCompteCourant, f.subventions, f.empruntMontant, f.empruntTaux, f.empruntDuree, f.empruntDiffere, principalId]);
   const hypotheses = useProjectStore((s) => s.hypotheses);
   const investments = useProjectStore((s) => s.investments);
 

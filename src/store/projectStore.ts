@@ -67,6 +67,7 @@ interface ProjectState {
   investments: Investment[];
   financement: Financement;
   montages: MontageFinancement[];
+  principalMontageId: string;
   sectorCode: string;
   sectorVariant: string;
   sectorValues: Record<string, number>;
@@ -89,6 +90,7 @@ interface ProjectState {
   updateFinancement: <K extends keyof Financement>(k: K, v: Financement[K]) => void;
   resetMontages: () => void;
   updateMontage: (id: string, patch: Partial<MontageFinancement>) => void;
+  setPrincipalMontageId: (id: string) => void;
   applySectorTemplate: (code: string, variantKey?: string) => void;
   updateSectorValue: (key: string, value: number) => void;
   setSelectedSector: (code: string) => void;
@@ -153,6 +155,7 @@ export const useProjectStore = create<ProjectState>()(
       investments: buildInvestmentsFromTemplate(INITIAL_SECTOR),
       financement: DEFAULT_FINANCEMENT,
       montages: DEFAULT_MONTAGES_GBOGUHE,
+      principalMontageId: 'm2',
       sectorCode: INITIAL_SECTOR,
       sectorVariant: getSectorConfig(INITIAL_SECTOR).defaultVariant ?? '',
       sectorValues: INITIAL_VALUES,
@@ -212,6 +215,7 @@ export const useProjectStore = create<ProjectState>()(
         return { montages: buildDefaultMontages(total, s.sectorCode, s.sectorVariant) };
       }),
       updateMontage: (id, patch) => set((s) => ({ montages: (s.montages || []).map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
+      setPrincipalMontageId: (id) => set({ principalMontageId: id }),
 
       applySectorTemplate: (code, variantKey) => {
         const sectorCfg = getSectorConfig(code);
