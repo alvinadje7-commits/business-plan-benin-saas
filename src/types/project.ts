@@ -312,6 +312,28 @@ export const DEFAULT_MONTAGES_GBOGUHE: MontageFinancement[] = [
   { id: 'm3', label: 'Montage 3 - Institutionnels long terme', description: 'Sponsor 20% minimum + institutionnels, quasi-fonds propres', apportCompteCourant: 800000000, subventions: 0, empruntMontant: 0, empruntTaux: 6, empruntDuree: 20, empruntDiffere: 12 },
 ];
 
+
+// Montages standard par projet - pas uniquement Gboguhé
+// Si investissementTotal <= 0, on utilise 800 M comme fallback Gboguhé
+export function buildDefaultMontages(investissementTotal: number, sectorCode?: string, sectorVariant?: string): MontageFinancement[] {
+  const total = investissementTotal > 0 ? investissementTotal : 800000000;
+  const isGboguhé = sectorCode === 'immobilier' && (sectorVariant === 'logement-social-bot' || sectorVariant === 'logement-social');
+  if (isGboguhé) return DEFAULT_MONTAGES_GBOGUHE.map((m) => ({ ...m }));
+  const isDistribution = sectorCode === 'distribution-supermarche';
+  if (isDistribution) {
+    return [
+      { id: 'm1', label: 'Montage 1 - Fonds propres', description: '100% fonds propres, ouverture progressive magasin par magasin', apportCompteCourant: total, subventions: 0, empruntMontant: 0, empruntTaux: 0, empruntDuree: 0, empruntDiffere: 0, triCible: 15 },
+      { id: 'm2', label: 'Montage 2 - Mixte Dette + Subvention', description: '50% fonds propres, 40% dette, 10% subvention', apportCompteCourant: Math.round(total * 0.5), subventions: Math.round(total * 0.1), empruntMontant: Math.round(total * 0.4), empruntTaux: 9, empruntDuree: 7, empruntDiffere: 6, triCible: 15 },
+      { id: 'm3', label: 'Montage 3 - Dette long terme', description: '20% fonds propres + 80% dette long terme', apportCompteCourant: Math.round(total * 0.2), subventions: 0, empruntMontant: Math.round(total * 0.8), empruntTaux: 7.5, empruntDuree: 10, empruntDiffere: 12, triCible: 15 },
+    ];
+  }
+  return [
+    { id: 'm1', label: 'Montage 1 - Fonds propres', description: '100% fonds propres, sans dette', apportCompteCourant: total, subventions: 0, empruntMontant: 0, empruntTaux: 0, empruntDuree: 0, empruntDiffere: 0, triCible: 15 },
+    { id: 'm2', label: 'Montage 2 - Mixte', description: '50% fonds propres, 40% dette, 10% subvention', apportCompteCourant: Math.round(total * 0.5), subventions: Math.round(total * 0.1), empruntMontant: Math.round(total * 0.4), empruntTaux: 9, empruntDuree: 10, empruntDiffere: 12, triCible: 15 },
+    { id: 'm3', label: 'Montage 3 - Institutionnels long terme', description: '20% fonds propres + 80% dette / institutionnels', apportCompteCourant: Math.round(total * 0.2), subventions: 0, empruntMontant: Math.round(total * 0.8), empruntTaux: 6, empruntDuree: 15, empruntDiffere: 12, triCible: 15 },
+  ];
+}
+
 export interface LoanYear {
   annee: number;
   capitalDebut: number;

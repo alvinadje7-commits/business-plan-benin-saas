@@ -5,6 +5,7 @@ import {
   DEFAULT_HYPOTHESES,
   DEFAULT_FINANCEMENT,
   DEFAULT_MONTAGES_GBOGUHE,
+  buildDefaultMontages,
   type GeneralInfo,
   type Hypotheses,
   type Investment,
@@ -86,6 +87,7 @@ interface ProjectState {
   addInvestment: (inv: Investment) => void;
   removeInvestment: (id: string) => void;
   updateFinancement: <K extends keyof Financement>(k: K, v: Financement[K]) => void;
+  resetMontages: () => void;
   updateMontage: (id: string, patch: Partial<MontageFinancement>) => void;
   applySectorTemplate: (code: string, variantKey?: string) => void;
   updateSectorValue: (key: string, value: number) => void;
@@ -205,6 +207,10 @@ export const useProjectStore = create<ProjectState>()(
         }
         return { financement: nextFin };
       }),
+      resetMontages: () => set((s) => {
+        const total = (s.investments || []).reduce((sum: number, inv: any) => sum + (inv.cost || 0), 0);
+        return { montages: buildDefaultMontages(total, s.sectorCode, s.sectorVariant) };
+      }),
       updateMontage: (id, patch) => set((s) => ({ montages: (s.montages || []).map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
 
       applySectorTemplate: (code, variantKey) => {
@@ -263,6 +269,7 @@ export const useProjectStore = create<ProjectState>()(
               sectorCode: state.sectorCode,
               sectorVariant: state.sectorVariant,
               sectorValues: state.sectorValues,
+              montages: state.montages,
             },
           };
 
@@ -322,6 +329,7 @@ export const useProjectStore = create<ProjectState>()(
             sectorCode: d.sectorCode || proj.sector || s.sectorCode,
             sectorVariant: (d as any).sectorVariant || (d.sectorCode ? (getSectorConfig(d.sectorCode).defaultVariant ?? '') : s.sectorVariant),
             sectorValues: d.sectorValues || s.sectorValues,
+            montages: (d as any).montages || s.montages,
             isLoading: false,
             lastSavedAt: proj.updated_at || proj.created_at || null,
           }));

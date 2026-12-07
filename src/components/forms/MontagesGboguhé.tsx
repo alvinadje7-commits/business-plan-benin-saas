@@ -11,6 +11,9 @@ import { useSettingsStore } from '../../store/settingsStore';
 export function MontagesGboguhé() {
   const montages = useProjectStore((s) => s.montages) ?? DEFAULT_MONTAGES_GBOGUHE;
   const updateMontage = useProjectStore((s) => s.updateMontage);
+  const resetMontages = useProjectStore((s: any) => s.resetMontages);
+  const info = useProjectStore((s) => s.info);
+  const sectorVariant = useProjectStore((s) => s.sectorVariant);
   const [activeId, setActiveId] = useState('m2');
   const hypotheses = useProjectStore((s) => s.hypotheses);
   const sectorCode = useProjectStore((s) => s.sectorCode);
@@ -57,8 +60,9 @@ export function MontagesGboguhé() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-slate-900">3 Montages - Chacun avec ses propres indicateurs</h2>
-        <p className="text-sm text-slate-500 mt-1">Même Hypothèses et Investissements, Financement différent par montage. Modifie un montage, seul ce montage recalcule.</p>
+        <h2 className="text-xl font-semibold text-slate-900">3 Montages - {info.projectName || "Projet"} - Chacun avec ses propres indicateurs</h2>
+        <p className="text-sm text-slate-500 mt-1">Même Hypothèses et Investissements, Financement différent par montage. Modifie un montage, seul ce montage recalcule. Montages standard pour chaque projet - Gboguhé, Benin Petro, ou autre - montants adaptés à ton investissement total. Sauvegardés par projet.</p>
+      <div className="flex gap-2 mt-2 flex-wrap"><button onClick={() => { if (confirm("Réinitialiser les 3 montages pour ce projet ? Tes modifications seront remplacées par les montages standards adaptés à ce projet.")) resetMontages(); }} className="px-3 py-1.5 rounded-lg border text-xs font-medium bg-white hover:bg-slate-50">Réinitialiser les montages pour ce projet</button><span className="text- text-slate-500 self-center">Projet : {info.projectName} - Secteur : {sectorCode} {sectorVariant ? `- Variante : ${sectorVariant}` : ""} - Pays : {(info as any).pays || "Bénin"} - Ville : {info.location}</span></div>
       </div>
       <div className="flex gap-2 flex-wrap">
         {montages.map((m) => (
