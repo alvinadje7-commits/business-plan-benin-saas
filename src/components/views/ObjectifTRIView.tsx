@@ -5,6 +5,7 @@ import { computeFinancialResult, fmtFCFA } from '../../lib/financial-statements-
 import { computeLevers, type LeverResult } from '../../lib/goal-seek';
 import { getSectorBenchmark, getBenchmarkSource } from '../../lib/sector-benchmarks';
 import { getSectorConfig } from '../../lib/sectors-config';
+import { getPaysFiscal } from '../../lib/pays-fiscal';
 import { useProductionModel } from '../../hooks/useProductionModel';
 import { useSettingsStore } from '../../store/settingsStore';
 
@@ -239,8 +240,9 @@ export function ObjectifTRIView() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
             <div className="bg-slate-50 rounded-xl p-3.5"><div className="text- text-slate-500">Pays repère</div><div className="font-bold text-[#0F172A] mt-0.5">{displayPays}{displayPays !== paysNom ? ' - repère' : ''}</div><div className="text- text-slate-600 mt-1">{displayPays === paysNom ? 'Pays de ton projet' : 'Repère comparatif, ton projet reste en ' + paysNom}</div></div>
             <div className="bg-slate-50 rounded-xl p-3.5"><div className="text- text-slate-500">TRI réaliste - {sectorConfig.name}</div><div className="font-bold text-[#0F172A] mt-0.5">{benchmark.triCibleRealiste.min}-{benchmark.triCibleRealiste.max} %</div><div className="text- text-slate-600 mt-1">Ambitieux : {benchmark.triCibleAmbitieux.min}-{benchmark.triCibleAmbitieux.max} %</div></div>
-            <div className="bg-slate-50 rounded-xl p-3.5"><div className="text- text-slate-500">Taux d'actualisation conseillé</div><div className="font-bold text-[#0F172A] mt-0.5">{tauxActualisation} %</div><div className="text- text-slate-600 mt-1">Un TRI de {triCibleAffichee}% est cohérent pour {paysNom}.</div></div>
+            <div className="bg-slate-50 rounded-xl p-3.5"><div className="text- text-slate-500">Prime de risque - {displayPays}</div><div className="font-bold text-[#0F172A] mt-0.5">+{getPaysFiscal(displayPays).primeRisque} pts</div><div className="text- text-slate-600 mt-1">Taux conseillé {getPaysFiscal(displayPays).tauxActualisationConseille} % - ton taux actuel {tauxActualisation} %</div></div>
           </div>
+          <p className="text- text-slate-700 mt-3 bg-blue-50 rounded-xl p-3">Pour {displayPays} : prime de risque +{getPaysFiscal(displayPays).primeRisque} pts, taux d'actualisation conseillé {getPaysFiscal(displayPays).tauxActualisationConseille} %. Un TRI de {triCibleAffichee}% {triCibleAffichee >= getPaysFiscal(displayPays).tauxActualisationConseille + 3 ? 'est cohérent - il couvre la prime de risque.' : 'est juste - il couvre à peine la prime de risque, vise au moins ' + (getPaysFiscal(displayPays).tauxActualisationConseille + 3) + '%.'}</p>
           {benchmark.note && (<p className="text- text-slate-700 mt-3 bg-blue-50 rounded-xl p-3">{benchmark.note}</p>)}
           <div className="flex items-center gap-2 flex-wrap mt-3"><button type="button" onClick={applyBenchmarks} className="px-3 py-2 rounded-lg text- font-semibold bg-[#2563EB] text-white hover:bg-blue-700">Appliquer les standards {sectorConfig.name}</button>{appliedKey === 'benchmarks' && (<span className="text- text-emerald-700 font-medium">Standards appliqués - modifiables dans Hypothèses</span>)}<span className="text- text-slate-500 italic">{benchmarkSource}</span></div>
         </div>
