@@ -303,11 +303,12 @@ export interface MontageFinancement {
   empruntTaux: number;
   empruntDuree: number;
   empruntDiffere: number;
+  triCible?: number;
 }
 
 export const DEFAULT_MONTAGES_GBOGUHE: MontageFinancement[] = [
-  { id: 'm1', label: 'Montage 1 - Fonds propres phasage', description: '100% fonds propres, tranche par tranche, levee initiale 200 M', apportCompteCourant: 800000000, subventions: 0, empruntMontant: 0, empruntTaux: 0, empruntDuree: 0, empruntDiffere: 0 },
-  { id: 'm2', label: 'Montage 2 - Fonds propres + Dette + Subvention', description: '50% fonds propres, 40% dette, 10% subvention climat', apportCompteCourant: 400000000, subventions: 80000000, empruntMontant: 320000000, empruntTaux: 9, empruntDuree: 14, empruntDiffere: 12 },
+  { id: 'm1', label: 'Montage 1 - Fonds propres phasage', description: '100% fonds propres, tranche par tranche, levee initiale 200 M', apportCompteCourant: 800000000, subventions: 0, empruntMontant: 0, empruntTaux: 0, empruntDuree: 0, empruntDiffere: 0, triCible: 15 },
+  { id: 'm2', label: 'Montage 2 - Fonds propres + Dette + Subvention', description: '50% fonds propres, 40% dette, 10% subvention climat', apportCompteCourant: 400000000, subventions: 80000000, empruntMontant: 320000000, empruntTaux: 9, empruntDuree: 14, empruntDiffere: 12, triCible: 15 },
   { id: 'm3', label: 'Montage 3 - Institutionnels long terme', description: 'Sponsor 20% minimum + institutionnels, quasi-fonds propres', apportCompteCourant: 800000000, subventions: 0, empruntMontant: 0, empruntTaux: 6, empruntDuree: 20, empruntDiffere: 12 },
 ];
 

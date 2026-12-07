@@ -14,6 +14,7 @@ export interface AppSettings {
   tauxCNSS: number;
   tauxActualisation: number;
   dureeEtude: number;
+  triCible: number;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -26,6 +27,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   tauxCNSS: 20,
   tauxActualisation: 6,
   dureeEtude: 7,
+  triCible: 15,
 };
 
 const STORAGE_KEY = 'bpb-settings';

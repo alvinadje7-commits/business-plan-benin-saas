@@ -11,6 +11,7 @@ import Risques from "./Risques";
 import Projections from "./Projections";
 import TermesConditions from "./TermesConditions";
 import { NOTE_SECTIONS } from "../../lib/note-information/types";
+import { useSettingsStore } from "../../store/settingsStore";
 import { buildFicheCoherence, buildFicheTexte, checkCoherenceFiche } from "../../lib/note-information/fiche-coherence";
 export default function NoteInformationView() {
   const info = useProjectStore((s) => s.info);
@@ -20,9 +21,11 @@ export default function NoteInformationView() {
   const sectorCode = useProjectStore((s) => s.sectorCode);
   const sectorVariant = useProjectStore((s) => s.sectorVariant);
   const [sectionActive, setSectionActive] = useState("resume");
+  const triCibleGlobal = useSettingsStore((s: any) => (s as any).triCible ?? 15);
+  const montages = useProjectStore((s) => (s as any).montages || []);
   const secteurLabel = getSectorConfig(sectorCode).name || sectorCode;
   const pays = (info as any).pays || "Bénin";
-  const fiche = useMemo(() => buildFicheCoherence({ nomProjet: info.projectName || "Projet sans nom", secteur: secteurLabel, variante: sectorVariant || info.programmeType || "Standard", pays: pays, ville: info.location || "Cotonou", caAnnuel: (hypotheses.caMensuel || 0) * 12, investissementTotal: investments.reduce((sum, inv) => sum + (inv.cost || 0), 0), montantFinancement: financement.empruntMontant || 0, dureeMois: (financement.empruntDuree || 0) * 12, differeMois: financement.empruntDiffere || 0, taux: financement.empruntTaux || 0, apport: financement.apportCompteCourant || info.capital || 0, triCible: 15 }), [info, hypotheses, investments, financement, sectorCode, sectorVariant, secteurLabel, pays]);
+  const fiche = useMemo(() => buildFicheCoherence({ nomProjet: info.projectName || "Projet sans nom", secteur: secteurLabel, variante: sectorVariant || info.programmeType || "Standard", pays: pays, ville: info.location || "Cotonou", caAnnuel: (hypotheses.caMensuel || 0) * 12, investissementTotal: investments.reduce((sum, inv) => sum + (inv.cost || 0), 0), montantFinancement: financement.empruntMontant || 0, dureeMois: (financement.empruntDuree || 0) * 12, differeMois: financement.empruntDiffere || 0, taux: financement.empruntTaux || 0, apport: financement.apportCompteCourant || info.capital || 0, triCible: triCibleGlobal }), [info, hypotheses, investments, financement, sectorCode, sectorVariant, secteurLabel, pays, triCibleGlobal]);
   const erreurs = useMemo(() => checkCoherenceFiche(fiche), [fiche]);
   const section = NOTE_SECTIONS.find((s) => s.id === sectionActive) || NOTE_SECTIONS[0];
   const fmt = (n: number) => n.toLocaleString("fr-FR") + " FCFA";
@@ -38,6 +41,21 @@ export default function NoteInformationView() {
       <div className="bg-white border rounded p-3 mb-4">
         <div className="flex flex-wrap gap-3 items-end">
           <span className="text-sm bg-blue-50 text-blue-800 px-2 py-1 rounded">Source : Infos Générales + Hypothèses + Investissements + Financement | {secteurLabel} / {pays} | {info.location}</span>
+      {montages.length > 0 && (
+        <div className="bg-violet-50 border border-violet-200 rounded p-3 mt-3">
+          <h3 className="text-sm font-semibold text-violet-900">🎯 TRI - Cohérence avec l'onglet TRI (D)</h3>
+          <p className="text- text-violet-700">TRI cible global (onglet TRI) : <b>{triCibleGlobal} %</b> - C'est le même chiffre que dans l'onglet TRI. La fiche de cohérence utilise ce TRI, pas un 15 en dur.</p>
+          <div className="grid md:grid-cols-3 gap-2 mt-2">
+            {montages.map((m: any) => (
+              <div key={m.id} className="bg-white border rounded p-2 text-">
+                <div className="font-semibold">{m.label}</div>
+                <div>TRI cible montage : <b>{m.triCible ?? 15} %</b></div>
+                <div>Financement : Apport {fmt(m.apportCompteCourant)} · Dette {fmt(m.empruntMontant)} {m.empruntMontant > 0 ? `à ${m.empruntTaux}% / ${m.empruntDuree} ans` : ''}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
         </div>
         <p className="text-xs text-slate-600 mt-2">Fiche de cohérence : {buildFicheTexte(fiche)}</p>
         <p className="text-xs mt-1">Fiscalité : {fiche.fiscalite}</p>

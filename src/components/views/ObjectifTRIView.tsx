@@ -33,10 +33,14 @@ export function ObjectifTRIView() {
   const updateHypothese = useProjectStore((s) => s.updateHypothese);
   const updateFinancement = useProjectStore((s) => s.updateFinancement);
   const updateInvestment = useProjectStore((s) => s.updateInvestment);
+  const montages = useProjectStore((s) => s.montages || []);
+  const updateMontage = useProjectStore((s) => s.updateMontage);
+  const triCibleGlobal = useSettingsStore((st: any) => (st as any).triCible ?? 15);
   const sectorConfig = getSectorConfig(sectorCode);
   const benchmark = getSectorBenchmark(sectorCode);
 
-  const [targetTRIRaw, setTargetTRIRaw] = useState(15);
+  const [targetTRIRaw, setTargetTRIRaw] = useState(triCibleGlobal);
+  useEffect(() => { setTargetTRIRaw(triCibleGlobal); }, [triCibleGlobal]);
   const [validatedTRI, setValidatedTRI] = useState<number | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
   const [appliedKey, setAppliedKey] = useState<string | null>(null);
@@ -146,6 +150,41 @@ export function ObjectifTRIView() {
           Taux {tauxActualisation} % · Horizon {horizon} ans
         </span>
       </div>
+
+      {/* TRI par montage - Gboguhé / A */}
+      {montages.length > 0 && (
+        <div className="rounded-xl border-2 border-violet-200 bg-violet-50 p-4">
+          <h3 className="text-sm font-semibold text-violet-900 mb-1">🏗️ TRI par montage - chaque montage a son propre TRI</h3>
+          <p className="text- text-violet-700 mb-3">Chaque montage utilise le même projet (CA, charges, investissements) mais son propre financement. Le TRI calculé est donc différent par montage. Modifie le TRI cible par montage, il est sauvegardé.</p>
+          <div className="grid md:grid-cols-3 gap-3">
+            {montages.map((m: any) => {
+              const finM = { ...financement, apportCompteCourant: m.apportCompteCourant, subventions: m.subventions, empruntMontant: m.empruntMontant, empruntTaux: m.empruntTaux, empruntDuree: m.empruntDuree, empruntDiffere: m.empruntDiffere };
+              let triM = NaN;
+              try { triM = computeFinancialResult(hypotheses, investments, finM as any, sectorCode, taux, horizon, productionData).kpis.tri; } catch {}
+              const cibleM = m.triCible ?? 15;
+              const gapM = Number.isFinite(triM) ? cibleM - triM : NaN;
+              const verdictM = !Number.isFinite(triM) ? '⚠ Non calculable' : triM >= cibleM - 0.01 ? '✅ Déjà atteint' : triM >= cibleM - 3 ? '🟢 Réaliste - proche' : triM >= cibleM - 8 ? '🟡 À justifier' : '🔴 Difficile';
+              const isPrincipal = financement.empruntMontant === m.empruntMontant && financement.apportCompteCourant === m.apportCompteCourant;
+              return (
+                <div key={m.id} className="bg-white border rounded-xl p-3">
+                  <div className="font-semibold text-sm">{m.label}</div>
+                  <div className="text- text-slate-500 mb-2">{m.description}</div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <label className="text-">TRI cible</label>
+                    <input type="number" step="0.5" min={0} max={200} value={cibleM} onChange={(e) => updateMontage(m.id, { triCible: Number(e.target.value) })} className="w-20 px-2 py-1 rounded border text-sm font-semibold" />
+                    <span className="text-">%</span>
+                  </div>
+                  <div className="text-sm">TRI calculé : <b>{Number.isFinite(triM) ? triM.toFixed(2) + ' %' : '⚠ Non calculable'}</b></div>
+                  <div className="text- mt-1">{verdictM}{Number.isFinite(gapM) && gapM > 0.01 ? ` - Manque ${gapM.toFixed(2)} pts` : Number.isFinite(gapM) && gapM <= -0.01 ? ` - Dépasse de ${(-gapM).toFixed(2)} pts` : ''}</div>
+                  <div className="text- text-slate-500 mt-1">Financement : Apport {fmtFCFA(m.apportCompteCourant)} · Dette {fmtFCFA(m.empruntMontant)} {m.empruntMontant > 0 ? `à ${m.empruntTaux}% / ${m.empruntDuree} ans` : ''} · Subv. {fmtFCFA(m.subventions)}</div>
+                  <button type="button" onClick={() => { updateFinancement('apportCompteCourant', m.apportCompteCourant); updateFinancement('subventions', m.subventions); updateFinancement('empruntMontant', m.empruntMontant); updateFinancement('empruntTaux', m.empruntTaux); updateFinancement('empruntDuree', m.empruntDuree); updateFinancement('empruntDiffere', m.empruntDiffere); try { (useSettingsStore.getState() as any)._save({ triCible: cibleM }); } catch {} }} className={isPrincipal ? 'mt-2 px-2 py-1 rounded bg-emerald-100 text-emerald-800 text- font-semibold' : 'mt-2 px-2 py-1 rounded bg-slate-900 text-white text- font-semibold'}>{isPrincipal ? '✅ Financement principal actuel' : 'Utiliser comme financement principal'}</button>
+                </div>
+              );
+            })}
+          </div>
+          <p className="text- text-violet-700 mt-2">Le bouton "Utiliser comme financement principal" copie le financement du montage dans l'onglet Financement global, et synchronise le TRI cible global avec celui du montage. La Note lira ce même TRI (voir D).</p>
+        </div>
+      )}
 
       {/* Erreur : TRI non calculable */}
       {!triIsValid && (
