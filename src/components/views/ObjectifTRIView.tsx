@@ -175,9 +175,18 @@ export function ObjectifTRIView() {
               <div className="flex h-2 rounded-full overflow-hidden bg-slate-100"><div style={{ width: `${Math.min(100, pctBar)}%` }} className={`h-full ${heroData.tri >= triCibleAffichee ? 'bg-[#059669]' : 'bg-[#2563EB]'}`} /></div>
               <div className="flex justify-between text- text-slate-500 mt-1.5"><span>0 %</span><span>Cible {triCibleAffichee} %</span><span>Atteint {heroData.tri.toFixed(1)} %</span></div>
             </div>
-            {/* Saisie cible + Valider - compacte dans hero */}
-            <div className="mt-4 flex items-end gap-2 flex-wrap">
-              <label className="block"><span className="text- font-medium text-slate-600">TRI cible</span><div className="relative mt-1"><input type="number" step="0.5" min={0} max={200} value={targetTRIRaw} onChange={(e) => setTargetTRIRaw(Number(e.target.value))} onKeyDown={(e) => { if (e.key === 'Enter') handleValidate(); }} disabled={!triIsValid} className="w-28 px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold disabled:bg-slate-100" /><span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span></div></label>
+            {/* Slider TRI cible - défiler sur la barre, plus de saisie */}
+            <div className="mt-5">
+              <div className="flex items-center justify-between"><span className="text- font-semibold text-[#0F172A]">Choisir le TRI cible - fais défiler</span><span className="text- font-bold text-[#0F172A] bg-slate-100 px-2.5 py-1 rounded-lg">{targetTRIRaw.toFixed(1)} %</span></div>
+              <input type="range" min={0} max={40} step={0.5} value={targetTRIRaw} onChange={(e) => { const v = Number(e.target.value); setTargetTRIRaw(v); if (validatedTRI !== null) setValidatedTRI(v); }} className="w-full mt-2 accent-[#0F172A] cursor-pointer" />
+              <div className="flex justify-between text- text-slate-500 mt-0.5"><span>0 %</span><span>10 %</span><span>20 %</span><span>30 %</span><span>40 %</span></div>
+              <div className="mt-2 flex items-center gap-2 flex-wrap">
+                <span className="text- text-slate-500">Ou clique sur la barre :</span>
+                <div onClick={(e) => { const rect = (e.currentTarget as HTMLDivElement).getBoundingClientRect(); const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)); const v = Math.round((pct * 40) * 2) / 2; setTargetTRIRaw(v); if (validatedTRI !== null) setValidatedTRI(v); }} className="flex-1 min-w- h-3 rounded-full bg-slate-100 overflow-hidden cursor-pointer relative"><div style={{ width: `${(targetTRIRaw / 40) * 100}%` }} className="h-full bg-[#0F172A]" /><div style={{ left: `${(targetTRIRaw / 40) * 100}%` }} className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-[#0F172A] shadow" /></div>
+              </div>
+            </div>
+            <div className="mt-3 flex items-end gap-2 flex-wrap">
+              <span className="text- text-slate-500 self-center">TRI cible choisie :</span>
               <button type="button" onClick={handleValidate} disabled={isCalculating || !triIsValid || (!hasChanged && levers !== null)} className={`px-4 py-2 rounded-lg text-sm font-semibold ${isCalculating ? 'bg-slate-100 text-slate-400' : (!triIsValid || (!hasChanged && levers !== null)) ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-[#0F172A] text-white hover:bg-black'}`}>{isCalculating ? 'Calcul…' : 'Valider'}</button>
               {validatedTRI !== null && (<button type="button" onClick={() => { setValidatedTRI(null); setAppliedKey(null); }} className="text- text-slate-500 underline">Effacer</button>)}
             </div>
@@ -199,12 +208,17 @@ export function ObjectifTRIView() {
             {montageResults.map((r) => {
               const isSel = selectedMontageId === r.m.id || (!selectedMontageId && r.isPrincipal);
               const badge = r.m.id === 'm2' ? 'PRINCIPAL' : r.m.id === 'm1' ? 'PRUDENT' : 'À SURVEILLER';
+              const cardColors = r.m.id === 'm1'
+                ? { bg: 'bg-blue-50', border: isSel ? 'border-blue-600 ring-2 ring-blue-600/20' : 'border-blue-200', badge: 'bg-blue-600 text-white', tri: 'text-blue-900' }
+                : r.m.id === 'm2'
+                ? { bg: 'bg-emerald-50', border: isSel ? 'border-emerald-600 ring-2 ring-emerald-600/20' : 'border-emerald-200', badge: 'bg-[#059669] text-white', tri: 'text-emerald-900' }
+                : { bg: 'bg-amber-50', border: isSel ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-amber-200', badge: 'bg-amber-500 text-white', tri: 'text-amber-900' };
               return (
-                <button key={r.m.id} onClick={() => setSelectedMontageId(r.m.id)} className={`text-left bg-white rounded-2xl border p-4 flex flex-col gap-2.5 ${isSel ? 'border-[#059669] ring-2 ring-[#059669]/10 shadow-sm' : 'border-slate-200 hover:border-slate-300'}`}>
-                  <div className="flex items-start justify-between gap-2"><span className="text- font-bold text-[#0F172A] leading-tight">{r.m.label}</span><span className={`text- font-bold px-2 py-1 rounded-full whitespace-nowrap ${r.m.id === 'm2' ? 'bg-[#059669] text-white' : r.m.id === 'm1' ? 'bg-slate-100 text-slate-700' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>{badge}</span></div>
-                  <div className="text- leading-none font-bold text-[#0F172A]">{Number.isFinite(r.triM) ? r.triM.toFixed(1) + ' %' : 'Non calculable'}</div>
+                <button key={r.m.id} onClick={() => setSelectedMontageId(r.m.id)} className={`text-left ${cardColors.bg} rounded-2xl border p-4 flex flex-col gap-2.5 ${cardColors.border} hover:shadow-sm`}>
+                  <div className="flex items-start justify-between gap-2"><span className="text- font-bold text-[#0F172A] leading-tight">{r.m.label}</span><span className={`text- font-bold px-2 py-1 rounded-full whitespace-nowrap ${cardColors.badge}`}>{badge}</span></div>
+                  <div className={`text- leading-none font-bold ${cardColors.tri}`}>{Number.isFinite(r.triM) ? r.triM.toFixed(1) + ' %' : 'Non calculable'}</div>
                   <div className="text- text-slate-600">VAN {fmtFCFA(r.vanM)} - DSCR {r.m.empruntMontant === 0 ? 'Pas de dette' : r.dscrM.toFixed(2)}</div>
-                  <div className="flex items-center gap-1.5 text- text-slate-600" onClick={(e) => e.stopPropagation()}><span>TRI cible</span><input type="number" step="0.5" min={0} max={200} value={r.cibleM} onChange={(e) => updateMontage(r.m.id, { triCible: Number(e.target.value) })} className="w-16 px-2 py-1 rounded border text- font-semibold" /><span>%</span></div>
+                  <div className="text- text-slate-600" onClick={(e) => e.stopPropagation()}><div className="flex justify-between"><span>TRI cible</span><span className="font-bold text-[#0F172A]">{r.cibleM} %</span></div><input type="range" min={0} max={40} step={0.5} value={r.cibleM} onChange={(e) => updateMontage(r.m.id, { triCible: Number(e.target.value) })} className="w-full accent-[#0F172A] cursor-pointer" /></div>
                   <div className="mt-auto pt-1" onClick={(e) => e.stopPropagation()}>
                     {r.isPrincipal ? (<span className="block text-center w-full px-3 py-2.5 rounded-xl bg-[#0F172A] text-white text- font-semibold">Montage principal ✓</span>) : (<span onClick={() => { updateFinancement('apportCompteCourant', r.m.apportCompteCourant); updateFinancement('subventions', r.m.subventions); updateFinancement('empruntMontant', r.m.empruntMontant); updateFinancement('empruntTaux', r.m.empruntTaux); updateFinancement('empruntDuree', r.m.empruntDuree); updateFinancement('empruntDiffere', r.m.empruntDiffere); try { (useSettingsStore.getState() as any)._save({ triCible: r.cibleM }); } catch {} setSelectedMontageId(r.m.id); }} className="block text-center w-full px-3 py-2.5 rounded-xl border border-[#0F172A] text-[#0F172A] text- font-semibold bg-white hover:bg-slate-50 cursor-pointer">Utiliser comme principal</span>)}
                   </div>
