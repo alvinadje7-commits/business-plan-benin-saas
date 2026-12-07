@@ -26,8 +26,9 @@ type View = 'objectif' | 'dashboard' | 'projects' | 'assistant' | 'financial' | 
 
 const NAV_ITEMS: { id: View; label: string; icon: string; count?: number }[] = [
   { id: 'projects', label: '1. Projets', icon: '📁' },
-  { id: 'assistant', label: '2. Assistant Business Plan', icon: '🧭' },
-  { id: 'montages', label: '3. Montages', icon: '🏗' },
+  { id: 'programme', label: 'Programme', icon: '🏢' },
+  { id: 'montages', label: '2. Montages', icon: '🏗' },
+  { id: 'assistant', label: '3. Assistant Business Plan', icon: '🧭' },
   { id: 'objectif', label: '4. Objectif TRI', icon: '🎯' },
   { id: 'scenarios', label: '5. Scénarios', icon: '🔀' },
   { id: 'financial', label: '6. États financiers', icon: '📑' },
