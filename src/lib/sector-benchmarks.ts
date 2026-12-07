@@ -4,6 +4,10 @@
 // À ajuster selon le contexte précis du projet
 // ============================================================
 
+import { getPaysFiscal } from "./pays-fiscal";
+export function getBenchmarkSource(pays: string): string { return getPaysFiscal(pays).sourceBenchmark; }
+export function getBenchmarksForPays(pays: string) { return { benchmarks: SECTOR_BENCHMARKS, source: getBenchmarkSource(pays), pays }; }
+
 export interface SectorBenchmark {
   triCibleRealiste: { min: number; max: number };
   triCibleAmbitieux: { min: number; max: number };
@@ -168,4 +172,4 @@ export function getSectorBenchmark(sectorCode: string): SectorBenchmark | null {
   return SECTOR_BENCHMARKS[sectorCode] ?? null;
 }
 
-export const BENCHMARK_SOURCE = 'Sources : BAfD, BCEAO, Observatoire PME Bénin (2024-2025)';
+export const BENCHMARK_SOURCE = 'Sources dynamiques par pays - voir getBenchmarkSource(pays)';

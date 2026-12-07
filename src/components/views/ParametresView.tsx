@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useProjectStore } from '../../store/projectStore';
+import { getPaysFiscal } from '../../lib/pays-fiscal';
 
 interface Settings {
   organisation: string;
@@ -13,7 +15,7 @@ interface Settings {
 }
 
 const DEFAULT_SETTINGS: Settings = {
-  organisation: 'Cabinet Expert Bénin',
+  organisation: 'Cabinet Expert',
   rccm: 'RB/COT/23 B 12345',
   ifu: '3202312345678',
   devise: 'XOF',

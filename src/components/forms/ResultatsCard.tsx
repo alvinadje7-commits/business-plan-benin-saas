@@ -1,3 +1,4 @@
+import { getPaysFiscal } from '../../lib/pays-fiscal';
 import { useState, useMemo } from 'react';
 import { useDureeEtude } from '../../hooks/useDureeEtude';
 import { KpiCard } from "../ui/KpiCard";
@@ -24,7 +25,10 @@ interface Props {
 
 export function ResultatsCard(_props: Props = {}) {
   const [tab, setTab] = useState<TabKey>('cr');
+  const info = useProjectStore((s) => s.info);
   const hypotheses = useProjectStore((s) => s.hypotheses);
+  const paysNom = (info as any)?.pays || 'Bénin';
+  const paysFiscal = getPaysFiscal(paysNom);
   const sectorCode = useProjectStore((s) => s.sectorCode);
   const prod = useProductionModel();
   const productionData = useMemo(() => {
@@ -345,6 +349,9 @@ function TresoTab({ tresorerie }: { tresorerie: any[] }) {
 
 /* ============ NOTES ============ */
 function NotesTab({ hypotheses, investments }: { hypotheses: Hypotheses; investments: Investment[] }) {
+  const infoNotes = useProjectStore((s) => s.info);
+  const paysNom = (infoNotes as any)?.pays || 'Bénin';
+  const paysFiscal = getPaysFiscal(paysNom);
   const sectorCode = useProjectStore((s) => s.sectorCode);
   const sectorVariant = useProjectStore((s) => s.sectorVariant);
   const sector = getSectorConfig(sectorCode);
@@ -414,8 +421,8 @@ function NotesTab({ hypotheses, investments }: { hypotheses: Hypotheses; investm
           <div>
             <h4 className="font-semibold text-slate-900 mb-1">5. Informations sociales</h4>
             <p className="text-slate-600">
-              Effectif prévu : 4 emplois directs à la création. Charges sociales : 20% (CNSS Bénin).
-              Impôt sur les sociétés : 30%.
+              Effectif prévu : 4 emplois directs à la création. Charges sociales : {paysFiscal.chargesTaux}% ({paysFiscal.chargesLabel} {paysNom}).
+              Impôt sur les sociétés : {paysFiscal.isTaux}%.
             </p>
           </div>
         </div>

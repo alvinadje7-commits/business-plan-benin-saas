@@ -351,7 +351,7 @@ export function InfosGenerales({ onSave }: Props) {
       </FormSection>
 
       {/* 4. Identifiants officiels */}
-      <FormSection title="4. Identifiants officiels (Bénin)" icon="📇">
+      <FormSection title={`4. Identifiants officiels (${info.pays || "Bénin"})`} icon="📇">
         <div className={grid2}>
           <FormField label="RCCM">
             <input type="text" value={info.rccm}

@@ -3,7 +3,7 @@ import { useDureeEtude } from '../../hooks/useDureeEtude';
 import { useProjectStore } from '../../store/projectStore';
 import { computeFinancialResult, fmtFCFA } from '../../lib/financial-statements-engine';
 import { computeLevers, type LeverResult } from '../../lib/goal-seek';
-import { getSectorBenchmark, BENCHMARK_SOURCE } from '../../lib/sector-benchmarks';
+import { getSectorBenchmark, getBenchmarkSource } from '../../lib/sector-benchmarks';
 import { getSectorConfig } from '../../lib/sectors-config';
 import { useProductionModel } from '../../hooks/useProductionModel';
 import { useSettingsStore } from '../../store/settingsStore';
@@ -23,6 +23,9 @@ const VERDICT_STYLES: Record<string, { label: string; className: string }> = {
 };
 
 export function ObjectifTRIView() {
+  const info = useProjectStore((s) => s.info);
+  const paysNom = (info as any)?.pays || 'Bénin';
+  const benchmarkSource = getBenchmarkSource(paysNom);
   const hypotheses = useProjectStore((s) => s.hypotheses);
   const investments = useProjectStore((s) => s.investments);
   const financement = useProjectStore((s) => s.financement);
@@ -106,7 +109,7 @@ export function ObjectifTRIView() {
   const applyBenchmarks = () => {
     if (!benchmark) return;
     if (!confirm(
-      `Appliquer les standards Bénin pour "${sectorConfig.name}" ?\n\n` +
+      `Appliquer les standards {paysNom} pour "${sectorConfig.name}" ?\n\n` +
       `Cela va modifier :\n` +
       `• Croissance A2 : ${benchmark.croissanceA2}% / A3 : ${benchmark.croissanceA3}%\n` +
       `• Marge brute cible : ${benchmark.margeBruteCible}%\n` +
@@ -199,13 +202,13 @@ export function ObjectifTRIView() {
         </div>
       </div>
 
-      {/* Panneau benchmarks sectoriels Bénin */}
+      {/* Panneau benchmarks sectoriels {paysNom} */}
       {triIsValid && benchmark && (
         <div className="rounded-xl border-2 border-blue-200 bg-blue-50 p-4">
           <div className="flex items-start justify-between gap-3 flex-wrap mb-2">
             <div>
               <h3 className="text-sm font-semibold text-blue-900">
-                📊 Références Bénin - {sectorConfig.icon} {sectorConfig.name}
+                📊 Références {paysNom} - {sectorConfig.icon} {sectorConfig.name}
               </h3>
               <p className="text-[11px] text-blue-700 mt-0.5">
                 TRI réaliste : <b>{benchmark.triCibleRealiste.min}–{benchmark.triCibleRealiste.max} %</b>
@@ -213,7 +216,7 @@ export function ObjectifTRIView() {
                 Ambitieux : <b>{benchmark.triCibleAmbitieux.min}–{benchmark.triCibleAmbitieux.max} %</b>
               </p>
             </div>
-            <span className="text-[10px] text-blue-600 italic">{BENCHMARK_SOURCE}</span>
+            <span className="text-[10px] text-blue-600 italic">{benchmarkSource}</span>
           </div>
           {benchmark.note && (
             <p className="text-[11px] text-blue-800 mb-2">💡 {benchmark.note}</p>

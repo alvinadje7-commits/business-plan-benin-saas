@@ -17,12 +17,9 @@ export interface FicheCoherence extends FicheCoherenceInput {
   devise: string;
   fiscalite: string;
 }
+import { getFiscaliteTexte } from "../pays-fiscal";
 export function getFiscalitePays(pays: string): string {
-  if (pays === "Bénin") return "IS 30%, TVA 18%, CNSS 20%, Droit OHADA, XOF";
-  if (pays === "Sénégal") return "IS 30%, TVA 18%, Droit OHADA, XOF";
-  if (pays === "Côte d'Ivoire") return "IS 25%, TVA 18%, Droit OHADA, XOF";
-  if (pays === "Togo") return "IS 27%, TVA 18%, Droit OHADA, XOF";
-  return "Droit OHADA, XOF, fiscalité à confirmer";
+  return getFiscaliteTexte(pays);
 }
 export function buildFicheCoherence(input: FicheCoherenceInput): FicheCoherence {
   return {

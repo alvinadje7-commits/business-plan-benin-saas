@@ -12,7 +12,7 @@ export default function MarcheContexte(props: any) {
         <p>Contexte pays + Étude de marché - <strong>Grande distribution alimentaire, supermarché de proximité</strong> - Projet <strong>{v(info.projectName)}</strong>, {v(info.location)}, {v(pays)}. CA annuel attendu : <strong>{fmt(fiche.caAnnuel)}</strong>.</p>
         <div>
           <h3 className="font-bold text-base mb-1">1. Contexte pays - {v(pays)}</h3>
-          <p>{v(info.location)} : Cotonou + Abomey-Calavi + Sèmè-Podji, zone dense et résidentielle, plus de 50 000 habitants dans un rayon de 1 km par site visé. Cibles socio-économiques A, B et Ca. Voie primaire, visibilité, parking privé.</p>
+          <p>{pays === 'Bénin' ? `${v(info.location)} : Cotonou + Abomey-Calavi + Sèmè-Podji, zone dense et résidentielle` : `${v(info.location)}, ${v(pays)} - zone dense et résidentielle, à compléter avec recherche sourcée`}, plus de 50 000 habitants dans un rayon de 1 km par site visé. Cibles socio-économiques A, B et Ca. Voie primaire, visibilité, parking privé.</p>
           <p>Marché traditionnel dominant, modernisation en cours. Le supermarché de proximité se positionne sur proximité, lieu moderne et sécurisé, fraîcheur, variété, disponibilité permanente.</p>
           <p>À confirmer avec recherche sourcée et datée : taille du marché moderne au {v(pays)}, part du moderne vs traditionnel, inflation alimentaire, pouvoir d'achat {v(info.location)}.</p>
         </div>

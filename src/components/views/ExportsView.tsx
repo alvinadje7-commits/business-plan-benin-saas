@@ -7,6 +7,7 @@ import { useSettingsStore } from '../../store/settingsStore';
 
 export function ExportsView() {
   const [busy, setBusy] = useState<string | null>(null);
+  const info = useProjectStore((s) => s.info);
   const hypotheses = useProjectStore((s) => s.hypotheses);
   const investments = useProjectStore((s) => s.investments);
   const financement = useProjectStore((s) => s.financement);
@@ -30,7 +31,7 @@ export function ExportsView() {
     setBusy('csv');
     try {
       const lines: string[] = [];
-      lines.push('Business Plan Bénin - Compte de résultat prévisionnel');
+      lines.push('Business Plan - Compte de résultat prévisionnel');
       lines.push('Poste;Année 1;Année 2;Année 3');
       const rows: [string, keyof typeof result.cr[0]][] = [
         ["Chiffre d'affaires", 'ca'],
@@ -75,7 +76,7 @@ export function ExportsView() {
     try {
       const ExcelJS = (await import('exceljs')).default;
       const wb = new ExcelJS.Workbook();
-      wb.creator = 'Business Plan Bénin SaaS';
+      wb.creator = 'Business Plan SaaS';
 
       const ws = wb.addWorksheet('Compte de résultat');
       ws.addRow(["Compte de résultat prévisionnel (SYSCOHADA)"]);
@@ -132,7 +133,7 @@ export function ExportsView() {
       const doc = new jsPDF();
 
       doc.setFontSize(16);
-      doc.text('Business Plan - Bénin', 14, 18);
+      doc.text('Business Plan - ' + ((info as any)?.pays || 'Bénin'), 14, 18);
       doc.setFontSize(10);
       doc.text('Compte de résultat prévisionnel (SYSCOHADA)', 14, 25);
       doc.text('Devise : FCFA - Fiscalité 30 % IS', 14, 30);
