@@ -21,6 +21,7 @@ export function SecteurCard({ onSelect }: Props) {
   const [preview, setPreview] = useState(sectorCode);
   // Variante sélectionnée en preview (initialisée sur la variante courante si on reste sur le secteur appliqué)
   const [previewVariant, setPreviewVariant] = useState<string>(sectorVariant);
+  const [previewEdits, setPreviewEdits] = useState<Record<string, number>>({});
 
   const sector = SECTORS.find((s) => s.code === preview) || SECTORS[0];
   const sectorFull = getSectorConfig(sector.code);
@@ -55,6 +56,8 @@ export function SecteurCard({ onSelect }: Props) {
       )
     ) {
       applySectorTemplate(preview, hasVariants ? effectivePreviewVariant : undefined);
+      Object.entries(previewEdits).forEach(([k, v]) => { try { updateSectorValue(k, v); } catch {} });
+      setPreviewEdits({});
       if (onSelect) onSelect(preview);
     }
   };
@@ -70,8 +73,8 @@ export function SecteurCard({ onSelect }: Props) {
     if (isAppliedSector && isAppliedVariant) return sectorValues;
     const defaults: Record<string, number> = {};
     for (const f of activeFields) defaults[f.key] = f.default;
-    return defaults;
-  }, [isAppliedSector, isAppliedVariant, sectorValues, activeFields]);
+    return { ...defaults, ...previewEdits };
+  }, [isAppliedSector, isAppliedVariant, sectorValues, activeFields, previewEdits]);
 
   // KPIs sectoriels preview
   const kpis = useMemo(() => {
@@ -202,10 +205,10 @@ export function SecteurCard({ onSelect }: Props) {
                       type="checkbox"
                       checked={boolValue}
                       onChange={(e) => {
-                        if (!isApplied) return;
+                        if (!isApplied) { setPreviewEdits((prev) => ({ ...prev, [field.key]: e.target.checked ? 1 : 0 })); return; }
                         updateSectorValue(field.key, e.target.checked ? 1 : 0);
                       }}
-                      disabled={!isApplied}
+                      disabled={false}
                       className="w-5 h-5 rounded accent-emerald-500 cursor-pointer"
                     />
                     <span className="text-sm text-slate-700">
@@ -218,11 +221,11 @@ export function SecteurCard({ onSelect }: Props) {
                       type="number"
                       value={previewValues[field.key] ?? field.default}
                       onChange={(e) => {
-                        if (!isApplied) return;
+                        if (!isApplied) { setPreviewEdits((prev) => ({ ...prev, [field.key]: Number(e.target.value) })); return; }
                         updateSectorValue(field.key, Number(e.target.value));
                       }}
-                      disabled={!isApplied}
-                      className={`${inputClass} ${!isApplied ? 'opacity-60 cursor-not-allowed' : ''}`}
+                      disabled={false}
+                      className={`${inputClass}`}
                     />
                     {field.unit && (
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
