@@ -97,7 +97,7 @@ export function ProjetsView({ onOpenProject }: Props) {
 
       {!loading && projects.length === 0 && (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <div className="text-3xl mb-2">📭</div>
+          <div className="text-2xl mb-2">📭</div>
           <p className="text-sm text-slate-500">Aucun projet sauvegardé.</p>
           <p className="text-xs text-slate-400 mt-1">
             Va sur "Assistant Business Plan" puis clique sur 💾 Sauvegarder.
@@ -110,10 +110,10 @@ export function ProjetsView({ onOpenProject }: Props) {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>
-                <th className="text-left px-3 py-2 text-[11px] font-semibold uppercase tracking-wide">Nom</th>
-                <th className="text-left px-3 py-2 text-[11px] font-semibold uppercase tracking-wide w-36">Secteur</th>
-                <th className="text-left px-3 py-2 text-[11px] font-semibold uppercase tracking-wide w-28">Créé</th>
-                <th className="text-left px-3 py-2 text-[11px] font-semibold uppercase tracking-wide w-28">Modifié</th>
+                <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide">Nom</th>
+                <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide w-36">Secteur</th>
+                <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide w-28">Créé</th>
+                <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide w-28">Modifié</th>
                 <th className="w-44"></th>
               </tr>
             </thead>
@@ -125,7 +125,7 @@ export function ProjetsView({ onOpenProject }: Props) {
                   <tr key={p.id} className={`border-t border-slate-100 hover:bg-slate-50 ${isCurrent ? 'bg-emerald-50/50' : ''}`}>
                     <td className="px-3 py-2 text-slate-800 font-medium">
                       {p.name}
-                      {isCurrent && <span className="ml-2 text-[10px] bg-emerald-500 text-white px-1.5 py-0.5 rounded-full">actif</span>}
+                      {isCurrent && <span className="ml-2 text-xs bg-emerald-500 text-white px-1.5 py-0.5 rounded-full">actif</span>}
                     </td>
                     <td className="px-3 py-2 text-slate-600 text-xs">
                       {sector ? <>{sector.icon} {sector.name}</> : (p.sector || '-')}

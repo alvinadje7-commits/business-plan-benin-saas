@@ -204,7 +204,7 @@ export function ExportsView() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {cards.map((c) => (
           <div key={c.id} className={`rounded-xl border-2 ${c.color} p-4`}>
-            <div className="text-3xl mb-2">{c.icon}</div>
+            <div className="text-2xl mb-2">{c.icon}</div>
             <h3 className="font-semibold text-sm">{c.title}</h3>
             <p className="text-xs mt-1 opacity-80">{c.desc}</p>
             <button onClick={c.action} disabled={busy !== null}

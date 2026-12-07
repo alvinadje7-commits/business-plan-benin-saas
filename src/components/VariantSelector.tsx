@@ -71,7 +71,7 @@ export function VariantSelector({ sector, currentVariant, onSelect, layout = 'ca
           ))}
         </select>
         {showWarning && (
-          <span className="text-[10px] text-amber-700">
+          <span className="text-xs text-amber-700">
             ⚠️ Changement = réinitialisation des champs spécifiques
           </span>
         )}
@@ -96,7 +96,7 @@ export function VariantSelector({ sector, currentVariant, onSelect, layout = 'ca
             }`}
           >
             {selected && (
-              <span className="absolute top-1.5 right-1.5 text-[9px] bg-emerald-500 px-1.5 py-0.5 rounded-full text-white font-bold">
+              <span className="absolute top-1.5 right-1.5 text-xs bg-emerald-500 px-1.5 py-0.5 rounded-full text-white font-bold">
                 ACTIF
               </span>
             )}
@@ -108,12 +108,12 @@ export function VariantSelector({ sector, currentVariant, onSelect, layout = 'ca
               </div>
               <div className="min-w-0">
                 <div className="font-semibold text-xs truncate">{v.label}</div>
-                <div className={`text-[10px] tabular-nums ${selected ? 'text-white/70' : 'text-slate-500'}`}>
+                <div className={`text-xs tabular-nums ${selected ? 'text-white/70' : 'text-slate-500'}`}>
                   ~{invTotal.toLocaleString('fr-FR')} FCFA
                 </div>
               </div>
             </div>
-            <div className={`text-[10px] leading-snug ${selected ? 'text-white/80' : 'text-slate-600'}`}>
+            <div className={`text-xs leading-snug ${selected ? 'text-white/80' : 'text-slate-600'}`}>
               {v.description}
             </div>
           </button>
@@ -128,7 +128,7 @@ export function VariantBadge({ sector, variantKey }: { sector: SectorConfig; var
   const variant = getActiveVariant(sector, variantKey);
   if (!variant) return null;
   return (
-    <div className="mt-2 px-2 py-1 rounded bg-white/10 text-[10px] text-white/90 flex items-center gap-1">
+    <div className="mt-2 px-2 py-1 rounded bg-white/10 text-xs text-white/90 flex items-center gap-1">
       <span>{variant.icon}</span>
       <span className="truncate">{variant.label}</span>
     </div>

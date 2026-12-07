@@ -163,7 +163,7 @@ export function ParametresView() {
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
             </div>
-            <p className="text-[10px] text-slate-500 mt-1">Utilisé pour VAN et TRI. Défaut SYSCOHADA : 6 %.</p>
+            <p className="text-xs text-slate-500 mt-1">Utilisé pour VAN et TRI. Défaut SYSCOHADA : 6 %.</p>
           </div>
           <div>
             <label className="text-xs font-medium text-slate-700 block mb-1">Durée de l'étude</label>
@@ -172,7 +172,7 @@ export function ParametresView() {
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">ans</span>
             </div>
-            <p className="text-[10px] text-slate-500 mt-1">Horizon de projection (7 ans = 84 mois par défaut).</p>
+            <p className="text-xs text-slate-500 mt-1">Horizon de projection (7 ans = 84 mois par défaut).</p>
           </div>
         </div>
       </div>

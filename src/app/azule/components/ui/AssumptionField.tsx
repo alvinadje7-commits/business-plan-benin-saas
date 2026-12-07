@@ -31,7 +31,7 @@ export function AssumptionField({
     <div className="flex flex-col gap-1">
       <div className="flex items-center justify-between gap-2">
         <label className="text-xs font-medium text-[var(--color-azule-text)]">{label}</label>
-        <span className={"text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 " + meta.cls}>
+        <span className={"text-xs px-1.5 py-0.5 rounded flex items-center gap-1 " + meta.cls}>
           <meta.Icon className="w-2.5 h-2.5" />
           {meta.label}
         </span>
@@ -57,7 +57,7 @@ export function AssumptionField({
         {unit && <span className="px-2 text-xs text-[var(--color-azule-muted)] border-l border-[var(--color-azule-border)]">{unit}</span>}
       </div>
       {outOfRange && (
-        <span className="text-[10px] text-[var(--color-azule-warning)]">
+        <span className="text-xs text-[var(--color-azule-warning)]">
           Hors plage [{min?.toLocaleString("fr-FR") ?? "-"} – {max?.toLocaleString("fr-FR") ?? "-"}]
         </span>
       )}

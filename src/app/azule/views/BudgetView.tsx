@@ -146,7 +146,7 @@ export default function BudgetView() {
           <Info className="w-4 h-4 text-[var(--color-azule-primary)]" />
           <span className="text-xs font-semibold text-[var(--color-azule-text)]">Repères CI 2026 - Coût de construction (hors terrain)</span>
         </div>
-        <table className="w-full text-[11px]">
+        <table className="w-full text-xs">
           <thead>
             <tr className="text-left text-[var(--color-azule-muted)] border-b border-[var(--color-azule-border)]/50">
               <th className="py-1.5 pr-3">Type</th>
@@ -182,7 +182,7 @@ export default function BudgetView() {
             </tr>
           </tbody>
         </table>
-        <div className="mt-2 text-[10px] text-[var(--color-azule-muted)] leading-relaxed">
+        <div className="mt-2 text-xs text-[var(--color-azule-muted)] leading-relaxed">
           Sources : <a href="https://fr.scribd.com/document/969112914/BARE-ME-DES-COU-TS" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-azule-primary)]">Barème des coûts de construction CI 2025</a> · <a href="https://www.boad.org/en/our-publications/news/boad-and-spg-akwaba-sign-a-loan-agreement-worth-9-2-billion-fcfa-to-strengthen-the-hotel-sector-in-cote-divoire/" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-azule-primary)]">BOAD - Golden Tulip Akwaba (33,2 Md FCFA / 20 000 m²)</a> · <a href="https://www.forumrsesn.org/2026/06/17/hotellerie-cote-divoire-un-complexe-de-212-millions-pour-accelerer-sa-strategie-touristique/" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-azule-primary)]">Songon Parc Oriental (120 Md FCFA)</a>
         </div>
       </div>

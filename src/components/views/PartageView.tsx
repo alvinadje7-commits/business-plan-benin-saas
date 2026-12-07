@@ -116,7 +116,7 @@ ${result.kpis.van > 0 && result.kpis.dscr >= 1.2
             {copied ? '✅ Copié' : '📋 Copier'}
           </button>
         </div>
-        <pre className="text-[11px] leading-relaxed text-slate-700 bg-slate-50 rounded-lg p-3 whitespace-pre-wrap font-mono max-h-72 overflow-y-auto">
+        <pre className="text-xs leading-relaxed text-slate-700 bg-slate-50 rounded-lg p-3 whitespace-pre-wrap font-mono max-h-72 overflow-y-auto">
 {resumeBancaire}
         </pre>
       </div>

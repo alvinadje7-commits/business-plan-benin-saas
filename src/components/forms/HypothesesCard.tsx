@@ -111,7 +111,7 @@ export function HypothesesCard({ onValidate }: Props) {
     >
       <span className="text-sm">{label}</span>
       <span className="text-sm tabular-nums">
-        {fmtFCFAsigned(value)} <span className="text-[11px] text-slate-400">FCFA</span>
+        {fmtFCFAsigned(value)} <span className="text-xs text-slate-400">FCFA</span>
       </span>
     </div>
   );
@@ -139,7 +139,7 @@ export function HypothesesCard({ onValidate }: Props) {
             Scénario <b>Normal</b> • Champs sectoriels groupés + ajustements
           </p>
         </div>
-        <div className="flex items-center gap-2 text-[11px]">
+        <div className="flex items-center gap-2 text-xs">
           <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">
             {modifiedCount}/{totalFields} ajustés
           </span>
@@ -163,11 +163,11 @@ export function HypothesesCard({ onValidate }: Props) {
               : 'border-slate-200 bg-white'
             }`}
           >
-            <div className="text-[10px] uppercase tracking-wide text-slate-600 font-medium truncate">
+            <div className="text-xs uppercase tracking-wide text-slate-600 font-medium truncate">
               {kpi.label}
             </div>
             <div className="mt-0.5 text-sm font-bold text-slate-900 truncate">{kpi.value}</div>
-            {kpi.hint && <div className="text-[10px] text-slate-500 mt-0.5 truncate">{kpi.hint}</div>}
+            {kpi.hint && <div className="text-xs text-slate-500 mt-0.5 truncate">{kpi.hint}</div>}
           </div>
         ))}
       </div>
@@ -260,7 +260,7 @@ export function HypothesesCard({ onValidate }: Props) {
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className="text-xs font-medium text-slate-700">Saisonnalité mensuelle</label>
-            <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${
+            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
               Math.abs(moyenneSaison - 1) < 0.02 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
             }`}>
               moy = {moyenneSaison.toFixed(2)}
@@ -269,7 +269,7 @@ export function HypothesesCard({ onValidate }: Props) {
           <div className="grid grid-cols-6 md:grid-cols-12 gap-1.5">
             {MOIS.map((m, i) => (
               <div key={m} className="flex flex-col items-center">
-                <span className="text-[10px] text-slate-500 mb-1">{m}</span>
+                <span className="text-xs text-slate-500 mb-1">{m}</span>
                 <input type="number" step={0.1} value={h.saisonnalite[i]}
                   onChange={(e) => updateSaison(i, Number(e.target.value))}
                   className="w-full px-1 py-1.5 rounded-md border border-slate-200 text-xs text-center focus:outline-none focus:border-slate-400" />

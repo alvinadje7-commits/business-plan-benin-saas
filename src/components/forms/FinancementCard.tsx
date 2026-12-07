@@ -164,15 +164,15 @@ export function FinancementCard({ onValidate }: Props) {
 
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-xl border border-slate-200 bg-white p-3">
-            <div className="text-[11px] uppercase tracking-wide text-slate-500 font-medium">FRNG</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500 font-medium">FRNG</div>
             <div className="mt-1 text-sm font-semibold tabular-nums text-slate-900">{fmtFCFA(frng)} FCFA</div>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-3">
-            <div className="text-[11px] uppercase tracking-wide text-slate-500 font-medium">BFR</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500 font-medium">BFR</div>
             <div className="mt-1 text-sm font-semibold tabular-nums text-slate-900">{fmtFCFA(bfrInitial)} FCFA</div>
           </div>
           <div className={`rounded-xl border p-3 ${tresorerie >= 0 ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50'}`}>
-            <div className="text-[11px] uppercase tracking-wide font-medium text-slate-600">Trésorerie</div>
+            <div className="text-xs uppercase tracking-wide font-medium text-slate-600">Trésorerie</div>
             <div className={`mt-1 text-sm font-semibold tabular-nums ${tresorerie >= 0 ? 'text-emerald-800' : 'text-red-800'}`}>
               {tresorerie >= 0 ? '' : '−'}{fmtFCFA(Math.abs(tresorerie))} FCFA
             </div>
@@ -185,12 +185,12 @@ export function FinancementCard({ onValidate }: Props) {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>
-                <th className="text-left px-3 py-2 text-[11px] font-semibold uppercase tracking-wide">Année</th>
-                <th className="text-right px-3 py-2 text-[11px] font-semibold uppercase tracking-wide">Capital début</th>
-                <th className="text-right px-3 py-2 text-[11px] font-semibold uppercase tracking-wide">Intérêts</th>
-                <th className="text-right px-3 py-2 text-[11px] font-semibold uppercase tracking-wide">Amortissement</th>
-                <th className="text-right px-3 py-2 text-[11px] font-semibold uppercase tracking-wide">Annuité</th>
-                <th className="text-right px-3 py-2 text-[11px] font-semibold uppercase tracking-wide">Capital fin</th>
+                <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide">Année</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold uppercase tracking-wide">Capital début</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold uppercase tracking-wide">Intérêts</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold uppercase tracking-wide">Amortissement</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold uppercase tracking-wide">Annuité</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold uppercase tracking-wide">Capital fin</th>
               </tr>
             </thead>
             <tbody>
@@ -214,11 +214,11 @@ export function FinancementCard({ onValidate }: Props) {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>
-                <th className="text-left px-3 py-2 text-[11px] font-semibold uppercase tracking-wide">Année</th>
-                <th className="text-right px-3 py-2 text-[11px] font-semibold uppercase tracking-wide">CAF</th>
-                <th className="text-right px-3 py-2 text-[11px] font-semibold uppercase tracking-wide">Annuité</th>
-                <th className="text-right px-3 py-2 text-[11px] font-semibold uppercase tracking-wide">DSCR</th>
-                <th className="text-center px-3 py-2 text-[11px] font-semibold uppercase tracking-wide w-20">Seuil</th>
+                <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide">Année</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold uppercase tracking-wide">CAF</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold uppercase tracking-wide">Annuité</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold uppercase tracking-wide">DSCR</th>
+                <th className="text-center px-3 py-2 text-xs font-semibold uppercase tracking-wide w-20">Seuil</th>
               </tr>
             </thead>
             <tbody>
@@ -232,9 +232,9 @@ export function FinancementCard({ onValidate }: Props) {
                   </td>
                   <td className="px-3 py-2 text-center">
                     {d.ok ? (
-                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">✅</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">✅</span>
                     ) : (
-                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">⚠️</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">⚠️</span>
                     )}
                   </td>
                 </tr>

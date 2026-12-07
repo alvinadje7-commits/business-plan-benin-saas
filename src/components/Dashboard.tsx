@@ -70,13 +70,13 @@ export function Dashboard() {
             Secteur <b>{sector.icon} {sector.name}</b> • Scénario <b>Normal</b>
           </p>
         </div>
-        <span className="text-[11px] px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+        <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
           ● Données synchronisées
         </span>
       </div>
 
       <div>
-        <h3 className="text-[11px] uppercase tracking-wide font-semibold text-slate-500 mb-1.5">Indicateurs bancaires</h3>
+        <h3 className="text-xs uppercase tracking-wide font-semibold text-slate-500 mb-1.5">Indicateurs bancaires</h3>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
           <KpiCard label={`VAN (${tauxPct}%)`} value={fmtFCFA(kpis.van)} unit="FCFA" hint={kpis.van > 0 ? 'Rentable' : 'Non rentable'} color={kpis.van > 0 ? 'accent' : 'danger'} />
           <KpiCard label="TRI" value={kpis.tri.toFixed(1)} unit="%" hint="Rentabilité" color={kpis.tri > tauxPct ? 'accent' : 'primary'} />
@@ -90,7 +90,7 @@ export function Dashboard() {
       <RentabiliteDetailCard kpis={kpis} />
 
       <div>
-        <h3 className="text-[11px] uppercase tracking-wide font-semibold text-slate-500 mb-1.5">Indicateurs {sector.name}</h3>
+        <h3 className="text-xs uppercase tracking-wide font-semibold text-slate-500 mb-1.5">Indicateurs {sector.name}</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {sectorKpis.map((kpi, i) => (
             <div key={i} className={`rounded-lg border p-2.5 ${
@@ -100,9 +100,9 @@ export function Dashboard() {
               : kpi.color === 'blue' ? 'border-blue-200 bg-blue-50'
               : 'border-slate-200 bg-white'
             }`}>
-              <div className="text-[10px] uppercase tracking-wide text-slate-600 font-medium truncate">{kpi.label}</div>
+              <div className="text-xs uppercase tracking-wide text-slate-600 font-medium truncate">{kpi.label}</div>
               <div className="mt-1 text-lg font-bold text-slate-900 leading-tight truncate">{kpi.value}</div>
-              {kpi.hint && <div className="text-[10px] text-slate-500 mt-0.5 truncate">{kpi.hint}</div>}
+              {kpi.hint && <div className="text-xs text-slate-500 mt-0.5 truncate">{kpi.hint}</div>}
             </div>
           ))}
         </div>

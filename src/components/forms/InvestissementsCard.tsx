@@ -58,12 +58,12 @@ export function InvestissementsCard({ onValidate }: Props) {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>
-                <th className="text-left px-3 py-2 text-[11px] font-semibold uppercase tracking-wide">Désignation</th>
-                <th className="text-left px-3 py-2 text-[11px] font-semibold uppercase tracking-wide w-28">Catégorie</th>
-                <th className="text-right px-3 py-2 text-[11px] font-semibold uppercase tracking-wide w-32">Coût (FCFA)</th>
-                <th className="text-left px-3 py-2 text-[11px] font-semibold uppercase tracking-wide w-32">Mise en service</th>
-                <th className="text-right px-3 py-2 text-[11px] font-semibold uppercase tracking-wide w-20">Durée (ans)</th>
-                <th className="text-left px-3 py-2 text-[11px] font-semibold uppercase tracking-wide w-24">Mode</th>
+                <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide">Désignation</th>
+                <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide w-28">Catégorie</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold uppercase tracking-wide w-32">Coût (FCFA)</th>
+                <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide w-32">Mise en service</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold uppercase tracking-wide w-20">Durée (ans)</th>
+                <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide w-24">Mode</th>
                 <th className="w-8"></th>
               </tr>
             </thead>
@@ -131,11 +131,11 @@ export function InvestissementsCard({ onValidate }: Props) {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>
-                <th className="text-left px-3 py-2 text-[11px] font-semibold uppercase tracking-wide">Immobilisation</th>
-                <th className="text-right px-3 py-2 text-[11px] font-semibold uppercase tracking-wide w-28">Année 1</th>
-                <th className="text-right px-3 py-2 text-[11px] font-semibold uppercase tracking-wide w-28">Année 2</th>
-                <th className="text-right px-3 py-2 text-[11px] font-semibold uppercase tracking-wide w-28">Année 3</th>
-                <th className="text-right px-3 py-2 text-[11px] font-semibold uppercase tracking-wide w-32">VNC fin A3</th>
+                <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide">Immobilisation</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold uppercase tracking-wide w-28">Année 1</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold uppercase tracking-wide w-28">Année 2</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold uppercase tracking-wide w-28">Année 3</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold uppercase tracking-wide w-32">VNC fin A3</th>
               </tr>
             </thead>
             <tbody>

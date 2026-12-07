@@ -115,7 +115,7 @@ export function SecteurCard({ onSelect }: Props) {
                 }`}
               >
                 {applied && (
-                  <span className="absolute top-1.5 right-1.5 text-[9px] bg-emerald-500 px-1.5 py-0.5 rounded-full text-white font-bold">
+                  <span className="absolute top-1.5 right-1.5 text-xs bg-emerald-500 px-1.5 py-0.5 rounded-full text-white font-bold">
                     ACTIF
                   </span>
                 )}
@@ -127,7 +127,7 @@ export function SecteurCard({ onSelect }: Props) {
                   </div>
                   <div className="min-w-0">
                     <div className="font-semibold text-xs truncate">{s.name}</div>
-                    <div className={`text-[10px] truncate ${selected ? 'text-white/70' : 'text-slate-500'}`}>
+                    <div className={`text-xs truncate ${selected ? 'text-white/70' : 'text-slate-500'}`}>
                       {s.description}
                     </div>
                   </div>
@@ -181,11 +181,11 @@ export function SecteurCard({ onSelect }: Props) {
                   : 'border-slate-200 bg-slate-50'
               }`}
             >
-              <div className="text-[10px] uppercase tracking-wide text-slate-600 font-medium">
+              <div className="text-xs uppercase tracking-wide text-slate-600 font-medium">
                 {kpi.label}
               </div>
               <div className="mt-1 text-lg font-bold text-slate-900">{kpi.value}</div>
-              {kpi.hint && <div className="text-[10px] text-slate-500 mt-0.5">{kpi.hint}</div>}
+              {kpi.hint && <div className="text-xs text-slate-500 mt-0.5">{kpi.hint}</div>}
             </div>
           ))}
         </div>
@@ -239,7 +239,7 @@ export function SecteurCard({ onSelect }: Props) {
           })}
         </div>
         {!isApplied && (
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-slate-500">
             ℹ️ Clique sur "Appliquer ce secteur" pour pouvoir modifier ces valeurs.
           </p>
         )}

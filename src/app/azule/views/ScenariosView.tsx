@@ -148,7 +148,7 @@ export default function ScenariosView() {
               )}
             </label>
             <input type="range" min={0.06} max={0.30} step={0.005} value={targetIRR} onChange={(e) => { setTargetIRR(Number(e.target.value)); setCombinedResult(null); setLevierResults(null); }} className="w-full" />
-            <div className="flex justify-between text-[10px] text-[var(--color-azule-muted)]">
+            <div className="flex justify-between text-xs text-[var(--color-azule-muted)]">
               <span>6 %</span><span>12 %</span><span>18 %</span><span>24 %</span><span>30 %</span>
             </div>
           </div>
@@ -183,7 +183,7 @@ export default function ScenariosView() {
                     <tr key={r.levier} className={i % 2 === 0 ? "bg-white" : "bg-[var(--color-azule-bg)]/50"}>
                       <td className="px-2 py-2">
                         <div className="font-medium">{r.label}</div>
-                        <div className="text-[10px] text-[var(--color-azule-muted)]">{lv?.impactAttendu}</div>
+                        <div className="text-xs text-[var(--color-azule-muted)]">{lv?.impactAttendu}</div>
                       </td>
                       <td className="px-2 py-2 text-right">{formatLevierValue(r.levier, r.currentValue)}</td>
                       <td className="px-2 py-2 text-right font-medium">{formatLevierValue(r.levier, r.targetValue)}</td>
@@ -201,7 +201,7 @@ export default function ScenariosView() {
                         {r.statut === "insuffisant" && <span className="flex items-center justify-center gap-1 text-[var(--color-azule-muted)]" title="Levier seul insuffisant pour atteindre la cible">🟡 insuffisant</span>}
                       </td>
                       <td className="px-2 py-2 text-center">
-                        <button onClick={() => handleApplyLevier(r)} className="px-2 py-1 rounded bg-[var(--color-azule-primary)] text-white text-[10px] hover:bg-[var(--color-azule-primary-h)]">
+                        <button onClick={() => handleApplyLevier(r)} className="px-2 py-1 rounded bg-[var(--color-azule-primary)] text-white text-xs hover:bg-[var(--color-azule-primary-h)]">
                           Appliquer
                         </button>
                       </td>
@@ -210,7 +210,7 @@ export default function ScenariosView() {
                 })}
               </tbody>
             </table>
-            <div className="mt-3 p-2 rounded border border-[var(--color-azule-border)] bg-[var(--color-azule-bg)]/50 text-[11px] text-[var(--color-azule-muted)]">
+            <div className="mt-3 p-2 rounded border border-[var(--color-azule-border)] bg-[var(--color-azule-bg)]/50 text-xs text-[var(--color-azule-muted)]">
               <strong>Lecture</strong> : "atteint" = ce levier seul suffit avec un delta &lt; 25 % · "agressif" = suffit mais delta &gt; 25 % (peu réaliste) · "insuffisant" = même à saturation, ce levier seul n'atteint pas la cible (il faut en combiner 2-3).
             </div>
           </div>
@@ -231,7 +231,7 @@ export default function ScenariosView() {
               Effort réaliste par levier : <strong>{Math.round(realisticFraction * 100)} %</strong>
             </label>
             <input type="range" min={0.2} max={1.0} step={0.1} value={realisticFraction} onChange={(e) => setRealisticFraction(Number(e.target.value))} className="w-full" />
-            <div className="flex justify-between text-[10px] text-[var(--color-azule-muted)]">
+            <div className="flex justify-between text-xs text-[var(--color-azule-muted)]">
               <span>20 % (très prudent)</span><span>50 %</span><span>100 % (toute la plage)</span>
             </div>
           </div>
@@ -325,7 +325,7 @@ export default function ScenariosView() {
           {debtCapacity.diagnostic.length > 0 && (
             <details className="text-xs">
               <summary className="cursor-pointer text-[var(--color-azule-muted)]">Détail DSCR par année ({debtCapacity.diagnostic.length} lignes)</summary>
-              <table className="w-full mt-2 text-[11px]">
+              <table className="w-full mt-2 text-xs">
                 <thead className="bg-[var(--color-azule-bg)]">
                   <tr><th className="text-left px-2 py-1">Année</th><th className="text-right px-2 py-1">DSCR</th><th className="text-left px-2 py-1">Statut</th></tr>
                 </thead>

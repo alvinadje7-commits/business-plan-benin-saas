@@ -182,7 +182,7 @@ export default function NoteBancabiliteView() {
           <div className="bg-white rounded border border-[var(--color-azule-border)] p-6 space-y-6">
             {note.sections.map((s: NoteSection) => (
               <div key={s.numero} className="border-b border-[var(--color-azule-border)]/50 pb-4 last:border-0">
-                <div className="text-[10px] text-[var(--color-azule-muted)] uppercase tracking-wider mb-1">
+                <div className="text-xs text-[var(--color-azule-muted)] uppercase tracking-wider mb-1">
                   Section {s.numero} · page {s.pageNumber}
                 </div>
                 <div className="text-xs whitespace-pre-wrap leading-relaxed">{s.contenu}</div>

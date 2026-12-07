@@ -27,12 +27,12 @@ export function KpiCard({ label, value, unit, icon: Icon, trend, color = 'primar
     <div className={clsx('rounded-xl border border-slate-200 bg-white p-2.5 lg:p-3 shadow-sm transition-shadow hover:shadow-md', c.bg)}>
       <div className="flex items-start justify-between gap-1.5">
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500 truncate">{label}</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500 truncate">{label}</p>
           <p className={clsx('mt-0.5 truncate text-sm lg:text-lg font-bold leading-tight', c.text)}>
             {value}
-            {unit && <span className="ml-0.5 text-[9px] lg:text-[10px] font-medium text-slate-500">{unit}</span>}
+            {unit && <span className="ml-0.5 text-xs lg:text-xs font-medium text-slate-500">{unit}</span>}
           </p>
-          {hint && <p className="mt-0.5 truncate text-[9px] lg:text-[10px] text-slate-400">{hint}</p>}
+          {hint && <p className="mt-0.5 truncate text-xs lg:text-xs text-slate-400">{hint}</p>}
         </div>
         {Icon && (
           <div className={clsx('hidden sm:flex h-6 w-6 lg:h-8 lg:w-8 shrink-0 items-center justify-center rounded-lg', c.iconBg, c.iconText)}>
@@ -41,7 +41,7 @@ export function KpiCard({ label, value, unit, icon: Icon, trend, color = 'primar
         )}
       </div>
       {trend && (
-        <div className="mt-1.5 flex items-center gap-1 text-[9px]">
+        <div className="mt-1.5 flex items-center gap-1 text-xs">
           <span
             className={clsx(
               'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold',

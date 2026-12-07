@@ -26,7 +26,7 @@ export function KpiCard({ label, value, unit, hint, tone = "default", icon }: Pr
   return (
     <div className={"rounded-md border border-[var(--color-azule-border)] border-l-[3px] " + t.accent + " " + t.bg + " transition-shadow hover:shadow-sm"}>
       <div className="p-2.5 lg:p-3">
-        <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-[var(--color-azule-muted)]">
+        <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-[var(--color-azule-muted)]">
           <span>{label}</span>
           {icon}
         </div>
@@ -36,7 +36,7 @@ export function KpiCard({ label, value, unit, hint, tone = "default", icon }: Pr
             <span className="text-xs font-normal text-[var(--color-azule-muted)] ml-1">{unit}</span>
           )}
         </div>
-        {hint && <div className="text-[10px] text-[var(--color-azule-muted)] mt-0.5">{hint}</div>}
+        {hint && <div className="text-xs text-[var(--color-azule-muted)] mt-0.5">{hint}</div>}
       </div>
     </div>
   );

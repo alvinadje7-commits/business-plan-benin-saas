@@ -59,19 +59,19 @@ export function AccordionGroup({
             <div className="flex items-center gap-1.5">
               <h3 className="text-sm font-semibold text-slate-900 truncate">{title}</h3>
               {hasWarning && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-medium whitespace-nowrap">
+                <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-medium whitespace-nowrap">
                   ⚠️ hors plage
                 </span>
               )}
             </div>
             {description && (
-              <p className="text-[11px] text-slate-500 truncate">{description}</p>
+              <p className="text-xs text-slate-500 truncate">{description}</p>
             )}
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {badge && (
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
+            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
               {badge}
             </span>
           )}
@@ -108,9 +108,9 @@ export function FormField({ label, required, hint, unit, warning, children }: Fi
       </label>
       {children}
       {warning ? (
-        <p className="text-[11px] text-amber-700 mt-1 font-medium">⚠️ {warning}</p>
+        <p className="text-xs text-amber-700 mt-1 font-medium">⚠️ {warning}</p>
       ) : (
-        hint && <p className="text-[11px] text-slate-400 mt-1">{hint}</p>
+        hint && <p className="text-xs text-slate-400 mt-1">{hint}</p>
       )}
     </div>
   );

@@ -123,9 +123,9 @@ function CRTab({ cr }: { cr: any[] }) {
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-slate-600">
             <tr>
-              <th className="text-left px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide">Poste</th>
+              <th className="text-left px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Poste</th>
               {cr.map((y) => (
-                <th key={y.annee} className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide">
+                <th key={y.annee} className="text-right px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">
                   Année {y.annee}
                 </th>
               ))}
@@ -267,9 +267,9 @@ function TafireTab({ tafire }: { tafire: any[] }) {
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-slate-600">
             <tr>
-              <th className="text-left px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide">Poste</th>
+              <th className="text-left px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Poste</th>
               {tafire.map((t) => (
-                <th key={t.annee} className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide">
+                <th key={t.annee} className="text-right px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">
                   Année {t.annee}
                 </th>
               ))}
@@ -319,11 +319,11 @@ function TresoTab({ tresorerie }: { tresorerie: any[] }) {
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-slate-600">
             <tr>
-              <th className="text-left px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide">Mois</th>
-              <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide">Encaissements</th>
-              <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide">Décaissements</th>
-              <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide">Solde mensuel</th>
-              <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide">Solde cumulé</th>
+              <th className="text-left px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Mois</th>
+              <th className="text-right px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Encaissements</th>
+              <th className="text-right px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Décaissements</th>
+              <th className="text-right px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Solde mensuel</th>
+              <th className="text-right px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Solde cumulé</th>
             </tr>
           </thead>
           <tbody>
@@ -392,7 +392,7 @@ function NotesTab({ hypotheses, investments }: { hypotheses: Hypotheses; investm
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {getActiveChargeRubriques(sector, sectorVariant).map((r) => (
-                  <span key={r} className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                  <span key={r} className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                     {r}
                   </span>
                 ))}

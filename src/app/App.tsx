@@ -155,17 +155,17 @@ export default function App() {
             <div className="w-8 h-8 rounded-lg bg-[#10B981] flex items-center justify-center font-bold text-[#0F172A] text-sm">{orgInitials}</div>
             <div>
               <div className="font-semibold tracking-tight text-xs">BENIN BUSINESS PLAN</div>
-              <div className="text-[9px] text-white/60 uppercase tracking-widest">SaaS • OHADA • {orgSettings.devise}</div>
+              <div className="text-xs text-white/60 uppercase tracking-widest">SaaS • OHADA • {orgSettings.devise}</div>
             </div>
           </div>
           <div className="mt-3 p-2.5 rounded-lg bg-white/5 border border-white/10">
-            <div className="text-[9px] text-white/50 uppercase">Organisation</div>
+            <div className="text-xs text-white/50 uppercase">Organisation</div>
             <div className="font-medium text-xs mt-0.5 truncate" title={orgSettings.organisation}>{orgSettings.organisation}</div>
-            <div className="text-[10px] text-white/60 mt-0.5 truncate" title={orgSettings.rccm}>RCCM: {orgSettings.rccm}</div>
-            <div className="text-[10px] text-white/60 truncate" title={orgSettings.ifu}>IFU: {orgSettings.ifu}</div>
+            <div className="text-xs text-white/60 mt-0.5 truncate" title={orgSettings.rccm}>RCCM: {orgSettings.rccm}</div>
+            <div className="text-xs text-white/60 truncate" title={orgSettings.ifu}>IFU: {orgSettings.ifu}</div>
             <div className="mt-2 flex items-center gap-1.5">
-              <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] border border-emerald-500/30">● Actif</span>
-              <span className="text-[10px] text-white/50">SYSCOHADA</span>
+              <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs border border-emerald-500/30">● Actif</span>
+              <span className="text-xs text-white/50">SYSCOHADA</span>
             </div>
           </div>
         </div>
@@ -188,22 +188,22 @@ export default function App() {
                   <span className="truncate">{item.label}</span>
                 </div>
                 {item.count !== undefined && (
-                  <span className="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-full shrink-0">{item.count}</span>
+                  <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full shrink-0">{item.count}</span>
                 )}
               </div>
             );
           })}
 
           <div className="mt-3 p-2.5 rounded-lg bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/20">
-            <div className="text-[11px] font-medium">Moteur sectoriel</div>
-            <div className="text-[10px] text-white/70 mt-0.5">{SECTORS.length} secteurs • Formules OHADA</div>
+            <div className="text-xs font-medium">Moteur sectoriel</div>
+            <div className="text-xs text-white/70 mt-0.5">{SECTORS.length} secteurs • Formules OHADA</div>
             <VariantBadge sector={getSectorConfig(selectedSector)} variantKey={sectorVariant} />
             <div className="mt-2 grid grid-cols-5 gap-1">
               {SECTORS.map((s) => (
                 <div
                   key={s.code}
                   title={s.name}
-                  className={`w-6 h-6 rounded flex items-center justify-center text-[11px] transition cursor-pointer ${
+                  className={`w-6 h-6 rounded flex items-center justify-center text-xs transition cursor-pointer ${
                     s.code === selectedSector
                       ? 'bg-emerald-500 text-[#0F172A] font-bold ring-1 ring-white/60'
                       : 'bg-white/10 hover:bg-white/20'
@@ -221,7 +221,7 @@ export default function App() {
           <div className="w-7 h-7 rounded-full bg-white text-[#0F172A] flex items-center justify-center font-semibold text-xs">{promoterInitials}</div>
           <div className="min-w-0">
             <div className="text-xs font-medium truncate" title={promoterDisplay}>{promoterDisplay}</div>
-            <div className="text-[10px] text-white/60 truncate" title={promoterRoleDisplay}>{promoterRoleDisplay} • Promoteur</div>
+            <div className="text-xs text-white/60 truncate" title={promoterRoleDisplay}>{promoterRoleDisplay} • Promoteur</div>
           </div>
         </div>
       </aside>
@@ -234,15 +234,15 @@ export default function App() {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <h1 className="font-semibold text-sm lg:text-base truncate max-w-[280px] lg:max-w-md">{projectName || 'Nouveau projet'}</h1>
-                <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-medium">Brouillon</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-[#0F172A] text-white text-[10px]">{currentSector.name}</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-xs font-medium">Brouillon</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-[#0F172A] text-white text-xs">{currentSector.name}</span>
               </div>
-              <div className="text-[10px] lg:text-[11px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+              <div className="text-xs lg:text-xs text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
                 <span>📍 {location || 'Cotonou'}, {pays}</span> • <span>{dureeEtude * 12} mois</span> • <span>XOF</span> • <span className={isRecalcul ? 'text-amber-600 animate-pulse' : 'text-emerald-600'}>● {isRecalcul ? 'Recalcul…' : 'Recalcul actif'}</span>
               </div>
             </div>
             <div className="flex gap-1.5">
-              <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px]">
+              <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs">
                 <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Équilibré
               </div>
@@ -275,7 +275,7 @@ export default function App() {
                     }`}
                   >
                     <span
-                      className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                      className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                         step === s.id ? 'bg-white text-[#0F172A]' : step > s.id ? 'bg-emerald-600 text-white' : 'bg-slate-100'
                       }`}
                     >

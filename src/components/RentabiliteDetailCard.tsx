@@ -14,7 +14,7 @@ export function RentabiliteDetailCard({ kpis }: Props) {
       <button type="button" onClick={() => setOpen(!open)} className="w-full flex items-center justify-between px-4 py-3 text-left">
         <div>
           <h3 className="text-sm font-semibold text-slate-900">🧮 Détail du calcul de rentabilité</h3>
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Taux actualisation <b>{fmtPct(taux)}</b> · Horizon <b>{kpis.horizonAnnees} ans</b> · IS appliqué <b>{fmtPct(kpis.tauxISApplique)}</b>
           </p>
         </div>
@@ -23,7 +23,7 @@ export function RentabiliteDetailCard({ kpis }: Props) {
 
       {open && (
         <div className="px-4 pb-4 space-y-3">
-          <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-[11px] font-mono text-slate-700 space-y-1">
+          <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs font-mono text-slate-700 space-y-1">
             <div>FCF(t) = EBE(t) − IS(t) − ΔBFR(t) + VRNI(t)</div>
             <div>VAN = −InvestInit + Σ FCF(t) / (1 + {fmtPct(taux)})^t</div>
             <div>TRI = taux r tel que VAN(r) = 0</div>
@@ -78,7 +78,7 @@ export function RentabiliteDetailCard({ kpis }: Props) {
             </table>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px]">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
             <div className="rounded-lg border border-slate-200 p-2">
               <div className="text-slate-500 uppercase">Taux actualisation</div>
               <div className="font-semibold text-sm">{fmtPct(taux)}</div>
@@ -111,7 +111,7 @@ export function RentabiliteDetailCard({ kpis }: Props) {
               <div className="text-slate-500 uppercase">DSCR A1</div>
               <div className={'font-semibold text-sm ' + (kpis.dscr >= 1.2 ? 'text-emerald-700' : 'text-amber-700')}>
                 {kpis.dscr.toFixed(2)}
-                <div className="text-[10px] text-slate-400 font-normal">{fmtFCFA(kpis.cfadsA1)} / {fmtFCFA(kpis.annuiteA1)}</div>
+                <div className="text-xs text-slate-400 font-normal">{fmtFCFA(kpis.cfadsA1)} / {fmtFCFA(kpis.annuiteA1)}</div>
               </div>
             </div>
           </div>
