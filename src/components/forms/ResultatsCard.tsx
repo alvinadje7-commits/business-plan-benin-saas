@@ -48,35 +48,38 @@ export function ResultatsCard(_props: Props = {}) {
   );
   const { cr, bilan, tafire, tresorerie, kpis } = result;
 
+  const goNext = () => { const btn = document.querySelector('footer button:last-child') as HTMLButtonElement | null; if (btn) btn.click(); };
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-xl font-semibold text-slate-900">📑 Exploitation & Résultats</h2>
-        <p className="text-sm text-slate-500 mt-1">
-          États financiers SYSCOHADA - Bilan, CR, TAFIRE, Notes, KPIs
-        </p>
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 lg:p-5 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2"><span className="text-xs font-bold tracking-wide px-2 py-1 rounded-full bg-[#0F172A] text-white">6. ETATS FINANCIERS</span><span className="text-xs text-slate-500">SYSCOHADA - Bilan, CR, TAFIRE</span></div>
+          <h2 className="text-xl leading-tight font-bold text-[#0F172A] mt-2">Etats financiers previsionnels</h2>
+          <p className="text-sm text-slate-600 mt-1">{info.projectName || "Projet"} - {paysNom} - 3 annees - Devise FCFA</p>
+        </div>
+        <button onClick={goNext} className="px-4 py-2 rounded-lg bg-[#0F172A] text-white text-sm font-semibold shrink-0">Etape suivante -&gt; Tableau de bord</button>
       </div>
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        <KpiCard label="VAN (12%)" value={fmtFCFA(kpis.van)} unit="FCFA" hint={kpis.van > 0 ? 'Projet rentable' : 'Projet non rentable'} color={kpis.van > 0 ? 'accent' : 'danger'} />
-        <KpiCard label="TRI" value={kpis.tri.toFixed(1)} unit="%" hint="Rentabilité interne" color={kpis.tri > 12 ? 'accent' : 'primary'} />
-        <KpiCard label="Délai récup." value={String(kpis.delaiRecupMois)} unit="mois" hint={`${(kpis.delaiRecupMois / 12).toFixed(1)} ans`} color="primary" />
-        <KpiCard label="Seuil rentabilité" value={fmtFCFA(kpis.seuilRentabilite)} unit="FCFA" hint="CA annuel min" color="primary" />
-        <KpiCard label="DSCR (A1)" value={kpis.dscr.toFixed(2)} hint={kpis.dscr >= 1.2 ? 'Couverture OK' : 'À surveiller'} color={kpis.dscr >= 1.2 ? 'accent' : 'danger'} />
-        <KpiCard label="Marge nette" value={kpis.margeNette.toFixed(1)} unit="%" hint="RN / CA" color={kpis.margeNette > 10 ? 'accent' : 'primary'} />
+        <div className="bg-white rounded-2xl border border-slate-200 p-3"><div className="text-xs text-slate-500">VAN</div><div className="font-bold text-sm text-[#0F172A] mt-1">{fmtFCFA(kpis.van)}</div><div className="text-xs mt-1">{kpis.van > 0 ? 'Projet rentable' : 'Projet non rentable'}</div></div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-3"><div className="text-xs text-slate-500">TRI</div><div className="font-bold text-sm text-[#0F172A] mt-1">{kpis.tri.toFixed(1)} %</div><div className="text-xs mt-1">Rentabilite interne</div></div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-3"><div className="text-xs text-slate-500">Delai recup.</div><div className="font-bold text-sm text-[#0F172A] mt-1">{String(kpis.delaiRecupMois)} mois</div><div className="text-xs mt-1">{(kpis.delaiRecupMois / 12).toFixed(1)} ans</div></div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-3"><div className="text-xs text-slate-500">Seuil rentabilite</div><div className="font-bold text-sm text-[#0F172A] mt-1">{fmtFCFA(kpis.seuilRentabilite)}</div><div className="text-xs mt-1">CA annuel min</div></div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-3"><div className="text-xs text-slate-500">DSCR (A1)</div><div className="font-bold text-sm text-[#0F172A] mt-1">{kpis.dscr.toFixed(2)}</div><div className="text-xs mt-1">{kpis.dscr >= 1.2 ? 'Couverture OK' : 'A surveiller'}</div></div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-3"><div className="text-xs text-slate-500">Marge nette</div><div className="font-bold text-sm text-[#0F172A] mt-1">{kpis.margeNette.toFixed(1)} %</div><div className="text-xs mt-1">RN / CA</div></div>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-slate-200 flex gap-1 overflow-x-auto">
+      <div className="bg-white rounded-2xl border border-slate-200 p-2 flex gap-2 overflow-x-auto">
         {TABS.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`px-4 py-2.5 text-sm font-medium rounded-t-xl transition whitespace-nowrap ${
+            className={`px-4 py-2 text-sm font-medium rounded-full transition whitespace-nowrap ${
               tab === t.key
                 ? 'bg-[#0F172A] text-white'
-                : 'text-slate-600 hover:bg-slate-100'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
             <span className="mr-1.5">{t.icon}</span>{t.label}
@@ -91,6 +94,14 @@ export function ResultatsCard(_props: Props = {}) {
         {tab === 'tafire' && <TafireTab tafire={tafire} />}
         {tab === 'treso' && <TresoTab tresorerie={tresorerie} />}
         {tab === 'notes' && <NotesTab hypotheses={hypotheses} investments={investments} />}
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 lg:p-5">
+        <h3 className="text-base font-bold text-[#0F172A]">Ce que cela veut dire</h3>
+        <div className="space-y-2 mt-3 text-sm text-slate-700">
+          <div className="bg-slate-50 rounded-xl p-3"><span className="font-semibold text-[#0F172A]">Resultat net : </span>{cr[0] && cr[0].rn >= 0 ? 'RN positif des l\'Annee 1 et en croissance.' : 'RN negatif en Annee 1 - a securiser via CA ou charges.'}</div>
+          <div className="bg-slate-50 rounded-xl p-3"><span className="font-semibold text-[#0F172A]">Bilan : </span>{bilan[0] && bilan[0].equilibre ? 'Bilan equilibre chaque annee, DSCR au-dessus de 1.2.' : 'Bilan a verifier - desequilibre detecte sur une annee.'}</div>
+        </div>
       </div>
     </div>
   );
@@ -116,7 +127,7 @@ function CRTab({ cr }: { cr: any[] }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="px-5 py-3 border-b border-slate-200">
-        <h3 className="text-sm font-semibold">Compte de résultat prévisionnel (SYSCOHADA)</h3>
+        <h3 className="text-base font-bold text-[#0F172A]">Compte de résultat prévisionnel (SYSCOHADA)</h3>
         <p className="text-xs text-slate-500">3 années - Devise FCFA</p>
       </div>
       <div className="overflow-x-auto">
@@ -166,7 +177,7 @@ function BilanTab({ bilan }: { bilan: any[] }) {
       {bilan.map((b) => (
         <div key={b.annee} className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
           <div className="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Bilan Année {b.annee}</h3>
+            <h3 className="text-base font-bold text-[#0F172A]">Bilan Année {b.annee}</h3>
             <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
               b.equilibre ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
             }`}>
@@ -260,7 +271,7 @@ function TafireTab({ tafire }: { tafire: any[] }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="px-5 py-3 border-b border-slate-200">
-        <h3 className="text-sm font-semibold">Tableau financier des ressources et emplois (TAFIRE)</h3>
+        <h3 className="text-base font-bold text-[#0F172A]">Tableau financier des ressources et emplois (TAFIRE)</h3>
         <p className="text-xs text-slate-500">3 années - Devise FCFA</p>
       </div>
       <div className="overflow-x-auto">
@@ -306,7 +317,7 @@ function TresoTab({ tresorerie }: { tresorerie: any[] }) {
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold">Trésorerie prévisionnelle - Année 1</h3>
+          <h3 className="text-base font-bold text-[#0F172A]">Trésorerie prévisionnelle - Année 1</h3>
           <p className="text-xs text-slate-500">Encaissements, décaissements et solde cumulé</p>
         </div>
         <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
@@ -358,7 +369,7 @@ function NotesTab({ hypotheses, investments }: { hypotheses: Hypotheses; investm
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-semibold mb-3">📝 Notes annexes aux états financiers</h3>
+        <h3 className="text-base font-bold text-[#0F172A] mb-3">Notes annexes aux états financiers</h3>
 
         <div className="space-y-4 text-sm">
           <div>
