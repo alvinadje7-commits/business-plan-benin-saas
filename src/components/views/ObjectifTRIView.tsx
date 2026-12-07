@@ -263,7 +263,18 @@ export function ObjectifTRIView() {
               const canApply = lever.requiredValue !== null && Math.abs(lever.gapPercent) > 0.5;
               return (
                 <div key={lever.key} className="flex flex-col md:flex-row md:items-center gap-3 bg-slate-50 rounded-xl p-3.5">
-                  <div className="flex-1 min-w-0"><div className="font-semibold text- text-[#0F172A]">{lever.label}</div><div className="text- text-slate-500 mt-0.5">{lever.description}</div></div>
+                  <div className="flex-1 min-w-0"><div className="font-semibold text- text-[#0F172A]">{lever.label}</div><div className="text- text-slate-500 mt-0.5">{lever.description}</div>
+                  {lever.requiredValue !== null && (() => {
+                    const caAnnuel = hypotheses.caMensuel * 12;
+                    let impact = 0; let impactLabel = '';
+                    if (lever.key === 'caMensuel') { impact = (lever.requiredValue - lever.currentValue) * 12; impactLabel = `Impact : ${impact >= 0 ? '+' : ''}${fmtFCFA(impact)} / an de CA (${fmtFCFA(lever.requiredValue - lever.currentValue)} / mois)`; }
+                    else if (lever.key === 'investTotal') { impact = lever.requiredValue - lever.currentValue; impactLabel = `Impact : ${impact >= 0 ? '+' : ''}${fmtFCFA(impact)} d'investissement (${impact <= 0 ? 'économie' : 'investissement en plus'})`; }
+                    else if (lever.key === 'pctAchats') { impact = ((lever.requiredValue - lever.currentValue) / 100) * caAnnuel; impactLabel = `Impact : ${impact >= 0 ? '+' : ''}${fmtFCFA(impact)} / an de charges (${(lever.requiredValue - lever.currentValue).toFixed(1)} pts sur ${fmtFCFA(caAnnuel)} de CA annuel)`; }
+                    else if (lever.key === 'masseSalariale') { impact = lever.requiredValue - lever.currentValue; impactLabel = `Impact : ${impact >= 0 ? '+' : ''}${fmtFCFA(impact)} / an de masse salariale`; }
+                    else if (lever.key === 'emprunt') { impact = lever.requiredValue - lever.currentValue; impactLabel = `Impact : ${impact >= 0 ? '+' : ''}${fmtFCFA(impact)} de dette en plus`; }
+                    return <div className="text- font-semibold text-[#2563EB] mt-1">{impactLabel}</div>;
+                  })()}
+                  </div>
                   <div className="flex items-center gap-3 text- shrink-0"><span className="text-slate-600">Actuel <b className="text-[#0F172A]">{fmtValue(lever.currentValue, lever.unit)}</b></span><span className="text-slate-400">-</span><span className="text-slate-600">Requis <b className="text-[#0F172A]">{lever.requiredValue !== null ? fmtValue(lever.requiredValue, lever.unit) : '-'}</b></span><span className={`text- font-semibold ${lever.gapPercent > 0 ? 'text-emerald-700' : 'text-red-700'}`}>{lever.requiredValue !== null ? `${lever.gapPercent > 0 ? '+' : ''}${lever.gapPercent.toFixed(1)} %` : ''}</span></div>
                   <span className={`text- font-medium px-2.5 py-1 rounded-full border whitespace-nowrap ${style.className}`}>{style.label}</span>
                   <button type="button" disabled={!canApply} onClick={() => applyLever(lever)} className={`px-3 py-2 rounded-lg text- font-medium shrink-0 ${canApply ? appliedKey === lever.key ? 'bg-emerald-100 text-emerald-700' : 'bg-[#0F172A] text-white hover:bg-black' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}>{appliedKey === lever.key ? 'Appliqué ✓' : 'Appliquer'}</button>
