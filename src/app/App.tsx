@@ -15,13 +15,14 @@ import { ScenariosView } from '../components/views/ScenariosView';
 import { ExportsView } from '../components/views/ExportsView';
 import { PartageView } from '../components/views/PartageView';
 import { ParametresView } from '../components/views/ParametresView';
+import { ProgrammeView } from '../components/views/ProgrammeView';
 import { ObjectifTRIView } from '../components/views/ObjectifTRIView';
 import NoteInformationView from '../components/views/NoteInformationView';
 import { VariantBadge } from '../components/VariantSelector';
 import { getSectorConfig } from '../lib/sectors-config';
 import { useSettingsStore } from '../store/settingsStore';
 
-type View = 'objectif' | 'dashboard' | 'projects' | 'assistant' | 'financial' | 'montages' | 'scenarios' | 'note' | 'exports' | 'share' | 'settings';
+type View = 'objectif' | 'dashboard' | 'projects' | 'assistant' | 'financial' | 'montages' | 'scenarios' | 'note' | 'exports' | 'share' | 'settings' | 'programme';
 
 const NAV_ITEMS: { id: View; label: string; icon: string; count?: number }[] = [
   { id: 'projects', label: '1. Projets', icon: '📁' },
@@ -300,6 +301,7 @@ export default function App() {
           {view === 'scenarios' && <ScenariosView />}
           {view === 'note' && <NoteInformationView />}
           {view === 'financial' && <ResultatsCard />}
+          {view === 'programme' && <ProgrammeView />}
           {view === 'montages' && <MontagesGboguhé />}
           {view === 'exports' && <ExportsView />}
           {view === 'share' && <PartageView />}
