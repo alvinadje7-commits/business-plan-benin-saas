@@ -97,6 +97,7 @@ export default function App() {
 
   // Header dynamique
   const location = useProjectStore((s) => s.info.location);
+  const pays = useProjectStore((s) => (s.info as any).pays || 'Bénin');
   const hypotheses = useProjectStore((s) => s.hypotheses);
   const investments = useProjectStore((s) => s.investments);
   const financement = useProjectStore((s) => s.financement);
@@ -237,7 +238,7 @@ export default function App() {
                 <span className="px-1.5 py-0.5 rounded-full bg-[#0F172A] text-white text-[10px]">{currentSector.name}</span>
               </div>
               <div className="text-[10px] lg:text-[11px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
-                <span>📍 {location || 'Cotonou'}</span> • <span>{dureeEtude * 12} mois</span> • <span>XOF</span> • <span className={isRecalcul ? 'text-amber-600 animate-pulse' : 'text-emerald-600'}>● {isRecalcul ? 'Recalcul…' : 'Recalcul actif'}</span>
+                <span>📍 {location || 'Cotonou'}, {pays}</span> • <span>{dureeEtude * 12} mois</span> • <span>XOF</span> • <span className={isRecalcul ? 'text-amber-600 animate-pulse' : 'text-emerald-600'}>● {isRecalcul ? 'Recalcul…' : 'Recalcul actif'}</span>
               </div>
             </div>
             <div className="flex gap-1.5">

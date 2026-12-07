@@ -3,6 +3,7 @@ export default function TermesConditions(props: any) {
   const { info, fiche, investments } = props;
   const sectorCode = useProjectStore((s: any) => s.sectorCode);
   const isDistribution = sectorCode === "distribution-supermarche";
+  const pays = (info as any).pays || (typeof fiche !== "undefined" && fiche?.pays) || "Bénin";
   const v = (s: any) => (s && String(s).trim() ? String(s) : "À confirmer");
   const fmt = (n: number) => (n || 0).toLocaleString("fr-FR") + " FCFA";
   const emprunteur = v(info.projectName);
@@ -14,7 +15,7 @@ export default function TermesConditions(props: any) {
   const utilisationDistribution = "Chèques ou virements pour le règlement des prestataires - Foncier, viabilisation, coque, aménagements, équipements - Début : " + v(info.travauxDebut) + " - Durée : " + v(info.travauxDuree) + " - Livraison / ouverture : " + v(info.livraisonPrevue);
   const utilisationStandard = "Chèques ou virements pour le règlement du prestataire " + v(info.entrepriseConstruction) + " et selon le chronogramme d'exécution - Début : " + v(info.travauxDebut) + " - Durée : " + v(info.travauxDuree) + " - Livraison / ouverture : " + v(info.livraisonPrevue);
   const rows: { left: string; right: any }[] = [
-    { left: "EMPRUNTEUR", right: (<span><strong>{emprunteur}</strong> - {v(info.legalForm)} - RCCM : {v(info.rccm)} - IFU : {v(info.ifu)} - Adresse : {v(info.address)}, {v(info.location)}, Bénin - Capital social : {fmt(info.capital || 0)} {isDistribution && <span> - Architecture 2 sociétés : Immobilière + Exploitation - Voir Section 3</span>}</span>) },
+    { left: "EMPRUNTEUR", right: (<span><strong>{emprunteur}</strong> - {v(info.legalForm)} - RCCM : {v(info.rccm)} - IFU : {v(info.ifu)} - Adresse : {v(info.address)}, {v(info.location)}, {v(pays)} - Capital social : {fmt(info.capital || 0)} {isDistribution && <span> - Architecture 2 sociétés : Immobilière + Exploitation - Voir Section 3</span>}</span>) },
     { left: "FACILITES", right: (<span><strong>{faciliteType}</strong> - Montant : {fmt(fiche.montantFinancement)} - Apport promoteur : {fmt(fiche.apport)} - Investissement total : {fmt(fiche.investissementTotal)} - Durée : {fiche.dureeMois} mois</span>) },
     { left: "OBJET DU FINANCEMENT", right: (<span>{isDistribution ? objetDistribution : objetStandard}</span>) },
     { left: "PRETEURS", right: (<span>{v(info.banquePartenaire)} - {info.banquePartenaire ? "Banque partenaire identifiée dans Infos Générales" : "Banques locales - À confirmer"}</span>) },
@@ -33,7 +34,7 @@ export default function TermesConditions(props: any) {
   return (
     <div className="space-y-5 text-sm text-slate-800 leading-relaxed">
       <p>
-        Termes et conditions proposés pour le projet <strong>{emprunteur}</strong>, à <strong>{v(info.location)}</strong>, Bénin.
+        Termes et conditions proposés pour le projet <strong>{emprunteur}</strong>, à <strong>{v(info.location)}</strong>, {v(pays)}.
         Montant : <strong>{fmt(fiche.montantFinancement)}</strong> - Durée : <strong>{fiche.dureeMois} mois</strong> - Taux : <strong>{fiche.taux} %</strong>.
         Colonne de gauche figée selon le modèle term-sheet. Colonne de droite remplie avec les informations à jour depuis Infos Générales + Financement + Investissements. Tout champ manquant est indiqué À confirmer, jamais inventé.
       </p>

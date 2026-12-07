@@ -468,7 +468,7 @@ export function InfosGenerales({ onSave }: Props) {
         <FormField label="Pre-commercialisation deja faite">
           <textarea rows={2} value={info.preCommercialisation} onChange={(e) => update('preCommercialisation', e.target.value)} className={inputClass} />
         </FormField>
-        <FormField label="Concurrents directs a Cotonou">
+        <FormField label={`Concurrents directs à ${info.location || "Cotonou"}`}>
           <textarea rows={2} value={info.concurrents} onChange={(e) => update('concurrents', e.target.value)} className={inputClass} />
         </FormField>
         <FormField label="Avantage distinctif du projet">

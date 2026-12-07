@@ -1,11 +1,12 @@
 export default function Partenaires(props: any) {
   const { info, fiche } = props;
+  const pays = (info as any).pays || (typeof fiche !== "undefined" && fiche?.pays) || "Bénin";
   const v = (s: any) => (s && String(s).trim() ? String(s) : "À confirmer");
   const fmt = (n: number) => (n || 0).toLocaleString("fr-FR") + " FCFA";
   return (
     <div className="space-y-5 text-sm text-slate-800 leading-relaxed">
       <p>
-        Le projet <strong>{v(info.projectName)}</strong>, à <strong>{v(info.location)}</strong>, Bénin, s'appuie sur des partenaires identifiés pour la conception,
+        Le projet <strong>{v(info.projectName)}</strong>, à <strong>{v(info.location)}</strong>, {v(pays)}, s'appuie sur des partenaires identifiés pour la conception,
         la réalisation, la commercialisation et le financement. Investissement total : <strong>{fmt(fiche.investissementTotal)}</strong>.
       </p>
       <div>

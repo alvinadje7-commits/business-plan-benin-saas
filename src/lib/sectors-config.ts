@@ -516,7 +516,7 @@ const IMMOBILIER_VARIANTS: Record<string, SectorVariant> = {
       // ── Hôtel / hébergement (65% par défaut, visible si activeHotel === 1) ──
       { key: 'nbChambres', label: 'Nombre de chambres', type: 'integer', default: 30, group: 'production', min: 5, max: 500, visibleIf: (v) => v.activeHotel === 1 },
       { key: 'prixNuiteeMoyen', label: 'Prix moyen / nuitée', type: 'currency', unit: 'FCFA', default: 35000, group: 'commercial', visibleIf: (v) => v.activeHotel === 1 },
-      { key: 'tauxOccupationMoyen', label: "Taux d'occupation hôtel", type: 'percent', unit: '%', default: 65, group: 'commercial', min: 30, max: 95, description: 'Défaut Cotonou 65%', visibleIf: (v) => v.activeHotel === 1 },
+      { key: 'tauxOccupationMoyen', label: "Taux d'occupation hôtel", type: 'percent', unit: '%', default: 65, group: 'commercial', min: 30, max: 95, description: 'Défaut 65% - HYPOTHÈSE À VALIDER selon pays / ville', visibleIf: (v) => v.activeHotel === 1 },
       { key: 'coutConstructionChambre', label: 'Coût construction / chambre', type: 'currency', unit: 'FCFA', default: 12000000, group: 'charges', visibleIf: (v) => v.activeHotel === 1 },
 
       // ── Restaurant (visible si activeRestaurant === 1) ──

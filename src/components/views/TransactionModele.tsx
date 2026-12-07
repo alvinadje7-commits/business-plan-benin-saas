@@ -1,11 +1,12 @@
 export default function TransactionModele(props: any) {
   const { info, fiche } = props;
+  const pays = (info as any).pays || (typeof fiche !== "undefined" && fiche?.pays) || "Bénin";
   const v = (s: any) => (s && String(s).trim() ? String(s) : "À confirmer");
   const fmt = (n: number) => (n || 0).toLocaleString("fr-FR") + " FCFA";
   return (
     <div className="space-y-5 text-sm text-slate-800 leading-relaxed">
       <p>
-        La transaction consiste à financer la réalisation du projet <strong>{v(info.projectName)}</strong>, à <strong>{v(info.location)}</strong>, Bénin,
+        La transaction consiste à financer la réalisation du projet <strong>{v(info.projectName)}</strong>, à <strong>{v(info.location)}</strong>, {v(pays)},
         dans le secteur <strong>{fiche.secteur}</strong>. Le modèle économique repose sur <strong>{v(info.programmeType)}</strong>,
         avec un chiffre d'affaires annuel attendu de <strong>{fmt(fiche.caAnnuel)}</strong>.
       </p>

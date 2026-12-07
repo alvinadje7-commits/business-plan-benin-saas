@@ -1,11 +1,12 @@
 export default function BesoinFinancement(props: any) {
   const { info, fiche, investments } = props;
+  const pays = (info as any).pays || (typeof fiche !== "undefined" && fiche?.pays) || "Bénin";
   const v = (s: any) => (s && String(s).trim() ? String(s) : "À confirmer");
   const fmt = (n: number) => (n || 0).toLocaleString("fr-FR") + " FCFA";
   return (
     <div className="space-y-5 text-sm text-slate-800 leading-relaxed">
       <p>
-        Le projet <strong>{v(info.projectName)}</strong>, porté à <strong>{v(info.location)}</strong>, Bénin, par <strong>{v(info.promoterName)}</strong>,
+        Le projet <strong>{v(info.projectName)}</strong>, porté à <strong>{v(info.location)}</strong>, {v(pays)}, par <strong>{v(info.promoterName)}</strong>,
         sollicite un financement de <strong>{fmt(fiche.montantFinancement)}</strong> pour un besoin total de <strong>{fmt(fiche.investissementTotal)}</strong>.
         L'apport du promoteur est de <strong>{fmt(fiche.apport)}</strong>. Le solde est couvert par le financement sollicité.
       </p>

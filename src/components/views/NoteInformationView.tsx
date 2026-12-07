@@ -21,7 +21,7 @@ export default function NoteInformationView() {
   const sectorVariant = useProjectStore((s) => s.sectorVariant);
   const [sectionActive, setSectionActive] = useState("resume");
   const secteurLabel = getSectorConfig(sectorCode).name || sectorCode;
-  const pays = "Bénin";
+  const pays = (info as any).pays || "Bénin";
   const fiche = useMemo(() => buildFicheCoherence({ nomProjet: info.projectName || "Projet sans nom", secteur: secteurLabel, variante: sectorVariant || info.programmeType || "Standard", pays: pays, ville: info.location || "Cotonou", caAnnuel: (hypotheses.caMensuel || 0) * 12, investissementTotal: investments.reduce((sum, inv) => sum + (inv.cost || 0), 0), montantFinancement: financement.empruntMontant || 0, dureeMois: (financement.empruntDuree || 0) * 12, differeMois: financement.empruntDiffere || 0, taux: financement.empruntTaux || 0, apport: financement.apportCompteCourant || info.capital || 0, triCible: 15 }), [info, hypotheses, investments, financement, sectorCode, sectorVariant, secteurLabel, pays]);
   const erreurs = useMemo(() => checkCoherenceFiche(fiche), [fiche]);
   const section = NOTE_SECTIONS.find((s) => s.id === sectionActive) || NOTE_SECTIONS[0];

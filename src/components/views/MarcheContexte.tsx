@@ -2,18 +2,19 @@ import { useProjectStore } from "../../store/projectStore";
 export default function MarcheContexte(props: any) {
   const { info, fiche } = props;
   const sectorCode = useProjectStore((s: any) => s.sectorCode);
+  const pays = (info as any).pays || fiche?.pays || "Bénin";
   const v = (s: any) => (s && String(s).trim() ? String(s) : "À confirmer");
   const fmt = (n: number) => (n || 0).toLocaleString("fr-FR") + " FCFA";
   const isDistribution = sectorCode === "distribution-supermarche";
   if (isDistribution) {
     return (
       <div className="space-y-5 text-sm text-slate-800 leading-relaxed">
-        <p>Contexte pays + Étude de marché - <strong>Grande distribution alimentaire, supermarché de proximité</strong> - Projet <strong>{v(info.projectName)}</strong>, Grand Nokoué, Bénin. CA annuel attendu : <strong>{fmt(fiche.caAnnuel)}</strong>.</p>
+        <p>Contexte pays + Étude de marché - <strong>Grande distribution alimentaire, supermarché de proximité</strong> - Projet <strong>{v(info.projectName)}</strong>, {v(info.location)}, {v(pays)}. CA annuel attendu : <strong>{fmt(fiche.caAnnuel)}</strong>.</p>
         <div>
-          <h3 className="font-bold text-base mb-1">1. Contexte pays - Bénin</h3>
-          <p>Grand Nokoué : Cotonou + Abomey-Calavi + Sèmè-Podji, zone dense et résidentielle, plus de 50 000 habitants dans un rayon de 1 km par site visé. Cibles socio-économiques A, B et Ca. Voie primaire, visibilité, parking privé.</p>
+          <h3 className="font-bold text-base mb-1">1. Contexte pays - {v(pays)}</h3>
+          <p>{v(info.location)} : Cotonou + Abomey-Calavi + Sèmè-Podji, zone dense et résidentielle, plus de 50 000 habitants dans un rayon de 1 km par site visé. Cibles socio-économiques A, B et Ca. Voie primaire, visibilité, parking privé.</p>
           <p>Marché traditionnel dominant, modernisation en cours. Le supermarché de proximité se positionne sur proximité, lieu moderne et sécurisé, fraîcheur, variété, disponibilité permanente.</p>
-          <p>À confirmer avec recherche sourcée et datée : taille du marché moderne au Bénin, part du moderne vs traditionnel, inflation alimentaire, pouvoir d'achat Grand Nokoué.</p>
+          <p>À confirmer avec recherche sourcée et datée : taille du marché moderne au {v(pays)}, part du moderne vs traditionnel, inflation alimentaire, pouvoir d'achat {v(info.location)}.</p>
         </div>
         <div>
           <h3 className="font-bold text-base mb-1">2. Marché - Supermarché de proximité</h3>
@@ -35,7 +36,7 @@ export default function MarcheContexte(props: any) {
   }
   return (
     <div className="space-y-5 text-sm text-slate-800 leading-relaxed">
-      <p>Contexte pays + Étude de marché - Projet <strong>{v(info.projectName)}</strong>, à <strong>{v(info.location)}</strong>, Bénin, secteur <strong>{fiche.secteur}</strong>. CA annuel : <strong>{fmt(fiche.caAnnuel)}</strong>.</p>
+      <p>Contexte pays + Étude de marché - Projet <strong>{v(info.projectName)}</strong>, à <strong>{v(info.location)}</strong>, {v(pays)}, secteur <strong>{fiche.secteur}</strong>. CA annuel : <strong>{fmt(fiche.caAnnuel)}</strong>.</p>
       <div>
         <h3 className="font-bold text-base mb-1">1. Contexte pays</h3>
         <p>Pays : {v(fiche.pays)} - Ville : {v(info.location)} - Secteur : {fiche.secteur}</p>

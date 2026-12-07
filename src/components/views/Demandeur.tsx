@@ -2,6 +2,7 @@ import { useProjectStore } from "../../store/projectStore";
 export default function Demandeur(props: any) {
   const { info, fiche } = props;
   const sectorCode = useProjectStore((s: any) => s.sectorCode);
+  const pays = (info as any).pays || (typeof fiche !== "undefined" && fiche?.pays) || "Bénin";
   const v = (s: any) => (s && String(s).trim() ? String(s) : "À confirmer");
   const fmt = (n: number) => (n || 0).toLocaleString("fr-FR") + " FCFA";
   const totalParts = (info.shareholders || []).reduce((sum: number, s: any) => sum + (s.percent || 0), 0);
@@ -9,7 +10,7 @@ export default function Demandeur(props: any) {
   return (
     <div className="space-y-5 text-sm text-slate-800 leading-relaxed">
       <p>
-        Le demandeur est la société <strong>{v(info.projectName)}</strong>, société véhicule du projet, immatriculée à <strong>{v(info.location)}</strong>, Bénin,
+        Le demandeur est la société <strong>{v(info.projectName)}</strong>, société véhicule du projet, immatriculée à <strong>{v(info.location)}</strong>, {v(pays)},
         dans le secteur <strong>{fiche.secteur}</strong>. Elle porte le projet <strong>{v(info.programmeType)}</strong> et sollicite un financement de <strong>{fmt(fiche.montantFinancement)}</strong>.
       </p>
       {isDistribution && (

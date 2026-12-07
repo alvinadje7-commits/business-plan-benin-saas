@@ -1,12 +1,13 @@
 export default function ResumeExecutif(props: any) {
   const { info, fiche } = props;
+  const pays = (info as any).pays || (typeof fiche !== "undefined" && fiche?.pays) || "Bénin";
   const v = (s: any) => (s && String(s).trim() ? String(s) : "À confirmer");
   const fmt = (n: number) => (n || 0).toLocaleString("fr-FR") + " FCFA";
   const actionnaires = (info.shareholders || []).map((s: any) => s.name).filter(Boolean).join(", ");
   return (
     <div className="space-y-5 text-sm text-slate-800 leading-relaxed">
       <p>
-        Le projet <strong>{v(info.projectName)}</strong> est porté à <strong>{v(info.location)}</strong>, Bénin, dans le secteur <strong>{fiche.secteur}</strong> ({v(fiche.variante)}).
+        Le projet <strong>{v(info.projectName)}</strong> est porté à <strong>{v(info.location)}</strong>, {v(pays)}, dans le secteur <strong>{fiche.secteur}</strong> ({v(fiche.variante)}).
         Il consiste en <strong>{v(info.programmeType)}</strong>. {v(info.summary)}
         Le besoin total est de <strong>{fmt(fiche.investissementTotal)}</strong>, pour un chiffre d'affaires annuel attendu de <strong>{fmt(fiche.caAnnuel)}</strong>.
         Le financement sollicité est de <strong>{fmt(fiche.montantFinancement)}</strong>, sur <strong>{fiche.dureeMois} mois</strong> dont <strong>{fiche.differeMois} mois de différé</strong>, au taux de <strong>{fiche.taux} %</strong>, avec un apport de <strong>{fmt(fiche.apport)}</strong>.
