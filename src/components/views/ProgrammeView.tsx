@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useProjectStore } from '../../store/projectStore';
 import { fmtFCFA } from '../../lib/financial-statements-engine';
 
@@ -7,11 +7,27 @@ type TabKey = 'programme' | 'spv' | 'exploitation' | 'consolide';
 export function ProgrammeView() {
   const info = useProjectStore((s) => s.info);
   const [tab, setTab] = useState<TabKey>('programme');
-  const [loyerParMagasin, setLoyerParMagasin] = useState(134900000);
-  const [indexation, setIndexation] = useState(3);
-  const [nbMagasinsTour1, setNbMagasinsTour1] = useState(5);
-  const [caParMagasin, setCaParMagasin] = useState(2000000000);
-  const [margePct, setMargePct] = useState(21);
+  const programme = useProjectStore((s: any) => s.programme) ?? { loyerParMagasin: 134900000, indexation: 3, nbMagasinsTour1: 5, caParMagasin: 2000000000, margePct: 21 };
+  const updateProgramme = useProjectStore((s: any) => s.updateProgramme);
+  const updateHypothese = useProjectStore((s) => s.updateHypothese);
+  const hypotheses = useProjectStore((s) => s.hypotheses);
+  const { loyerParMagasin, indexation, nbMagasinsTour1, caParMagasin, margePct } = programme;
+  const setLoyerParMagasin = (v: number) => updateProgramme({ loyerParMagasin: v });
+  const setIndexation = (v: number) => updateProgramme({ indexation: v });
+  const setNbMagasinsTour1 = (v: number) => updateProgramme({ nbMagasinsTour1: v });
+  const setCaParMagasin = (v: number) => updateProgramme({ caParMagasin: v });
+  const setMargePct = (v: number) => updateProgramme({ margePct: v });
+  const syncRef = useRef(false);
+  useEffect(() => {
+    if (syncRef.current) { syncRef.current = false; return; }
+    const caMensuelCible = Math.round((caParMagasin * nbMagasinsTour1) / 12);
+    const pctAchatsCible = Math.round((100 - margePct) * 10) / 10;
+    if (hypotheses.caMensuel !== caMensuelCible || hypotheses.pctAchats !== pctAchatsCible) {
+      syncRef.current = true;
+      if (hypotheses.caMensuel !== caMensuelCible) updateHypothese('caMensuel', caMensuelCible);
+      if (hypotheses.pctAchats !== pctAchatsCible) updateHypothese('pctAchats', pctAchatsCible);
+    }
+  }, [caParMagasin, nbMagasinsTour1, margePct]);
 
   const goNext = () => { const btn = document.querySelector('footer button:last-child') as HTMLButtonElement | null; if (btn) btn.click(); };
 

@@ -67,6 +67,7 @@ interface ProjectState {
   investments: Investment[];
   financement: Financement;
   montages: MontageFinancement[];
+  programme: { loyerParMagasin: number; indexation: number; nbMagasinsTour1: number; caParMagasin: number; margePct: number };
   principalMontageId: string;
   sectorCode: string;
   sectorVariant: string;
@@ -91,6 +92,7 @@ interface ProjectState {
   resetMontages: () => void;
   updateMontage: (id: string, patch: Partial<MontageFinancement>) => void;
   setPrincipalMontageId: (id: string) => void;
+  updateProgramme: (patch: Partial<{ loyerParMagasin: number; indexation: number; nbMagasinsTour1: number; caParMagasin: number; margePct: number }>) => void;
   applySectorTemplate: (code: string, variantKey?: string) => void;
   updateSectorValue: (key: string, value: number) => void;
   setSelectedSector: (code: string) => void;
@@ -156,6 +158,7 @@ export const useProjectStore = create<ProjectState>()(
       financement: DEFAULT_FINANCEMENT,
       montages: DEFAULT_MONTAGES_GBOGUHE,
       principalMontageId: 'm2',
+      programme: { loyerParMagasin: 134900000, indexation: 3, nbMagasinsTour1: 5, caParMagasin: 2000000000, margePct: 21 },
       sectorCode: INITIAL_SECTOR,
       sectorVariant: getSectorConfig(INITIAL_SECTOR).defaultVariant ?? '',
       sectorValues: INITIAL_VALUES,
@@ -216,6 +219,7 @@ export const useProjectStore = create<ProjectState>()(
       }),
       updateMontage: (id, patch) => set((s) => ({ montages: (s.montages || []).map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
       setPrincipalMontageId: (id) => set({ principalMontageId: id }),
+      updateProgramme: (patch) => set((s: any) => ({ programme: { ...s.programme, ...patch } })),
 
       applySectorTemplate: (code, variantKey) => {
         const sectorCfg = getSectorConfig(code);
