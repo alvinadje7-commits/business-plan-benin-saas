@@ -17,20 +17,22 @@ import { ExportsView } from '../components/views/ExportsView';
 import { PartageView } from '../components/views/PartageView';
 import { ParametresView } from '../components/views/ParametresView';
 import { ProgrammeView } from '../components/views/ProgrammeView';
+import { TriPilotView } from '../components/views/TriPilotView';
 import { ObjectifTRIView } from '../components/views/ObjectifTRIView';
 import NoteInformationView from '../components/views/NoteInformationView';
 import { VariantBadge } from '../components/VariantSelector';
 import { getSectorConfig } from '../lib/sectors-config';
 import { useSettingsStore } from '../store/settingsStore';
 
-type View = 'landing' | 'objectif' | 'dashboard' | 'projects' | 'assistant' | 'financial' | 'montages' | 'scenarios' | 'note' | 'exports' | 'share' | 'settings' | 'programme';
+type View = 'tripilot' | 'landing' | 'objectif' | 'dashboard' | 'projects' | 'assistant' | 'financial' | 'montages' | 'scenarios' | 'note' | 'exports' | 'share' | 'settings' | 'programme';
 
 const NAV_ITEMS: { id: View; label: string; icon: string; count?: number }[] = [
   { id: 'landing', label: 'Accueil', icon: '🏠' },
   { id: 'projects', label: '1. Projets', icon: '📁' },
+  { id: 'tripilot', label: '2. Pilotage TRI', icon: '🎯' },
   { id: 'programme', label: 'Programme', icon: '🏢' },
-  { id: 'montages', label: '2. Montages', icon: '🏗' },
-  { id: 'assistant', label: '3. Assistant Business Plan', icon: '🧭' },
+  { id: 'montages', label: '3. Montages', icon: '🏗' },
+  { id: 'assistant', label: '4. Assistant Business Plan', icon: '🧭' },
   { id: 'objectif', label: '4. Objectif TRI', icon: '🎯' },
   { id: 'scenarios', label: '5. Scénarios', icon: '🔀' },
   { id: 'financial', label: '6. États financiers', icon: '📑' },
@@ -147,7 +149,7 @@ export default function App() {
 
   const handleOpenProject = () => {
     setStep(1);
-    setView('assistant');
+    setView('tripilot'); // TRI d'abord, puis Montages, puis Assistant
   }
 
   if (view === 'landing') {
@@ -302,6 +304,7 @@ export default function App() {
 
         {/* CONTENT */}
         <main className="flex-1 p-3 lg:p-5">
+          {view === 'tripilot' && <TriPilotView />}
           {view === 'objectif' && <ObjectifTRIView />}
           {view === 'dashboard' && <Dashboard />}
           {view === 'projects' && <ProjetsView onOpenProject={handleOpenProject} />}
@@ -336,7 +339,7 @@ export default function App() {
         <footer className="px-3 lg:px-5 pb-4 flex items-center justify-between gap-2">
           <button
             onClick={() => {
-              const order: View[] = ['projects','assistant','montages','objectif','scenarios','financial','dashboard','note','exports','share','settings'];
+              const order: View[] = ['projects','tripilot','programme','montages','assistant','objectif','scenarios','financial','dashboard','note','exports','share','settings'];
               const idx = order.indexOf(view);
               if (view === 'assistant' && step > 1) { setStep(step - 1); return; }
               if (idx > 0) setView(order[idx - 1]);
@@ -344,10 +347,10 @@ export default function App() {
             disabled={view === 'projects' && step === 1}
             className="px-3 py-2 rounded-lg border bg-white text-sm font-medium disabled:opacity-40"
           >← Précédent</button>
-          <span className="text- text-slate-500">Étape {['projects','assistant','montages','objectif','scenarios','financial','dashboard','note','exports','share','settings'].indexOf(view) + 1} / 11 - Finis cet onglet, puis passe au suivant</span>
+          <span className="text- text-slate-500">Étape {['projects','tripilot','programme','montages','assistant','objectif','scenarios','financial','dashboard','note','exports','share','settings'].indexOf(view) + 1} / 11 - Finis cet onglet, puis passe au suivant</span>
           <button
             onClick={() => {
-              const order: View[] = ['projects','assistant','montages','objectif','scenarios','financial','dashboard','note','exports','share','settings'];
+              const order: View[] = ['projects','tripilot','programme','montages','assistant','objectif','scenarios','financial','dashboard','note','exports','share','settings'];
               const idx = order.indexOf(view);
               if (view === 'assistant' && step < 6) { setStep(step + 1); return; }
               if (idx >= 0 && idx < order.length - 1) setView(order[idx + 1]);
