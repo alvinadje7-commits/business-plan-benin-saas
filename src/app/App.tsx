@@ -3,6 +3,7 @@ import { useDureeEtude } from '../hooks/useDureeEtude';
 import { useProjectStore } from '../store/projectStore';
 import { SECTORS } from '../lib/mockup-data';
 import { Dashboard } from '../components/Dashboard';
+import { Landing } from '../components/Landing';
 import { InfosGenerales } from '../components/forms/InfosGenerales';
 import { SecteurCard } from '../components/forms/SecteurCard';
 import { HypothesesCard } from '../components/forms/HypothesesCard';
@@ -22,9 +23,10 @@ import { VariantBadge } from '../components/VariantSelector';
 import { getSectorConfig } from '../lib/sectors-config';
 import { useSettingsStore } from '../store/settingsStore';
 
-type View = 'objectif' | 'dashboard' | 'projects' | 'assistant' | 'financial' | 'montages' | 'scenarios' | 'note' | 'exports' | 'share' | 'settings' | 'programme';
+type View = 'landing' | 'objectif' | 'dashboard' | 'projects' | 'assistant' | 'financial' | 'montages' | 'scenarios' | 'note' | 'exports' | 'share' | 'settings' | 'programme';
 
 const NAV_ITEMS: { id: View; label: string; icon: string; count?: number }[] = [
+  { id: 'landing', label: 'Accueil', icon: '🏠' },
   { id: 'projects', label: '1. Projets', icon: '📁' },
   { id: 'programme', label: 'Programme', icon: '🏢' },
   { id: 'montages', label: '2. Montages', icon: '🏗' },
@@ -49,7 +51,7 @@ const STEPS = [
 ];
 
 export default function App() {
-  const [view, setView] = useState<View>('dashboard');
+  const [view, setView] = useState<View>('landing');
   const [step, setStep] = useState(1);
   const isSaving = useProjectStore((s) => s.isSaving);
 
@@ -77,7 +79,7 @@ export default function App() {
       .then((r) => (r.ok ? r.json() : []))
       .then((list) => { if (!cancelled) setProjectsCount(list.length + local); })
       .catch(() => { if (!cancelled) setProjectsCount(local); });
-    return () => { cancelled = true; };
+  return () => { cancelled = true; };
   }, [view]);
 
   // ── Nav items dynamiques (count projets) ──
@@ -146,6 +148,10 @@ export default function App() {
   const handleOpenProject = () => {
     setStep(1);
     setView('assistant');
+  }
+
+  if (view === 'landing') {
+    return <Landing onEnter={() => setView('projects')} planCount={projectsCount} error={null} onDismissError={() => {}} />;
   }
 
   return (
