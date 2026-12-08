@@ -102,9 +102,12 @@ export function ChargesCard() {
 
       {tab === 'externes' && (
         <div className="space-y-2">
+          <p className="text-xs text-slate-500">Nb lignes : {externes.length} - Si un libellé est vide, il s'affichera SANS LIBELLE ci-dessous.</p>
           {externes.map((l, i) => (
-            <div key={l.id} className="flex items-center gap-2">
-              <input className={inputClass + ' flex-1'} value={l.label}
+            <div key={l.id} className="flex items-center gap-2 border border-slate-100 rounded-lg px-2 py-1">
+              <span className="w-40 text-sm font-medium text-[#0F172A] truncate">{l.label ? l.label : 'SANS LIBELLE (id: ' + l.id + ')'}</span>
+              <input className={inputClass + ' flex-1'} value={l.label || ''}
+                placeholder="Libellé - ex: Loyer coque chaude"
                 onChange={(e) => { const c = [...externes]; c[i] = { ...c[i], label: e.target.value }; setExternes(c); }} />
               <input type="number" className={inputClass + ' w-32'} value={l.monthly}
                 onChange={(e) => { const c = [...externes]; c[i] = { ...c[i], monthly: +e.target.value }; setExternes(c); }} />
