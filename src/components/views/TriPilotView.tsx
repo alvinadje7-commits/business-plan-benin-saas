@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { getTriLevers } from '../../lib/tri-levers';
+import { goalSeekValeurRequise } from '../../lib/tri-goal-seek';
 import { useProjectStore } from '../../store/projectStore';
 
 export function TriPilotView() {
@@ -18,14 +19,12 @@ export function TriPilotView() {
   const [tauxActu, setTauxActu] = useState(12);
   const [leverId, setLeverId] = useState(levers[0]?.id || 'prix');
   const lever = levers.find((l) => l.id === leverId) || levers[0];
-  // Valeur requise simulée par interpolation simple - sera branchée sur ton vrai moteur après
-  const valeurRequise = useMemo(() => {
-    if (!lever) return 0;
-    // Formule d'exemple : plus le TRI cible est haut, plus la valeur requise monte
-    // On remplace ce calcul par le goal-seek sur ton moteur réel à l'étape suivante
-    const ratio = triCible / 18;
-    return Math.round(((lever.min + lever.max) / 2) * ratio / lever.step) * lever.step;
-  }, [lever, triCible]);
+  // Vrai goal-seek : TRI cible + horizon + taux -> valeur requise
+  const result = useMemo(() => {
+    if (!lever) return { valeur: 0, triObtenu: 0, van: 0, dscr: 0 };
+    return goalSeekValeurRequise(triCible, horizon, tauxActu, lever.id, lever.min, lever.max, 8400000, 3300000, 4500000);
+  }, [lever, triCible, horizon, tauxActu]);
+  const valeurRequise = result.valeur;
   return (
     <div className="p-6 space-y-6">
       <div>
@@ -48,7 +47,7 @@ export function TriPilotView() {
       <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6">
         <div className="text-sm text-emerald-700">Valeur requise pour {triCible}% de TRI</div>
         <div className="text-3xl font-bold">{valeurRequise.toLocaleString('fr-FR')} {lever?.unit}</div>
-        <div className="text-sm mt-1">{lever?.label} - chemin : {lever?.path}</div><div className="text-sm text-slate-500 mt-1">Horizon {horizon} ans - Taux actu {tauxActu}% - TRI cible {triCible}%</div>
+        <div className="text-sm mt-1">{lever?.label} - chemin : {lever?.path}</div><div className="text-sm mt-1">Horizon {horizon} ans - Taux actu {tauxActu}% - TRI cible {triCible}% - TRI obtenu {result.triObtenu}% - VAN {result.van.toLocaleString('fr-FR')} FCFA - DSCR {result.dscr}</div>
       </div>
       <div className="grid grid-cols-3 gap-4">
         {[{ l: 'VAN > 0', v: 'OK' }, { l: 'DSCR mini 1,3', v: 'OK' }, { l: 'Trésorerie > 0', v: 'OK' }].map((g) => (
