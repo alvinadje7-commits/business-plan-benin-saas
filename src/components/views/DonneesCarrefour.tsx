@@ -82,6 +82,29 @@ export function DonneesCarrefour() {
       }
     }
   }, [(donnees as any).coutFoncier, (donnees as any).construction, (donnees as any).amenagements, (donnees as any).equipements, (donnees as any).preOuverture]);
+  const chargesExternes = useProjectStore((s: any) => s.chargesExternes) ?? [];
+  const addCharge = useProjectStore((s: any) => s.addChargeExterne);
+  const updateCharge = useProjectStore((s: any) => s.updateChargeExterne);
+  const chSyncRef = useRef(false);
+  useEffect(() => {
+    if (chSyncRef.current) { chSyncRef.current = false; return; }
+    const loyerMensuel = Math.round(((donnees as any).loyerAnnuel ?? 134900000) / 12);
+    const fraisSiegeMensuel = Math.round(((donnees as any).caAnnee1 ?? 1660000000) * (((donnees as any).fraisSiegePct ?? 2) / 100) / 12);
+    const mapping = [
+      { label: 'Loyer coque chaude', monthly: loyerMensuel },
+      { label: 'Frais de siège', monthly: fraisSiegeMensuel },
+    ];
+    for (const m of mapping) {
+      const exist = (chargesExternes as any[]).find((c: any) => (c.label || '').toLowerCase() === m.label.toLowerCase());
+      if (!exist) {
+        chSyncRef.current = true;
+        addCharge({ id: 'ch-' + m.label.replace(/\s/g, '-') + '-' + Date.now(), label: m.label, monthly: m.monthly } as any);
+      } else if (exist.monthly !== m.monthly) {
+        chSyncRef.current = true;
+        updateCharge(exist.id, { monthly: m.monthly });
+      }
+    }
+  }, [(donnees as any).loyerAnnuel, (donnees as any).caAnnee1, (donnees as any).fraisSiegePct]);
   const update = useProjectStore((s: any) => s.updateDonneeCarrefour);
   let lastGroupe = '';
   return (
