@@ -82,30 +82,28 @@ export function DonneesCarrefour() {
       }
     }
   }, [(donnees as any).coutFoncier, (donnees as any).construction, (donnees as any).amenagements, (donnees as any).equipements, (donnees as any).preOuverture]);
-  const chargesExternes = useProjectStore((s: any) => s.chargesExternes) ?? [];
-  const addCharge = useProjectStore((s: any) => s.addChargeExterne);
-  const updateCharge = useProjectStore((s: any) => s.updateChargeExterne);
-  const chSyncRef = useRef(false);
+
+  const update = useProjectStore((s: any) => s.updateDonneeCarrefour);
+
+  const externalCharges = useProjectStore((s: any) => s.externalCharges) ?? [];
+  const updateExternalCharges = useProjectStore((s: any) => s.updateExternalCharges);
   useEffect(() => {
-    if (chSyncRef.current) { chSyncRef.current = false; return; }
     const loyerMensuel = Math.round(((donnees as any).loyerAnnuel ?? 134900000) / 12);
     const fraisSiegeMensuel = Math.round(((donnees as any).caAnnee1 ?? 1660000000) * (((donnees as any).fraisSiegePct ?? 2) / 100) / 12);
     const mapping = [
       { label: 'Loyer coque chaude', monthly: loyerMensuel },
       { label: 'Frais de siège', monthly: fraisSiegeMensuel },
     ];
+    let next = [...(externalCharges as any[])];
+    let changed = false;
     for (const m of mapping) {
-      const exist = (chargesExternes as any[]).find((c: any) => (c.label || '').toLowerCase() === m.label.toLowerCase());
-      if (!exist) {
-        chSyncRef.current = true;
-        addCharge({ id: 'ch-' + m.label.replace(/\s/g, '-') + '-' + Date.now(), label: m.label, monthly: m.monthly } as any);
-      } else if (exist.monthly !== m.monthly) {
-        chSyncRef.current = true;
-        updateCharge(exist.id, { monthly: m.monthly });
-      }
+      const idx = next.findIndex((c: any) => (c.label || '').toLowerCase() === m.label.toLowerCase());
+      if (idx === -1) { next.push({ id: 'ch-' + m.label.replace(/\s/g, '-') + '-' + Date.now(), label: m.label, monthly: m.monthly }); changed = true; }
+      else if (next[idx].monthly !== m.monthly) { next[idx] = { ...next[idx], monthly: m.monthly }; changed = true; }
     }
+    if (changed && updateExternalCharges) updateExternalCharges(next);
   }, [(donnees as any).loyerAnnuel, (donnees as any).caAnnee1, (donnees as any).fraisSiegePct]);
-  const update = useProjectStore((s: any) => s.updateDonneeCarrefour);
+
   let lastGroupe = '';
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-4 mb-4">
