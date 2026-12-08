@@ -68,6 +68,8 @@ interface ProjectState {
   financement: Financement;
   montages: MontageFinancement[];
   programme: { loyerParMagasin: number; indexation: number; nbMagasinsTour1: number; caParMagasin: number; margePct: number };
+  donneesCarrefour: Record<string, number>;
+  updateDonneeCarrefour: (key: string, value: number) => void;
   principalMontageId: string;
   sectorCode: string;
   sectorVariant: string;
@@ -159,6 +161,7 @@ export const useProjectStore = create<ProjectState>()(
       montages: DEFAULT_MONTAGES_GBOGUHE,
       principalMontageId: 'm2',
       programme: { loyerParMagasin: 134900000, indexation: 3, nbMagasinsTour1: 5, caParMagasin: 2000000000, margePct: 21 },
+      donneesCarrefour: { surfaceVente: 800, surfaceFoncier: 2500, prixFoncierM2: 85743, coutFoncier: 214000000, construction: 580000000, amenagements: 150000000, totalImmoAvecTerrain: 944000000, equipements: 125000000, preOuverture: 25000000, stockInitial: 38000000, loyerAnnuel: 134900000, indexationLoyer: 3, nbBoutiques: 4, surfaceBoutiques: 260, loyerBoutiqueM2: 20000, revenusBoutiques: 62000000, droitEntreeBoutiques: 31000000, fraisSiegePct: 2, caAnnee1: 1660000000, caAnnee2: 2000000000, panierMoyen: 6900, ticketsAn: 290000, margeAnnee1: 21, inflation: 3, tva: 18, is: 30, actualisation: 14 },
       sectorCode: INITIAL_SECTOR,
       sectorVariant: getSectorConfig(INITIAL_SECTOR).defaultVariant ?? '',
       sectorValues: INITIAL_VALUES,
@@ -220,6 +223,7 @@ export const useProjectStore = create<ProjectState>()(
       updateMontage: (id, patch) => set((s) => ({ montages: (s.montages || []).map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
       setPrincipalMontageId: (id) => set({ principalMontageId: id }),
       updateProgramme: (patch) => set((s: any) => ({ programme: { ...s.programme, ...patch } })),
+      updateDonneeCarrefour: (key, value) => set((s: any) => ({ donneesCarrefour: { ...s.donneesCarrefour, [key]: value } })),
 
       applySectorTemplate: (code, variantKey) => {
         const sectorCfg = getSectorConfig(code);

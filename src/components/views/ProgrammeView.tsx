@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useProjectStore } from '../../store/projectStore';
+import { DonneesCarrefour } from './DonneesCarrefour';
 import { fmtFCFA } from '../../lib/financial-statements-engine';
 
 type TabKey = 'programme' | 'spv' | 'exploitation' | 'consolide';
@@ -47,6 +48,8 @@ export function ProgrammeView() {
   const couvertureAn10 = 2.2;
 
   return (
+    <div>
+      <DonneesCarrefour />
     <div className="space-y-5">
       <div className="bg-white rounded-2xl border border-slate-200 p-4 lg:p-5 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
         <div>
@@ -127,6 +130,7 @@ export function ProgrammeView() {
           <div className="bg-slate-50 rounded-xl p-3"><span className="font-semibold text-[#0F172A]">Exploitation : </span>Ne couvre le loyer qu a partir de l Annee 2 - besoin de soutien en Annee 1.</div>
         </div>
       </div>
+    </div>
     </div>
   );
 }
