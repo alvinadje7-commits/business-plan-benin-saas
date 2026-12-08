@@ -87,22 +87,7 @@ export function DonneesCarrefour() {
 
   const externalCharges = useProjectStore((s: any) => s.externalCharges) ?? [];
   const updateExternalCharges = useProjectStore((s: any) => s.updateExternalCharges);
-  useEffect(() => {
-    const loyerMensuel = Math.round(((donnees as any).loyerAnnuel ?? 134900000) / 12);
-    const fraisSiegeMensuel = Math.round(((donnees as any).caAnnee1 ?? 1660000000) * (((donnees as any).fraisSiegePct ?? 2) / 100) / 12);
-    const mapping = [
-      { label: 'Loyer coque chaude', monthly: loyerMensuel },
-      { label: 'Frais de siège', monthly: fraisSiegeMensuel },
-    ];
-    let next = [...(externalCharges as any[])];
-    let changed = false;
-    for (const m of mapping) {
-      const idx = next.findIndex((c: any) => (c.label || '').toLowerCase() === m.label.toLowerCase());
-      if (idx === -1) { next.push({ id: 'ch-' + m.label.replace(/\s/g, '-') + '-' + Date.now(), label: m.label, monthly: m.monthly }); changed = true; }
-      else if (next[idx].monthly !== m.monthly) { next[idx] = { ...next[idx], monthly: m.monthly }; changed = true; }
-    }
-    if (changed && updateExternalCharges) updateExternalCharges(next);
-  }, [(donnees as any).loyerAnnuel, (donnees as any).caAnnee1, (donnees as any).fraisSiegePct]);
+  // Ancien useEffect charges supprimé - on utilise appliquerSync avec renommage Loyer
 
 
   const appliquerSync = () => {
@@ -143,11 +128,19 @@ export function DonneesCarrefour() {
     ];
     let next = [...ext];
     let changed = false;
-    for (const m of mapCh) {
-      const idx = next.findIndex((c: any) => (c.label || '').toLowerCase() === m.label.toLowerCase());
-      if (idx === -1) { next.push({ id: 'ch-' + m.label.replace(/\s/g, '-') + '-' + Date.now(), label: m.label, monthly: m.monthly }); changed = true; }
-      else if (next[idx].monthly !== m.monthly) { next[idx] = { ...next[idx], monthly: m.monthly }; changed = true; }
+    // Loyer : on renomme la ligne existante "Loyer" en "Loyer coque chaude", pas de doublon
+    const idxLoyer = next.findIndex((c: any) => (c.label || '').toLowerCase().includes('loyer'));
+    if (idxLoyer !== -1) {
+      if (next[idxLoyer].label !== 'Loyer coque chaude' || next[idxLoyer].monthly !== loyerMensuel) {
+        next[idxLoyer] = { ...next[idxLoyer], label: 'Loyer coque chaude', monthly: loyerMensuel }; changed = true;
+      }
+    } else {
+      next.push({ id: 'ch-loyer-' + Date.now(), label: 'Loyer coque chaude', monthly: loyerMensuel }); changed = true;
     }
+    // Frais de siège : on le crée si absent, sinon on met à jour
+    const idxSiege = next.findIndex((c: any) => (c.label || '').toLowerCase().includes('siège') || (c.label || '').toLowerCase().includes('siege'));
+    if (idxSiege === -1) { next.push({ id: 'ch-siege-' + Date.now(), label: 'Frais de siège', monthly: fraisSiegeMensuel }); changed = true; }
+    else if (next[idxSiege].monthly !== fraisSiegeMensuel) { next[idxSiege] = { ...next[idxSiege], monthly: fraisSiegeMensuel }; changed = true; }
     if (changed) (useProjectStore as any).getState().updateExternalCharges(next);
     alert('Synchro appliquée : Programme + Investissements + Charges Externes mis à jour depuis les données 2026. Va dans Assistant > Hypothèses, descends en bas, onglet Externes.');
   };
