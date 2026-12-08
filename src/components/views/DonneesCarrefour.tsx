@@ -53,6 +53,35 @@ export function DonneesCarrefour() {
       updateProgramme({ loyerParMagasin: loyerCible, caParMagasin: caCible, margePct: margeCible });
     }
   }, [(donnees as any).loyerAnnuel, (donnees as any).caAnnee1, (donnees as any).margeAnnee1]);
+  const investments = useProjectStore((s: any) => s.investments) ?? [];
+  const addInv = useProjectStore((s: any) => s.addInvestment);
+  const updateInv = useProjectStore((s: any) => s.updateInvestment);
+  const invSyncRef = useRef(false);
+  useEffect(() => {
+    if (invSyncRef.current) { invSyncRef.current = false; return; }
+    const mapping: { label: string; key: string; category: string; duration: number; mode: string }[] = [
+      { label: 'Foncier', key: 'coutFoncier', category: 'Corporel', duration: 20, mode: 'Linéaire' },
+      { label: 'Construction coque', key: 'construction', category: 'Corporel', duration: 10, mode: 'Linéaire' },
+      { label: 'Aménagements intérieurs', key: 'amenagements', category: 'Corporel', duration: 7, mode: 'Linéaire' },
+      { label: 'Équipements supermarché', key: 'equipements', category: 'Corporel', duration: 8, mode: 'Linéaire' },
+      { label: 'Frais pré-ouverture', key: 'preOuverture', category: 'Incorporel', duration: 5, mode: 'Linéaire' },
+    ];
+    let changed = false;
+    for (const m of mapping) {
+      const cible = (donnees as any)[m.key];
+      if (cible == null) continue;
+      const exist = (investments as any[]).find((inv: any) => (inv.label || '').toLowerCase() === m.label.toLowerCase());
+      if (!exist) {
+        changed = true;
+        invSyncRef.current = true;
+        addInv({ id: 'inv-' + m.key + '-' + Date.now(), label: m.label, category: m.category, cost: cible, startDate: '2026-01-01', duration: m.duration, mode: m.mode } as any);
+      } else if (exist.cost !== cible) {
+        changed = true;
+        invSyncRef.current = true;
+        updateInv(exist.id, { cost: cible });
+      }
+    }
+  }, [(donnees as any).coutFoncier, (donnees as any).construction, (donnees as any).amenagements, (donnees as any).equipements, (donnees as any).preOuverture]);
   const update = useProjectStore((s: any) => s.updateDonneeCarrefour);
   let lastGroupe = '';
   return (
